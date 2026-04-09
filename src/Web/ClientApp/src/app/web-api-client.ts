@@ -3456,7 +3456,7 @@ export class FileMetadataEntriesClient implements IFileMetadataEntriesClient {
 }
 
 export interface IAuthClient {
-    auth_ChangePassword(request: ChangePasswordCommand): Observable<FileResponse>;
+    auth_ChangePassword(request: ChangePasswordCommand): Observable<void>;
     auth_ResetPassword(request: ResetPasswordCommand): Observable<void>;
     auth_SendOneTimeCode(): Observable<SmsResponse>;
     auth_VerifyOneTimeCode(request: VerifyCodeCommand): Observable<void>;
@@ -3475,7 +3475,7 @@ export class AuthClient implements IAuthClient {
         this.baseUrl = baseUrl ?? "";
     }
 
-    auth_ChangePassword(request: ChangePasswordCommand): Observable<FileResponse> {
+    auth_ChangePassword(request: ChangePasswordCommand): Observable<void> {
         let url_ = this.baseUrl + "/api/Auth/change-password";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -3487,7 +3487,6 @@ export class AuthClient implements IAuthClient {
             responseType: "blob",
             headers: new HttpHeaders({
                 "Content-Type": "application/json",
-                "Accept": "application/octet-stream"
             })
         };
 
@@ -3498,31 +3497,31 @@ export class AuthClient implements IAuthClient {
                 try {
                     return this.processAuth_ChangePassword(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<FileResponse>;
+                    return _observableThrow(e) as any as Observable<void>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<FileResponse>;
+                return _observableThrow(response_) as any as Observable<void>;
         }));
     }
 
-    protected processAuth_ChangePassword(response: HttpResponseBase): Observable<FileResponse> {
+    protected processAuth_ChangePassword(response: HttpResponseBase): Observable<void> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
             (response as any).error instanceof Blob ? (response as any).error : undefined;
 
         let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
-        if (status === 200 || status === 206) {
-            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
-            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
-            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
-            if (fileName) {
-                fileName = decodeURIComponent(fileName);
-            } else {
-                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
-                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
-            }
-            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ErrorResponse.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -11343,11 +11342,11 @@ export class StatisticsClient implements IStatisticsClient {
 }
 
 export interface IVerificationCodesClient {
-    verificationCodes_RequestPhoneChangeVerification(request: RequestPhoneChangeVerificationCommand): Observable<FileResponse>;
-    verificationCodes_RequestEmailChangeVerification(request: RequestEmailChangeVerificationCommand): Observable<FileResponse>;
-    verificationCodes_RequestIdentityVerification(): Observable<FileResponse>;
-    verificationCodes_VerifyIdentity(request: VerifyIdentityCommand): Observable<FileResponse>;
-    verificationCodes_CheckVerificationCode(request: CheckVerificationCodeCommand): Observable<FileResponse>;
+    verificationCodes_RequestPhoneChangeVerification(request: RequestPhoneChangeVerificationCommand): Observable<ResultOfSmsResponse>;
+    verificationCodes_RequestEmailChangeVerification(request: RequestEmailChangeVerificationCommand): Observable<ResultOfSmsResponse>;
+    verificationCodes_RequestIdentityVerification(): Observable<ResultOfSmsResponse>;
+    verificationCodes_VerifyIdentity(request: VerifyIdentityCommand): Observable<ResultOfBoolean>;
+    verificationCodes_CheckVerificationCode(request: CheckVerificationCodeCommand): Observable<ResultOfBoolean>;
 }
 
 @Injectable({
@@ -11363,7 +11362,7 @@ export class VerificationCodesClient implements IVerificationCodesClient {
         this.baseUrl = baseUrl ?? "";
     }
 
-    verificationCodes_RequestPhoneChangeVerification(request: RequestPhoneChangeVerificationCommand): Observable<FileResponse> {
+    verificationCodes_RequestPhoneChangeVerification(request: RequestPhoneChangeVerificationCommand): Observable<ResultOfSmsResponse> {
         let url_ = this.baseUrl + "/api/VerificationCodes/request-phone-change-code";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -11375,7 +11374,7 @@ export class VerificationCodesClient implements IVerificationCodesClient {
             responseType: "blob",
             headers: new HttpHeaders({
                 "Content-Type": "application/json",
-                "Accept": "application/octet-stream"
+                "Accept": "application/json"
             })
         };
 
@@ -11386,31 +11385,34 @@ export class VerificationCodesClient implements IVerificationCodesClient {
                 try {
                     return this.processVerificationCodes_RequestPhoneChangeVerification(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<FileResponse>;
+                    return _observableThrow(e) as any as Observable<ResultOfSmsResponse>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<FileResponse>;
+                return _observableThrow(response_) as any as Observable<ResultOfSmsResponse>;
         }));
     }
 
-    protected processVerificationCodes_RequestPhoneChangeVerification(response: HttpResponseBase): Observable<FileResponse> {
+    protected processVerificationCodes_RequestPhoneChangeVerification(response: HttpResponseBase): Observable<ResultOfSmsResponse> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
             (response as any).error instanceof Blob ? (response as any).error : undefined;
 
         let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
-        if (status === 200 || status === 206) {
-            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
-            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
-            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
-            if (fileName) {
-                fileName = decodeURIComponent(fileName);
-            } else {
-                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
-                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
-            }
-            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = ResultOfSmsResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ErrorResponse.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -11419,7 +11421,7 @@ export class VerificationCodesClient implements IVerificationCodesClient {
         return _observableOf(null as any);
     }
 
-    verificationCodes_RequestEmailChangeVerification(request: RequestEmailChangeVerificationCommand): Observable<FileResponse> {
+    verificationCodes_RequestEmailChangeVerification(request: RequestEmailChangeVerificationCommand): Observable<ResultOfSmsResponse> {
         let url_ = this.baseUrl + "/api/VerificationCodes/request-email-change-code";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -11431,7 +11433,7 @@ export class VerificationCodesClient implements IVerificationCodesClient {
             responseType: "blob",
             headers: new HttpHeaders({
                 "Content-Type": "application/json",
-                "Accept": "application/octet-stream"
+                "Accept": "application/json"
             })
         };
 
@@ -11442,31 +11444,34 @@ export class VerificationCodesClient implements IVerificationCodesClient {
                 try {
                     return this.processVerificationCodes_RequestEmailChangeVerification(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<FileResponse>;
+                    return _observableThrow(e) as any as Observable<ResultOfSmsResponse>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<FileResponse>;
+                return _observableThrow(response_) as any as Observable<ResultOfSmsResponse>;
         }));
     }
 
-    protected processVerificationCodes_RequestEmailChangeVerification(response: HttpResponseBase): Observable<FileResponse> {
+    protected processVerificationCodes_RequestEmailChangeVerification(response: HttpResponseBase): Observable<ResultOfSmsResponse> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
             (response as any).error instanceof Blob ? (response as any).error : undefined;
 
         let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
-        if (status === 200 || status === 206) {
-            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
-            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
-            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
-            if (fileName) {
-                fileName = decodeURIComponent(fileName);
-            } else {
-                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
-                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
-            }
-            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = ResultOfSmsResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ErrorResponse.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -11475,7 +11480,7 @@ export class VerificationCodesClient implements IVerificationCodesClient {
         return _observableOf(null as any);
     }
 
-    verificationCodes_RequestIdentityVerification(): Observable<FileResponse> {
+    verificationCodes_RequestIdentityVerification(): Observable<ResultOfSmsResponse> {
         let url_ = this.baseUrl + "/api/VerificationCodes/request-identity-verification-code";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -11483,7 +11488,7 @@ export class VerificationCodesClient implements IVerificationCodesClient {
             observe: "response",
             responseType: "blob",
             headers: new HttpHeaders({
-                "Accept": "application/octet-stream"
+                "Accept": "application/json"
             })
         };
 
@@ -11494,31 +11499,34 @@ export class VerificationCodesClient implements IVerificationCodesClient {
                 try {
                     return this.processVerificationCodes_RequestIdentityVerification(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<FileResponse>;
+                    return _observableThrow(e) as any as Observable<ResultOfSmsResponse>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<FileResponse>;
+                return _observableThrow(response_) as any as Observable<ResultOfSmsResponse>;
         }));
     }
 
-    protected processVerificationCodes_RequestIdentityVerification(response: HttpResponseBase): Observable<FileResponse> {
+    protected processVerificationCodes_RequestIdentityVerification(response: HttpResponseBase): Observable<ResultOfSmsResponse> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
             (response as any).error instanceof Blob ? (response as any).error : undefined;
 
         let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
-        if (status === 200 || status === 206) {
-            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
-            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
-            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
-            if (fileName) {
-                fileName = decodeURIComponent(fileName);
-            } else {
-                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
-                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
-            }
-            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = ResultOfSmsResponse.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ErrorResponse.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -11527,7 +11535,7 @@ export class VerificationCodesClient implements IVerificationCodesClient {
         return _observableOf(null as any);
     }
 
-    verificationCodes_VerifyIdentity(request: VerifyIdentityCommand): Observable<FileResponse> {
+    verificationCodes_VerifyIdentity(request: VerifyIdentityCommand): Observable<ResultOfBoolean> {
         let url_ = this.baseUrl + "/api/VerificationCodes/verify-identity";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -11539,7 +11547,7 @@ export class VerificationCodesClient implements IVerificationCodesClient {
             responseType: "blob",
             headers: new HttpHeaders({
                 "Content-Type": "application/json",
-                "Accept": "application/octet-stream"
+                "Accept": "application/json"
             })
         };
 
@@ -11550,31 +11558,34 @@ export class VerificationCodesClient implements IVerificationCodesClient {
                 try {
                     return this.processVerificationCodes_VerifyIdentity(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<FileResponse>;
+                    return _observableThrow(e) as any as Observable<ResultOfBoolean>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<FileResponse>;
+                return _observableThrow(response_) as any as Observable<ResultOfBoolean>;
         }));
     }
 
-    protected processVerificationCodes_VerifyIdentity(response: HttpResponseBase): Observable<FileResponse> {
+    protected processVerificationCodes_VerifyIdentity(response: HttpResponseBase): Observable<ResultOfBoolean> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
             (response as any).error instanceof Blob ? (response as any).error : undefined;
 
         let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
-        if (status === 200 || status === 206) {
-            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
-            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
-            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
-            if (fileName) {
-                fileName = decodeURIComponent(fileName);
-            } else {
-                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
-                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
-            }
-            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = ResultOfBoolean.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ErrorResponse.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -11583,7 +11594,7 @@ export class VerificationCodesClient implements IVerificationCodesClient {
         return _observableOf(null as any);
     }
 
-    verificationCodes_CheckVerificationCode(request: CheckVerificationCodeCommand): Observable<FileResponse> {
+    verificationCodes_CheckVerificationCode(request: CheckVerificationCodeCommand): Observable<ResultOfBoolean> {
         let url_ = this.baseUrl + "/api/VerificationCodes/check-code";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -11595,7 +11606,7 @@ export class VerificationCodesClient implements IVerificationCodesClient {
             responseType: "blob",
             headers: new HttpHeaders({
                 "Content-Type": "application/json",
-                "Accept": "application/octet-stream"
+                "Accept": "application/json"
             })
         };
 
@@ -11606,31 +11617,34 @@ export class VerificationCodesClient implements IVerificationCodesClient {
                 try {
                     return this.processVerificationCodes_CheckVerificationCode(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<FileResponse>;
+                    return _observableThrow(e) as any as Observable<ResultOfBoolean>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<FileResponse>;
+                return _observableThrow(response_) as any as Observable<ResultOfBoolean>;
         }));
     }
 
-    protected processVerificationCodes_CheckVerificationCode(response: HttpResponseBase): Observable<FileResponse> {
+    protected processVerificationCodes_CheckVerificationCode(response: HttpResponseBase): Observable<ResultOfBoolean> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
             (response as any).error instanceof Blob ? (response as any).error : undefined;
 
         let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
-        if (status === 200 || status === 206) {
-            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
-            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
-            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
-            if (fileName) {
-                fileName = decodeURIComponent(fileName);
-            } else {
-                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
-                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
-            }
-            return _observableOf({ fileName: fileName, data: responseBlob as any, status: status, headers: _headers });
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = ResultOfBoolean.fromJS(resultData200);
+            return _observableOf(result200);
+            }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ErrorResponse.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
         } else if (status !== 200 && status !== 204) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -21503,6 +21517,39 @@ export interface IStatisticsResponse {
     legalPeopleCount?: number;
 }
 
+export class ResultOfSmsResponse extends Result implements IResultOfSmsResponse {
+    value?: SmsResponse | undefined;
+
+    constructor(data?: IResultOfSmsResponse) {
+        super(data);
+    }
+
+    override init(_data?: any) {
+        super.init(_data);
+        if (_data) {
+            this.value = _data["value"] ? SmsResponse.fromJS(_data["value"]) : <any>undefined;
+        }
+    }
+
+    static override fromJS(data: any): ResultOfSmsResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new ResultOfSmsResponse();
+        result.init(data);
+        return result;
+    }
+
+    override toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["value"] = this.value ? this.value.toJSON() : <any>undefined;
+        super.toJSON(data);
+        return data;
+    }
+}
+
+export interface IResultOfSmsResponse extends IResult {
+    value?: SmsResponse | undefined;
+}
+
 export class RequestPhoneChangeVerificationCommand implements IRequestPhoneChangeVerificationCommand {
     subscriberId?: string;
     countryCode?: string;
@@ -21585,6 +21632,39 @@ export class RequestEmailChangeVerificationCommand implements IRequestEmailChang
 export interface IRequestEmailChangeVerificationCommand {
     subscriberId?: string;
     newEmail?: string;
+}
+
+export class ResultOfBoolean extends Result implements IResultOfBoolean {
+    value?: boolean;
+
+    constructor(data?: IResultOfBoolean) {
+        super(data);
+    }
+
+    override init(_data?: any) {
+        super.init(_data);
+        if (_data) {
+            this.value = _data["value"];
+        }
+    }
+
+    static override fromJS(data: any): ResultOfBoolean {
+        data = typeof data === 'object' ? data : {};
+        let result = new ResultOfBoolean();
+        result.init(data);
+        return result;
+    }
+
+    override toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["value"] = this.value;
+        super.toJSON(data);
+        return data;
+    }
+}
+
+export interface IResultOfBoolean extends IResult {
+    value?: boolean;
 }
 
 export class VerifyIdentityCommand implements IVerifyIdentityCommand {

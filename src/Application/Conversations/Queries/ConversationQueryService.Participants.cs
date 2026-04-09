@@ -31,12 +31,9 @@ public partial class ConversationQueryService
             .AsNoTracking()
             .FirstOrDefaultAsync(p => p.ConversationId == query.ConversationId && p.UserId == currentUserId && p.LeftAt == null, cancellationToken);
 
-        var roles = currentUserService.GetUserRoles();
-        var isAuthorizedEmployee = roles.Any(r => r == Roles.SuperAdmin || r == Roles.Admin || r == Roles.Coordinator);
-
         if (conversation.Type != ConversationType.Support)
         {
-            if (participant == null && !isAuthorizedEmployee)
+            if (participant == null && !isEmployee)
             {
                 throw new UnauthorizedAccessException();
             }

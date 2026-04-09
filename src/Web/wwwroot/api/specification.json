@@ -2202,11 +2202,7 @@
         },
         "security": [
           {
-            "JWT": [
-              "SuperAdmin",
-              "Admin",
-              "Coordinator"
-            ]
+            "JWT": []
           }
         ]
       }
@@ -2246,11 +2242,7 @@
         },
         "security": [
           {
-            "JWT": [
-              "SuperAdmin",
-              "Admin",
-              "Coordinator"
-            ]
+            "JWT": []
           }
         ]
       }
@@ -2290,11 +2282,7 @@
         },
         "security": [
           {
-            "JWT": [
-              "SuperAdmin",
-              "Admin",
-              "Coordinator"
-            ]
+            "JWT": []
           }
         ]
       }
@@ -2864,12 +2852,14 @@
         },
         "responses": {
           "200": {
+            "description": ""
+          },
+          "400": {
             "description": "",
             "content": {
-              "application/octet-stream": {
+              "application/json": {
                 "schema": {
-                  "type": "string",
-                  "format": "binary"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -10859,10 +10849,19 @@
           "200": {
             "description": "",
             "content": {
-              "application/octet-stream": {
+              "application/json": {
                 "schema": {
-                  "type": "string",
-                  "format": "binary"
+                  "$ref": "#/components/schemas/ResultOfSmsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -10897,10 +10896,19 @@
           "200": {
             "description": "",
             "content": {
-              "application/octet-stream": {
+              "application/json": {
                 "schema": {
-                  "type": "string",
-                  "format": "binary"
+                  "$ref": "#/components/schemas/ResultOfSmsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -10919,26 +10927,23 @@
           "VerificationCodes"
         ],
         "operationId": "VerificationCodes_RequestIdentityVerification",
-        "requestBody": {
-          "x-name": "request",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RequestIdentityVerificationCommand"
-              }
-            }
-          },
-          "required": true,
-          "x-position": 1
-        },
         "responses": {
           "200": {
             "description": "",
             "content": {
-              "application/octet-stream": {
+              "application/json": {
                 "schema": {
-                  "type": "string",
-                  "format": "binary"
+                  "$ref": "#/components/schemas/ResultOfSmsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -10973,10 +10978,19 @@
           "200": {
             "description": "",
             "content": {
-              "application/octet-stream": {
+              "application/json": {
                 "schema": {
-                  "type": "string",
-                  "format": "binary"
+                  "$ref": "#/components/schemas/ResultOfBoolean"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -11011,10 +11025,19 @@
           "200": {
             "description": "",
             "content": {
-              "application/octet-stream": {
+              "application/json": {
                 "schema": {
-                  "type": "string",
-                  "format": "binary"
+                  "$ref": "#/components/schemas/ResultOfBoolean"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -16416,6 +16439,27 @@
           }
         }
       },
+      "ResultOfSmsResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Result"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "value": {
+                "nullable": true,
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/SmsResponse"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
       "RequestPhoneChangeVerificationCommand": {
         "type": "object",
         "additionalProperties": false,
@@ -16443,14 +16487,21 @@
           }
         }
       },
-      "RequestIdentityVerificationCommand": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "subscriberId": {
-            "type": "string"
+      "ResultOfBoolean": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Result"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "value": {
+                "type": "boolean"
+              }
+            }
           }
-        }
+        ]
       },
       "VerifyIdentityCommand": {
         "type": "object",

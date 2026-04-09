@@ -95,7 +95,6 @@ public class ConversationsController(
 
     [HttpGet("employee/groups")]
     [ProducesResponseType(typeof(PaginatedList<EmployeeGroupConversationResponse>), StatusCodes.Status200OK)]
-    [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, Roles = $"{Roles.SuperAdmin},{Roles.Admin},{Roles.Coordinator}")]
     public async Task<ActionResult<PaginatedList<EmployeeGroupConversationResponse>>> GetGroupsForEmployee(
         [FromQuery] GetGroupConversationsQuery query,
         CancellationToken cancellationToken)
@@ -107,7 +106,7 @@ public class ConversationsController(
     [HttpPost("block-group")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
-    [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, Roles = $"{Roles.SuperAdmin},{Roles.Admin},{Roles.Coordinator}")]
+    [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, Policy = Policies.EmployeeOnly)]
     public async Task<IActionResult> BlockGroup(
         [FromBody] BlockGroupChatCommand command,
         CancellationToken cancellationToken)
@@ -119,7 +118,7 @@ public class ConversationsController(
     [HttpPost("unblock-group")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
-    [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, Roles = $"{Roles.SuperAdmin},{Roles.Admin},{Roles.Coordinator}")]
+    [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, Policy = Policies.EmployeeOnly)]
     public async Task<IActionResult> UnblockGroup(
         [FromBody] UnblockGroupChatCommand command,
         CancellationToken cancellationToken)
