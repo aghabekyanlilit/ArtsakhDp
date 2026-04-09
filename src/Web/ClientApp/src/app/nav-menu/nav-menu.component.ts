@@ -109,8 +109,7 @@ export class NavMenuComponent implements OnInit {
       this.#router.url.startsWith('/admin/people') ||
       this.#router.url.startsWith('/admin/employees') ||
       this.#router.url.startsWith('/admin/co-owners') ||
-      this.#router.url.startsWith('/admin/family') ||
-      this.#router.url.startsWith('/admin/groups')
+      this.#router.url.startsWith('/admin/family')
     );
   }
 

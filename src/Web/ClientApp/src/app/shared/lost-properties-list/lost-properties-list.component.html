@@ -1,27 +1,28 @@
 <div class="main-container">
-  @if (isLoading()) {
-    <div class="spinner">
-      <app-loader></app-loader>
-    </div>
-  } @else {
-    <div class="mat-headline-large m-0">
-      {{ 'lostProperty' | translate }}
-    </div>
-    <mat-tab-group
-      class="mat-elevation-z0"
-      mat-stretch-tabs="false"
-      mat-align-tabs="start"
-      [(selectedIndex)]="selectedIndex"
-      (selectedTabChange)="onTabChange($event)"
-    >
-      <mat-tab>
-        <ng-template mat-tab-label>
-          <div class="flex-row-center gap-10">
-            <mat-icon class="material-icons-outlined">domain</mat-icon>
-            {{ 'lostProperties.buildings' | translate }}
+  <div class="mat-headline-large m-0">
+    {{ 'lostProperty' | translate }}
+  </div>
+  <mat-tab-group
+    class="mat-elevation-z0"
+    mat-stretch-tabs="false"
+    mat-align-tabs="start"
+    animationDuration="0"
+    [(selectedIndex)]="selectedIndex"
+    (selectedTabChange)="onTabChange($event)"
+  >
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <div class="flex-row-center gap-10">
+          <mat-icon class="material-icons-outlined">domain</mat-icon>
+          {{ 'lostProperties.buildings' | translate }}
+        </div>
+      </ng-template>
+      <div class="flex-column gap-20 p-20 border tab-content-container">
+        @if (isLoading()) {
+          <div class="loader-container">
+            <app-loader></app-loader>
           </div>
-        </ng-template>
-        <div class="flex-column gap-20 p-20 border">
+        } @else {
           @if (buildings.length > 0) {
             @if (hasAddPermission && !hideAddButton) {
               <div class="flex-row-end">
@@ -68,16 +69,22 @@
               }
             </div>
           }
+        }
+      </div>
+    </mat-tab>
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <div class="flex-row-center gap-10">
+          <mat-icon class="material-icons-outlined">terrain</mat-icon>
+          {{ 'lostProperties.landPlots' | translate }}
         </div>
-      </mat-tab>
-      <mat-tab>
-        <ng-template mat-tab-label>
-          <div class="flex-row-center gap-10">
-            <mat-icon class="material-icons-outlined">terrain</mat-icon>
-            {{ 'lostProperties.landPlots' | translate }}
+      </ng-template>
+      <div class="flex-column gap-20 p-20 border tab-content-container">
+        @if (isLoading()) {
+          <div class="loader-container">
+            <app-loader></app-loader>
           </div>
-        </ng-template>
-        <div class="flex-column gap-20 p-20 border">
+        } @else {
           @if (lands.length > 0) {
             @if (hasAddPermission && !hideAddButton) {
               <div class="flex-row-end">
@@ -122,16 +129,22 @@
               }
             </div>
           }
+        }
+      </div>
+    </mat-tab>
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <div class="flex-row-center gap-10">
+          <mat-icon class="material-icons-outlined">local_shipping</mat-icon>
+          {{ 'lostProperties.movableProperty' | translate }}
         </div>
-      </mat-tab>
-      <mat-tab>
-        <ng-template mat-tab-label>
-          <div class="flex-row-center gap-10">
-            <mat-icon class="material-icons-outlined">local_shipping</mat-icon>
-            {{ 'lostProperties.movableProperty' | translate }}
+      </ng-template>
+      <div class="flex-column gap-20 p-20 border tab-content-container">
+        @if (isLoading()) {
+          <div class="loader-container">
+            <app-loader></app-loader>
           </div>
-        </ng-template>
-        <div class="flex-column gap-20 p-20 border">
+        } @else {
           @if (movableProperties.length > 0) {
             @if (hasAddPermission && !hideAddButton) {
               <div class="flex-row-end">
@@ -176,16 +189,22 @@
               }
             </div>
           }
+        }
+      </div>
+    </mat-tab>
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <div class="flex-row-center gap-10">
+          <mat-icon class="material-icons-outlined">badge</mat-icon>
+          {{ 'lostProperties.legalEntities' | translate }}
         </div>
-      </mat-tab>
-      <mat-tab>
-        <ng-template mat-tab-label>
-          <div class="flex-row-center gap-10">
-            <mat-icon class="material-icons-outlined">badge</mat-icon>
-            {{ 'lostProperties.legalEntities' | translate }}
+      </ng-template>
+      <div class="flex-column gap-20 p-20 border tab-content-container">
+        @if (isLoading()) {
+          <div class="loader-container">
+            <app-loader></app-loader>
           </div>
-        </ng-template>
-        <div class="flex-column gap-20 p-20 border">
+        } @else {
           @if (legalEntities.length > 0) {
             @if (hasAddPermission && !hideAddButton) {
               <div class="flex-row-end">
@@ -230,8 +249,8 @@
               }
             </div>
           }
-        </div>
-      </mat-tab>
-    </mat-tab-group>
-  }
+        }
+      </div>
+    </mat-tab>
+  </mat-tab-group>
 </div>

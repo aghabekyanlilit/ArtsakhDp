@@ -81,13 +81,22 @@ mat-card-title {
   color: #424752;
 }
 
-.participant-item{
+.participant-item {
   display: flex;
   align-items: center;
   padding: 8px;
   gap: 10px;
-  border: 1px solid #D7E2FF;
+  border: 1px solid #d7e2ff;
   border-radius: 10px;
-  color: #4B5F84;
+  color: #4b5f84;
   width: 49%;
+}
+
+.relative-spinner {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  padding: 20px 0;
+  min-height: 100px;
 }
