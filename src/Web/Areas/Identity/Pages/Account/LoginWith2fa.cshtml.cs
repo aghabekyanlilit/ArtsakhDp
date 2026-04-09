@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using ArtsakhApp.Application._Common.Constants;
 using ArtsakhApp.Application._Settings;
 using ArtsakhApp.Application._Settings.Models;

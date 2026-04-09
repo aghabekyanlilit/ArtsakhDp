@@ -368,7 +368,22 @@
         }
 
         // Initialize after a small delay to let browser's native form recovery finish
+        // Initialize after a small delay to let browser's native form recovery finish
         setTimeout(initPersistence, 100);
+
+        // Clear persistence when navigating away to other components/pages
+        document.addEventListener('click', (e) => {
+            const link = e.target.closest('a');
+            if (link && !(e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1)) {
+                const href = link.getAttribute('href');
+                if (href && 
+                    !href.startsWith('#') && 
+                    !href.startsWith('javascript:') && 
+                    !href.includes('Registration')) {
+                    sessionStorage.removeItem(storageKey);
+                }
+            }
+        });
 
         phoneInput.addEventListener("blur", () => {
             const val = phoneInput.value.trim();
