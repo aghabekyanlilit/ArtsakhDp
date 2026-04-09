@@ -4,7 +4,7 @@
 
 export const environment = {
     production: false,
-    auth_url: 'https://artsakh-app-fabudhcxg4esfbam.francecentral-01.azurewebsites.net'
+    auth_url: 'https://localhost:5001'
 };
 
 /*

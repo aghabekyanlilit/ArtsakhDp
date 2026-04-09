@@ -1,4 +1,4 @@
 export const environment = {
-  production: true,
-  auth_url: 'https://localhost:5001'
+    production: true,
+    auth_url: 'https://artsakh-app-fabudhcxg4esfbam.francecentral-01.azurewebsites.net'
 };
