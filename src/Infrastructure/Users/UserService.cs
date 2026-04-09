@@ -47,16 +47,21 @@ public class UserService : IUserService
             .FirstOrDefaultAsync(u => u.Id == _currentUserService.Id, cancellationToken)
             ?? throw new NotFoundException(nameof(User), _currentUserService.Id!);
 
-        var phoneNumber = $"{request.CountryCode.Trim()}{request.NewPhoneNumber.Trim()}";
+        var newPhoneNumber = request.NewPhoneNumber.Trim().Replace(" ", "");
+        var countryCode = request.CountryCode.Trim();
+        var phoneNumber = $"{countryCode}{newPhoneNumber}";
 
         if (user.PendingPhoneNumber != phoneNumber)
             throw new RestApiResponseException("Phone number not verified.");
 
+        if (await _userManager.Users.AnyAsync(u => u.Id != user.Id && u.PhoneNumber == newPhoneNumber && u.CountryCode == countryCode, cancellationToken))
+            throw new RestApiResponseException("The requested phone number is already in use.");
+
         EnsureContactChangeLimit(user, ContactType.Phone);
 
-        user.CountryCode = request.CountryCode;
-        user.PhoneNumber = request.NewPhoneNumber;
-        user.UserName = $"{request.CountryCode}{request.NewPhoneNumber.Replace(" ", "")}";
+        user.CountryCode = countryCode;
+        user.PhoneNumber = newPhoneNumber;
+        user.UserName = phoneNumber;
 
         await _userTokenService.RevokeUserTokensAsync(user.Id, cancellationToken);
         await _userManager.UpdateAsync(user);
@@ -77,12 +82,17 @@ public class UserService : IUserService
             .FirstOrDefaultAsync(u => u.Id == _currentUserService.Id, cancellationToken)
             ?? throw new NotFoundException(nameof(User), _currentUserService.Id!);
 
-        if (user.PendingEmail != request.NewEmail)
+        var newEmail = request.NewEmail.Trim().ToLower();
+
+        if (user.PendingEmail?.ToLower() != newEmail)
             throw new RestApiResponseException("Email not verified.");
+
+        if (await _userManager.Users.AnyAsync(u => u.Id != user.Id && u.Email!.ToLower() == newEmail, cancellationToken))
+            throw new RestApiResponseException("The requested email address is already in use.");
 
         EnsureContactChangeLimit(user, ContactType.Email);
 
-        user.Email = request.NewEmail;
+        user.Email = newEmail;
 
         await _userTokenService.RevokeUserTokensAsync(user.Id, cancellationToken);
         await _userManager.UpdateAsync(user);

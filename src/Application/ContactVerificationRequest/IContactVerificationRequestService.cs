@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.ContactVerificationRequest.Models.Commands;
 using ArtsakhApp.Application.VerificationCodes.Models.Responses;
 
@@ -10,5 +10,10 @@ public interface IContactVerificationRequestService
         CancellationToken cancellationToken);
     Task<Result<SmsResponse>> RequestEmailChangeVerificationAsync(
         RequestEmailChangeVerificationCommand request, 
+        CancellationToken cancellationToken);
+    Task<Result<SmsResponse>> RequestIdentityVerificationAsync(
+        CancellationToken cancellationToken);
+    Task<Result<bool>> VerifyIdentityAsync(
+        VerifyIdentityCommand request,
         CancellationToken cancellationToken);
 }
