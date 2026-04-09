@@ -16,6 +16,8 @@ public class AuthController(
     IAccountVerificationService accountVerificationService) : ApiControllerBase
 {
     [HttpPost("change-password")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordCommand request, CancellationToken cancellationToken)
     {
         await authService.ChangePasswordAsync(request, cancellationToken);
