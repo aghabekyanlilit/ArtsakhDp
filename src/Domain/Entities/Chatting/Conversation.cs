@@ -1,6 +1,3 @@
-using ArtsakhApp.Domain._Common;
-using ArtsakhApp.Domain.Enums;
-
 namespace ArtsakhApp.Domain.Entities.Chatting;
 
 [IgnoreAudit]

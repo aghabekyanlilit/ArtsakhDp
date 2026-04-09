@@ -1,4 +1,6 @@
 ﻿namespace ArtsakhApp.Domain.Entities;
+
+[IgnoreAudit]
 public class ActionHistory 
 {
     public Guid Id { get; set; }
