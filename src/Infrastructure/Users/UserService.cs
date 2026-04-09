@@ -64,7 +64,7 @@ public class UserService : IUserService
         user.UserName = phoneNumber;
 
         //await _userTokenService.RevokeUserTokensAsync(user.Id, cancellationToken);
-        //await _userManager.UpdateAsync(user);
+        await _userManager.UpdateAsync(user);
 
         await _actionHistoryService.CreateAsync(
              entityId: Guid.Parse(user.Id),
@@ -104,7 +104,7 @@ public class UserService : IUserService
         );
 
         //await _userTokenService.RevokeUserTokensAsync(user.Id, cancellationToken);
-        //await _userManager.UpdateAsync(user);
+        await _userManager.UpdateAsync(user);
     }
 
     private void EnsureContactChangeLimit(User user, ContactType type)
