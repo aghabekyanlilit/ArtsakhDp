@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Application._Common.Models;
+using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.VerificationCodes.Models;
 using ArtsakhApp.Application.VerificationCodes.Models.Commands;
 using ArtsakhApp.Application.VerificationCodes.Models.Responses;

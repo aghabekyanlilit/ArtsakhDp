@@ -10913,6 +10913,82 @@
         ]
       }
     },
+    "/api/VerificationCodes/request-identity-verification-code": {
+      "post": {
+        "tags": [
+          "VerificationCodes"
+        ],
+        "operationId": "VerificationCodes_RequestIdentityVerification",
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestIdentityVerificationCommand"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
+      }
+    },
+    "/api/VerificationCodes/verify-identity": {
+      "post": {
+        "tags": [
+          "VerificationCodes"
+        ],
+        "operationId": "VerificationCodes_VerifyIdentity",
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyIdentityCommand"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ]
+      }
+    },
     "/api/VerificationCodes/check-code": {
       "post": {
         "tags": [
@@ -16363,6 +16439,24 @@
             "type": "string"
           },
           "newEmail": {
+            "type": "string"
+          }
+        }
+      },
+      "RequestIdentityVerificationCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "subscriberId": {
+            "type": "string"
+          }
+        }
+      },
+      "VerifyIdentityCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
             "type": "string"
           }
         }

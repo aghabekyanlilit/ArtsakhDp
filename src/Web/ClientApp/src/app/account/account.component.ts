@@ -11,8 +11,10 @@ import {LanguageSupportService} from '../core/services/language-support.service'
 import {ChangePhoneNumberDialogComponent} from "./change-phone-number-dialog/change-phone-number-dialog.component";
 import {ChangeEmailDialogComponent} from "./change-email-dialog/change-email-dialog.component";
 import {LoaderComponent} from "../shared/loader/loader.component";
-import {AvatarService} from "./avatar.service";
+import { AvatarService } from "./avatar.service";
 import { UsersClient } from '../web-api-client';
+import { VerifyIdentityDialogComponent } from "./verify-identity-dialog/verify-identity-dialog.component";
+import { filter, switchMap } from 'rxjs';
 
 @Component({
   selector: 'app-account',
@@ -61,19 +63,33 @@ export class AccountComponent implements OnInit {
   }
 
   openChangeEmailDialog(user: any): void {
-    const dialogRef = this.#dialog.open(ChangeEmailDialogComponent, {
-        data: {user: user, subscriberId: this.generateGUID()}
-      }
-    );
-    dialogRef.afterClosed().subscribe();
+    const subscriberId = this.generateGUID();
+    const dialogRef = this.#dialog.open(VerifyIdentityDialogComponent);
+
+    dialogRef.afterClosed().pipe(
+      filter(result => !!result),
+      switchMap(() => {
+        const changeDialogRef = this.#dialog.open(ChangeEmailDialogComponent, {
+          data: { user: user, subscriberId }
+        });
+        return changeDialogRef.afterClosed();
+      })
+    ).subscribe();
   }
 
   openChangePhoneNumberDialog(user: any): void {
-    const dialogRef = this.#dialog.open(ChangePhoneNumberDialogComponent, {
-        data: {user: user, subscriberId: this.generateGUID()}
-      }
-    );
-    dialogRef.afterClosed().subscribe();
+    const subscriberId = this.generateGUID();
+    const dialogRef = this.#dialog.open(VerifyIdentityDialogComponent);
+
+    dialogRef.afterClosed().pipe(
+      filter(result => !!result),
+      switchMap(() => {
+        const changeDialogRef = this.#dialog.open(ChangePhoneNumberDialogComponent, {
+          data: { user: user, subscriberId }
+        });
+        return changeDialogRef.afterClosed();
+      })
+    ).subscribe();
   }
 
   uploadProfilePhoto(event: any): void {

@@ -121,7 +121,10 @@
     "verificationInfo": "The verification code has been sent to the phone number linked to your account. Please enter it to confirm the password change.",
     "didntGetCode": "Didn't receive the code?",
     "resend": "Click to resend.",
-    "invalidCode": "Invalid verification code. Please check and enter it again."
+    "invalidCode": "Invalid verification code. Please check and enter it again.",
+    "verifyIdentity": "Identity Verification",
+    "verifyIdentityDescription": "For security reasons, we need to verify your identity before you can change your contact information. A verification code has been sent to your current registered email address.",
+    "verificationCodePlaceholder": "Enter code"
   },
   "person": {
     "dataForm": "Data form",
@@ -704,7 +707,8 @@
     "personAlreadyExistsMergePrompt": "A person with this Social Service Number already exists in the system. Do you want to merge your data with that record? This will include all your family relationships.",
     "mergeSucceeded": "Data merge completed successfully.",
     "mergeFailed": "Failed to merge data.",
-    "checkSocialCardFailed": "Failed to verify Social Service Number."
+    "checkSocialCardFailed": "Failed to verify Social Service Number.",
+    "identityVerificationRequestFailed": "Failed to send identity verification code. Please try again later."
   },
   "validationMessages": {
     "languagePatternHy": "Only Armenian characters, spaces, and dashes are allowed",

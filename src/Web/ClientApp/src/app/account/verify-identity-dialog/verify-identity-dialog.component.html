@@ -1,0 +1,23 @@
+<h2 mat-dialog-title>{{ 'account.verifyIdentity' | translate }}</h2>
+<mat-dialog-content>
+  <p>{{ 'account.verifyIdentityDescription' | translate }}</p>
+  <form [formGroup]="formGroup" (ngSubmit)="onSubmit()">
+    <mat-form-field appearance="outline" class="w-100">
+      <mat-label>{{ 'account.verificationCode' | translate }}</mat-label>
+      <input matInput formControlName="code" [placeholder]="'account.verificationCodePlaceholder' | translate">
+      <mat-error *ngIf="formGroup.get('code')?.hasError('required')">
+        {{ 'validationMessages.required' | translate }}
+      </mat-error>
+      <mat-error *ngIf="formGroup.get('code')?.hasError('invalidCode')">
+        {{ 'account.invalidCode' | translate }}
+      </mat-error>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button (click)="onNoClick()">{{ 'cancel' | translate }}</button>
+  <button mat-button color="primary" (click)="resend()">{{ 'account.didntGetCode' | translate }} {{ 'account.resend' | translate }}</button>
+  <button mat-flat-button color="primary" [disabled]="formGroup.invalid" (click)="onSubmit()">
+    {{ 'confirm' | translate }}
+  </button>
+</mat-dialog-actions>
