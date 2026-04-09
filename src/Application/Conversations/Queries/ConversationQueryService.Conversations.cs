@@ -528,7 +528,7 @@ public partial class ConversationQueryService
                     Extenstion = c.GroupPhoto.Extenstion,
                     FileSize = c.GroupPhoto.FileSize
                 } : null,
-                MembersCount = c.Participants.Count()
+                MembersCount = c.Participants.Count(p => p.LeftAt == null)
             })
             .PaginatedListAsync(request.PageNumber, request.PageSize, cancellationToken);
 
