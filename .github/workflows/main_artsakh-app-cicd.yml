@@ -34,31 +34,35 @@ jobs:
           cd src/Web/ClientApp
           npm install @angular/material-moment-adapter@^18.2.0 moment --save
 
+# ... (Keep your top section, setup-dotnet, setup-node, and npm install steps the same) ...
+
       - name: Build with dotnet
         run: dotnet build --configuration Release
 
-      # FIX 2: Target the specific Web project rather than the entire solution
+      # FIX 1: Output the publish files to a clearly defined local folder
       - name: dotnet publish
-        run: dotnet publish src/Web/Web.csproj -c Release -o ${{env.DOTNET_ROOT}}/myapp
+        run: dotnet publish src/Web/Web.csproj -c Release -o ./publish-folder
 
       - name: Upload artifact for deployment job
         uses: actions/upload-artifact@v4
         with:
           name: .net-app
-          path: ${{env.DOTNET_ROOT}}/myapp
+          path: ./publish-folder # Upload exactly the contents of this folder
 
   deploy:
     runs-on: ubuntu-latest
     needs: build
     permissions:
-      id-token: write #This is required for requesting the JWT
-      contents: read #This is required for actions/checkout
+      id-token: write
+      contents: read
 
     steps:
+      # FIX 2: Download the artifact into a specific deployment folder
       - name: Download artifact from build job
         uses: actions/download-artifact@v4
         with:
           name: .net-app
+          path: ./deploy-package 
       
       - name: Login to Azure
         uses: azure/login@v2
@@ -67,10 +71,11 @@ jobs:
           tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_D22A214098F842AAAFE057B59EA6C960 }}
           subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_D0519F66BC7C41DB8D902A0B411B494A }}
 
+      # FIX 3: Point the package exactly to the folder we just downloaded
       - name: Deploy to Azure Web App
         id: deploy-to-webapp
         uses: azure/webapps-deploy@v3
         with:
           app-name: 'artsakh-app'
           slot-name: 'Production'
-          package: .
+          package: ./deploy-package
