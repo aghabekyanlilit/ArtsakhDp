@@ -4,7 +4,8 @@
 
 export const environment = {
     production: false,
-    auth_url: 'https://localhost:5001'
+    auth_url: 'https://localhost:5001',
+    url: 'https://localhost:5001'
 };
 
 /*
