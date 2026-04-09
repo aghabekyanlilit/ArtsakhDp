@@ -70,6 +70,12 @@
             </li>
 
             <li class="nav-item" [routerLinkActive]="['link-active']">
+              <a class="nav-link text-dark" [routerLink]="['admin/groups']">
+                {{ 'supportChat.conversations' | translate }}
+              </a>
+            </li>
+
+            <li class="nav-item" [routerLinkActive]="['link-active']">
               <a
                 class="nav-link text-dark"
                 [matTooltip]="'navbar.chatSupport' | translate"
@@ -214,9 +220,6 @@
   <mat-divider></mat-divider>
   <button mat-menu-item [routerLink]="['admin/family']">
     {{ 'navbar.family' | translate }}
-  </button>
-  <button mat-menu-item [routerLink]="['admin/groups']">
-    {{ 'supportChat.conversations' | translate }}
   </button>
 </mat-menu>
 
