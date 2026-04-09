@@ -15,9 +15,6 @@ import {TranslatePipe, TranslateService} from "@ngx-translate/core";
 import {EMPTY, Subject, takeUntil} from "rxjs";
 import {catchError, tap} from "rxjs/operators";
 import {
-  CheckVerificationCodeCommand,
-  ContactType,
-  RequestIdentityVerificationCommand,
   VerificationCodesClient
 } from "../../web-api-client";
 import {SnackbarService} from "../../core/services/snackbar.service";
@@ -44,7 +41,6 @@ import {SnackbarService} from "../../core/services/snackbar.service";
 export class VerifyIdentityDialogComponent implements OnInit {
   formGroup: FormGroup;
   readonly dialogRef = inject(MatDialogRef<VerifyIdentityDialogComponent>);
-  readonly data = inject<any>(MAT_DIALOG_DATA);
   #fb = inject(FormBuilder);
   #verificationCodesClient = inject(VerificationCodesClient)
   #snackbar = inject(SnackbarService);
@@ -63,10 +59,7 @@ export class VerifyIdentityDialogComponent implements OnInit {
   }
 
   requestCode(): void {
-    const command = new RequestIdentityVerificationCommand();
-    command.subscriberId = this.data.subscriberId;
-
-    this.#verificationCodesClient.verificationCodes_RequestIdentityVerification(command).pipe(
+    this.#verificationCodesClient.verificationCodes_RequestIdentityVerification().pipe(
       takeUntil(this._onDestroy),
       catchError(err => {
         this.#snackbar.error(this.#translate.instant('messages.identityVerificationRequestFailed'));

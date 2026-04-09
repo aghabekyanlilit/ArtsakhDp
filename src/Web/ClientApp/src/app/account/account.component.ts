@@ -64,9 +64,7 @@ export class AccountComponent implements OnInit {
 
   openChangeEmailDialog(user: any): void {
     const subscriberId = this.generateGUID();
-    const dialogRef = this.#dialog.open(VerifyIdentityDialogComponent, {
-      data: { subscriberId }
-    });
+    const dialogRef = this.#dialog.open(VerifyIdentityDialogComponent);
 
     dialogRef.afterClosed().pipe(
       filter(result => !!result),
@@ -81,9 +79,7 @@ export class AccountComponent implements OnInit {
 
   openChangePhoneNumberDialog(user: any): void {
     const subscriberId = this.generateGUID();
-    const dialogRef = this.#dialog.open(VerifyIdentityDialogComponent, {
-      data: { subscriberId }
-    });
+    const dialogRef = this.#dialog.open(VerifyIdentityDialogComponent);
 
     dialogRef.afterClosed().pipe(
       filter(result => !!result),

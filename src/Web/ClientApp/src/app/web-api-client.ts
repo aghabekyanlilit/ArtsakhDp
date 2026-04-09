@@ -11345,7 +11345,7 @@ export class StatisticsClient implements IStatisticsClient {
 export interface IVerificationCodesClient {
     verificationCodes_RequestPhoneChangeVerification(request: RequestPhoneChangeVerificationCommand): Observable<FileResponse>;
     verificationCodes_RequestEmailChangeVerification(request: RequestEmailChangeVerificationCommand): Observable<FileResponse>;
-    verificationCodes_RequestIdentityVerification(request: RequestIdentityVerificationCommand): Observable<FileResponse>;
+    verificationCodes_RequestIdentityVerification(): Observable<FileResponse>;
     verificationCodes_VerifyIdentity(request: VerifyIdentityCommand): Observable<FileResponse>;
     verificationCodes_CheckVerificationCode(request: CheckVerificationCodeCommand): Observable<FileResponse>;
 }
@@ -11475,18 +11475,14 @@ export class VerificationCodesClient implements IVerificationCodesClient {
         return _observableOf(null as any);
     }
 
-    verificationCodes_RequestIdentityVerification(request: RequestIdentityVerificationCommand): Observable<FileResponse> {
+    verificationCodes_RequestIdentityVerification(): Observable<FileResponse> {
         let url_ = this.baseUrl + "/api/VerificationCodes/request-identity-verification-code";
         url_ = url_.replace(/[?&]$/, "");
 
-        const content_ = JSON.stringify(request);
-
         let options_ : any = {
-            body: content_,
             observe: "response",
             responseType: "blob",
             headers: new HttpHeaders({
-                "Content-Type": "application/json",
                 "Accept": "application/octet-stream"
             })
         };
@@ -21589,42 +21585,6 @@ export class RequestEmailChangeVerificationCommand implements IRequestEmailChang
 export interface IRequestEmailChangeVerificationCommand {
     subscriberId?: string;
     newEmail?: string;
-}
-
-export class RequestIdentityVerificationCommand implements IRequestIdentityVerificationCommand {
-    subscriberId?: string;
-
-    constructor(data?: IRequestIdentityVerificationCommand) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (<any>this)[property] = (<any>data)[property];
-            }
-        }
-    }
-
-    init(_data?: any) {
-        if (_data) {
-            this.subscriberId = _data["subscriberId"];
-        }
-    }
-
-    static fromJS(data: any): RequestIdentityVerificationCommand {
-        data = typeof data === 'object' ? data : {};
-        let result = new RequestIdentityVerificationCommand();
-        result.init(data);
-        return result;
-    }
-
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        data["subscriberId"] = this.subscriberId;
-        return data;
-    }
-}
-
-export interface IRequestIdentityVerificationCommand {
-    subscriberId?: string;
 }
 
 export class VerifyIdentityCommand implements IVerifyIdentityCommand {
