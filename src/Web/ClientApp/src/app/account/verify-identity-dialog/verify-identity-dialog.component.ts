@@ -46,10 +46,12 @@ export class VerifyIdentityDialogComponent implements OnInit {
   #snackbar = inject(SnackbarService);
   #translate = inject(TranslateService);
   private _onDestroy = new Subject<void>();
+  isCodeSent: boolean = false;
+  timer: number = 0;
+  timerInterval: any;
 
   ngOnInit(): void {
     this.buildForm();
-    this.requestCode();
   }
 
   buildForm(): void {
@@ -58,14 +60,37 @@ export class VerifyIdentityDialogComponent implements OnInit {
     });
   }
 
-  requestCode(): void {
+  sendCode(): void {
     this.#verificationCodesClient.verificationCodes_RequestIdentityVerification().pipe(
       takeUntil(this._onDestroy),
+      tap(() => {
+        this.isCodeSent = true;
+        this.startTimer();
+      }),
       catchError(err => {
         this.#snackbar.error(this.#translate.instant('messages.identityVerificationRequestFailed'));
         return EMPTY;
       })
     ).subscribe();
+  }
+
+  startTimer() {
+    this.timer = 120;
+    if (this.timerInterval) {
+      clearInterval(this.timerInterval);
+    }
+    this.timerInterval = setInterval(() => {
+      this.timer--;
+      if (this.timer <= 0) {
+        clearInterval(this.timerInterval);
+      }
+    }, 1000);
+  }
+
+  get formattedTimer(): string {
+    const m = Math.floor(this.timer / 60);
+    const s = this.timer % 60;
+    return `${m}:${s < 10 ? '0' : ''}${s}`;
   }
 
   onSubmit(): void {
@@ -90,7 +115,7 @@ export class VerifyIdentityDialogComponent implements OnInit {
   }
 
   resend(): void {
-    this.requestCode();
+    this.sendCode();
   }
 
   onNoClick(): void {

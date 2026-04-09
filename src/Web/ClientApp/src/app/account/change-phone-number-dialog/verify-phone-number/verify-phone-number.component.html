@@ -13,8 +13,10 @@
         </mat-error>
       </mat-form-field>
     </div>
-    <div class="text-center">{{ 'account.didntGetCode' | translate }}
-      <span (click)="resend()" class="resend">{{ 'account.resend' | translate }}</span>
+    <div class="text-center">
+      {{ 'account.didntGetCode' | translate }}
+      <span *ngIf="timer === 0" (click)="resend()" class="resend">{{ 'account.resend' | translate }}</span>
+      <span *ngIf="timer > 0" class="timer">({{ formattedTimer }})</span>
     </div>
   </mat-dialog-content>
   <mat-dialog-actions>

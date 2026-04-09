@@ -103,6 +103,8 @@
     "changeContactInfo": "Change Contact Information",
     "changeEmail": "Change Email Address",
     "changePhoneNumber": "Change Phone Number",
+    "confirmEmailTitle": "Confirm Your Email Address",
+    "confirmEmailContent": "Enter the 6-digit verification code we sent you via Email.",
     "confirmPhoneNumberTitle": "Confirm Your Phone Number",
     "confirmPhoneNumberContent": "Enter the 6-digit verification code we sent you via SMS.",
     "changePassword": "Change Password",

@@ -1,20 +1,24 @@
-<h1 class="mat-headline-medium m-0" matDialogTitle>
-  {{ 'account.confirmPhoneNumberTitle' | translate }}
-</h1>
+<span class="mat-headline-medium m-0" matDialogTitle>
+  {{ 'account.confirmEmailTitle' | translate }}
+</span>
 <form [formGroup]="formGroup" (ngSubmit)="onSubmit()" *ngIf="formGroup">
   <mat-dialog-content class="flex-column gap-20">
-    <div class="mat-body-large">{{ 'account.confirmPhoneNumberContent' | translate }}</div>
+    <div class="mat-body-large">{{ 'account.confirmEmailContent' | translate }}</div>
     <div class="flex-column gap-16">
       <mat-form-field appearance="outline" class="w-100">
         <mat-label>{{ 'account.verificationCode' | translate }}</mat-label>
-        <input matInput formControlName="code">
+        <input matInput formControlName="code" />
         <mat-error *ngIf="formGroup.get('code')?.hasError('invalidCode')">
-          {{'account.invalidCode' | translate}}
+          {{ 'account.invalidCode' | translate }}
         </mat-error>
       </mat-form-field>
     </div>
-    <div class="text-center">{{ 'account.didntGetCode' | translate }}
-      <span (click)="resend()" class="resend">{{ 'account.resend' | translate }}</span>
+    <div class="text-center">
+      {{ 'account.didntGetCode' | translate }}
+      <span *ngIf="timer === 0" (click)="resend()" class="resend">{{
+        'account.resend' | translate
+      }}</span>
+      <span *ngIf="timer > 0" class="timer">({{ formattedTimer }})</span>
     </div>
   </mat-dialog-content>
   <mat-dialog-actions>
@@ -22,4 +26,3 @@
     <button mat-flat-button class="bg-gradient" type="submit">{{ 'confirm' | translate }}</button>
   </mat-dialog-actions>
 </form>
-

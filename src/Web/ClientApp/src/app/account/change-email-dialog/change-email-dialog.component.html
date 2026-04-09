@@ -1,13 +1,16 @@
-<h1 class="mat-headline-medium m-0" matDialogTitle>
+<span class="mat-headline-medium m-0" matDialogTitle>
   {{ 'account.changeEmailTitle' | translate }}
-</h1>
+</span>
 <form [formGroup]="formGroup" (ngSubmit)="onSubmit()" *ngIf="formGroup">
   <mat-dialog-content class="flex-column gap-20">
-    <div class="mat-body-large">{{'account.enterNewEmail' | translate}}</div>
+    <div class="mat-body-large">{{ 'account.enterNewEmail' | translate }}</div>
     <div class="flex-column gap-16">
       <mat-form-field appearance="outline">
         <mat-label>{{ 'person.email' | translate }}</mat-label>
-        <input matInput placeholder="" formControlName="email">
+        <input matInput placeholder="" formControlName="email" />
+        <mat-error *ngIf="formGroup.get('email')?.hasError('serverError')">
+          {{ formGroup.get('email')?.getError('serverError') }}
+        </mat-error>
       </mat-form-field>
     </div>
   </mat-dialog-content>
@@ -16,4 +19,3 @@
     <button mat-flat-button class="bg-gradient" type="submit">{{ 'continue' | translate }}</button>
   </mat-dialog-actions>
 </form>
-

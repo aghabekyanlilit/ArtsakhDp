@@ -16,6 +16,7 @@ import {
 import {concatMap, EMPTY, filter, Subject, switchMap, takeUntil} from "rxjs";
 import {catchError, tap} from "rxjs/operators";
 import {VerifyEmailComponent} from "./verify-email/verify-email.component";
+import {OidcSecurityService} from "angular-auth-oidc-client";
 
 @Component({
   selector: 'app-change-contact-info-dialog',
@@ -43,6 +44,7 @@ export class ChangeEmailDialogComponent implements OnInit {
   #verificationCodesClient = inject(VerificationCodesClient)
   readonly dialogRef = inject(MatDialogRef<ChangeEmailDialogComponent>);
   readonly data = inject<any>(MAT_DIALOG_DATA);
+  #oidcSecurityService = inject(OidcSecurityService);
   private _onDestroy = new Subject<void>();
 
   ngOnInit(): void {
@@ -67,41 +69,27 @@ export class ChangeEmailDialogComponent implements OnInit {
 
     this.#verificationCodesClient.verificationCodes_RequestEmailChangeVerification(command).pipe(
       takeUntil(this._onDestroy),
-      catchError((error) => {
-        this.#snackbar.error(this.#translate.instant('messages.emailChangeVerificationFailed'));
+      catchError((res) => {
+        const errorData = res.error || res;
+        const message = errorData.message || this.#translate.instant('messages.emailChangeVerificationFailed');
+        this.#snackbar.error(message);
+        this.formGroup.get('email')?.setErrors({ serverError: message });
         return EMPTY;
       }),
-      switchMap(() => {
-          const dialogRef = this.#dialog.open(VerifyEmailComponent, {
+      tap(() => {
+          this.dialogRef.close();
+          this.#dialog.open(VerifyEmailComponent, {
               data: {
-                requestEmailChangeVerificationCommand: command
+                requestEmailChangeVerificationCommand: command,
+                newEmail: command.newEmail
               }
             }
           );
-          return dialogRef.afterClosed().pipe(
-            filter(result => !!result),
-            concatMap(() => this.changeEmail())
-          )
-        }
-      )).subscribe();
-  }
-
-  changeEmail() {
-    const cmd = new ChangeEmailCommand();
-    cmd.newEmail = this.formGroup.get('email').value;
-
-    return this.#user.users_ChangeEmail(cmd).pipe(
-      takeUntil(this._onDestroy),
-      tap(() => {
-        this.dialogRef.close(true);
-        this.#snackbar.success(this.#translate.instant('messages.emailChangeSucceeded'));
-      }),
-      catchError((error) => {
-        this.#snackbar.error(this.#translate.instant('messages.emailChangeFailed'));
-        return EMPTY;
       })
-    )
+    ).subscribe();
   }
+
+
 
   onNoClick(): void {
     this.dialogRef.close();

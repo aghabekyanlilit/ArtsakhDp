@@ -17,6 +17,7 @@ import {catchError, tap} from "rxjs/operators";
 import {ChangePhoneNumberCommand, RequestPhoneChangeVerificationCommand, UsersClient, VerificationCodesClient} from "../../web-api-client";
 import {SnackbarService} from "../../core/services/snackbar.service";
 import {VerifyPhoneNumberComponent} from "./verify-phone-number/verify-phone-number.component";
+import {OidcSecurityService} from "angular-auth-oidc-client";
 
 @Component({
   selector: 'app-change-phone-number-dialog',
@@ -46,6 +47,7 @@ export class ChangePhoneNumberDialogComponent implements OnInit {
   #verificationCodesClient = inject(VerificationCodesClient)
   readonly dialogRef = inject(MatDialogRef<ChangePhoneNumberDialogComponent>);
   readonly data = inject<any>(MAT_DIALOG_DATA);
+  #oidcSecurityService = inject(OidcSecurityService);
   private _onDestroy = new Subject<void>();
 
   ngOnInit(): void {
@@ -73,48 +75,29 @@ export class ChangePhoneNumberDialogComponent implements OnInit {
 
     this.#verificationCodesClient.verificationCodes_RequestPhoneChangeVerification(command).pipe(
       takeUntil(this._onDestroy),
-      catchError(error => {
-        console.log(error);
-       // this.formGroup.setErrors({ serverError: error.error?.message || 'Server error' });
-        this.#snackbar.error(this.#translate.instant('messages.phoneChangeVerificationFailed'));
-        // Return EMPTY to stop the pipeline
+      catchError(res => {
+        const errorData = res.error || res;
+        const message = errorData.message || this.#translate.instant('messages.phoneChangeVerificationFailed');
+        this.#snackbar.error(message);
+        this.formGroup.setErrors({ serverError: message });
         return EMPTY;
       }),
-      switchMap(() => {
-          const dialogRef = this.#dialog.open(VerifyPhoneNumberComponent, {
+      tap(() => {
+          this.dialogRef.close();
+          this.#dialog.open(VerifyPhoneNumberComponent, {
               data: {
-                requestPhoneChangeVerificationCommand: command
+                requestPhoneChangeVerificationCommand: command,
+                newPhoneNumber: command.newPhoneNumber,
+                countryCode: command.countryCode
               }
             }
           );
-          return dialogRef.afterClosed().pipe(
-            filter(result => !!result),
-            concatMap(() => this.changePhoneNumber())
-          )
-        }
-      )).subscribe();
-  }
-
-
-  changePhoneNumber() {
-    const phoneData = this.formGroup.get('phoneNumber').value;
-
-    const cmd = new ChangePhoneNumberCommand();
-    cmd.countryCode = phoneData.dialCode;
-    cmd.newPhoneNumber = phoneData.e164Number.replace(phoneData.dialCode, "");
-
-    return this.#user.users_ChangePhoneNumber(cmd).pipe(
-      tap(() => {
-        this.dialogRef.close(true);
-        this.#snackbar.success(this.#translate.instant('messages.phoneNumberChangeSucceeded'));
-      }),
-      catchError(res => {
-        const message = res.message || this.#translate.instant('messages.phoneNumberChangeFailed');
-        this.#snackbar.error(message);
-        return EMPTY;
       })
-    );
+    ).subscribe();
   }
+
+
+
 
   onNoClick(): void {
     this.dialogRef.close();
