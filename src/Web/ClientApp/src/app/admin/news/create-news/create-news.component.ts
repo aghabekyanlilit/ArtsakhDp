@@ -392,34 +392,36 @@ export class CreateNewsComponent implements OnInit, OnDestroy {
 
   uploadPdfs(): void {
     const selected = this.selectedPdfFiles();
-    if (selected.length === 0) return;
+    if (!selected.length) return;
 
     this.isUploading.set(true);
-    const files = selected.map((s) => s.file);
 
-    this.#fileMetadataService
-      .uploadMultiple(files)
-      .pipe(
-        tap((ids) => {
-          const currentIds = this.newsForm.value.pdfIds || [];
-          this.newsForm.patchValue({ pdfIds: [...currentIds, ...ids] });
+    from(selected).pipe(
+      mergeMap(
+        (item) =>
+          this.#fileMetadataService.upload(item.file).pipe(
+            map((id) => ({ id, name: item.name })),
+            catchError(() => {
+              this.#snackBar.error(this.#translate.instant('messages.actionFailed'));
+              return EMPTY;
+            })
+          ),
+        3
+      ),
+      toArray(),
+      finalize(() => this.isUploading.set(false))
+    ).subscribe((results) => {
+      const currentIds = this.newsForm.value.pdfIds || [];
 
-          const newPreviews = selected.map((item, index) => ({
-            id: ids[index],
-            name: item.name,
-          }));
+      this.newsForm.patchValue({
+        pdfIds: [...currentIds, ...results.map((r) => r.id)],
+      });
 
-          this.pdfPreviews.update((prev) => [...prev, ...newPreviews]);
-          this.selectedPdfFiles.set([]);
-          this.#snackBar.success(this.#translate.instant('messages.actionSucceeded'));
-        }),
-        catchError(() => {
-          this.#snackBar.error(this.#translate.instant('messages.actionFailed'));
-          return of(null);
-        }),
-        finalize(() => this.isUploading.set(false)),
-      )
-      .subscribe();
+      this.pdfPreviews.update((prev) => [...prev, ...results]);
+      this.selectedPdfFiles.set([]);
+
+      this.#snackBar.success(this.#translate.instant('messages.actionSucceeded'));
+    });
   }
 
   removePdf(id: string): void {
