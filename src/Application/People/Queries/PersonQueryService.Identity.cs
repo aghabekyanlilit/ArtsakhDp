@@ -125,7 +125,7 @@ public partial class PersonQueryService
                     .AnyAsync(r => r.ToPersonId == targetPersonId || r.FromPersonId == targetPersonId, cancellationToken) ||
                              await context.AssetCoOwnerships.AnyAsync(a => a.PersonId == targetPersonId, cancellationToken);
 
-                if (hasLinkedData && !currentUserService.IsEmployee())
+                if (hasLinkedData)
                 {
                     throw new RestApiResponseException(ValidationMessage.SocialCardLinkedRelationships);
                 }

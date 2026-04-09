@@ -350,7 +350,7 @@ export class HeadDataFormComponent implements OnInit {
 
                         this.#router.navigate([], {
                           relativeTo: this.#route,
-                          queryParams: { step: 1, id: newId },
+                          queryParams: { step: 2, id: newId },
                           queryParamsHandling: 'merge',
                         });
 
