@@ -33,6 +33,7 @@ import { AppConstants } from '../../core/constants/app.constants';
 import { DisableUserCommand, EmployeeResponse, UsersClient } from '../../web-api-client';
 import { SnackbarService } from '../../core/services/snackbar.service';
 import { FilterUtils } from '../../core/utils/filter-utils';
+import { TableSettingsService } from '../../core/services/table-settings.service';
 
 @Component({
   selector: 'app-employees',
@@ -75,6 +76,7 @@ export class EmployeesComponent implements OnInit {
   #user = inject(UserService);
   #snackbar = inject(SnackbarService);
   #usersController = inject(UsersClient);
+  #tableSettings = inject(TableSettingsService);
   filterForm: FormGroup;
 
   private _onDestroy = new Subject<void>();
@@ -148,6 +150,12 @@ export class EmployeesComponent implements OnInit {
   ngOnInit() {
     const isDisabled = this.#activatedRoute.snapshot.data['isDisabled'];
     this.selectedIndex.set(isDisabled ? 1 : 0);
+
+    const tableKey = isDisabled ? 'admin-employees-inactive' : 'admin-employees-active';
+    this.columnDefinitions = this.#tableSettings.applyColumnVisibility(
+      tableKey,
+      this.columnDefinitions,
+    );
 
     this.buildFilterForm();
     this.subscribeToFilter();
@@ -358,6 +366,12 @@ export class EmployeesComponent implements OnInit {
         finalize(() => (this.isLoading = false)),
       )
       .subscribe();
+  }
+
+  saveColumnVisibility() {
+    const isDisabled = this.#activatedRoute.snapshot.data['isDisabled'];
+    const tableKey = isDisabled ? 'admin-employees-inactive' : 'admin-employees-active';
+    this.#tableSettings.saveColumnVisibility(tableKey, this.columnDefinitions);
   }
 
   protected readonly ItemsPerPages = AppConstants.ItemsPerPages;

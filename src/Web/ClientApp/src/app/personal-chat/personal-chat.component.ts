@@ -13,6 +13,7 @@ import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatDialog } from '@angular/material/dialog';
 import { ChatWindowComponent } from '../shared/chat/chat-window/chat-window.component';
 import { CreateGroupDialogComponent } from './create-group-dialog/create-group-dialog.component';
@@ -62,6 +63,7 @@ import { AppConstants } from '../core/constants/app.constants';
     TranslatePipe,
     MatTooltip,
     ChatSystemMessagePipe,
+    MatProgressSpinnerModule,
   ],
   templateUrl: './personal-chat.component.html',
   styleUrl: './personal-chat.component.scss',
@@ -613,6 +615,7 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
     if (this.conversationsSub) {
       this.conversationsSub.unsubscribe();
     }
+    this.loadingConversations.set(true);
 
     this.conversationsSub = this.#conversationsClient
       .conversations_GetPaginated(
@@ -623,8 +626,6 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
       .pipe(
         takeUntil(this._onDestroy),
         tap((data) => {
-          console.log('conversations____________--');
-          console.log(data);
           this.hasNextPageConversations.set(data.hasNextPage || false);
 
           const suppConv = (data.items || []).find((c) => c.id === this.supportConversationId());
@@ -1132,60 +1133,42 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
       ? 'supportChat.confirmBlockUser'
       : 'supportChat.confirmUnblockUser';
 
-    const dialogRef = this.#dialog.open(ConfirmDialogComponent, {});
-    dialogRef.componentInstance.message = this.#translate.instant(translationKey, {
+    const message = this.#translate.instant(translationKey, {
       name: this.activeChatTitle(),
     });
 
+    const dialogRef = this.#dialog.open(ConfirmDialogComponent, {
+      data: {
+        message,
+        onConfirm: () => {
+          if (!isBlocking) {
+            const cmd = new UnblockUserCommand();
+            cmd.userId = participantUserId;
+            return this.#conversationUsersClient.conversationUsers_UnblockUser(cmd).pipe(
+              tap(() => {
+                if (activeConv && activeConv.participant) {
+                  activeConv.participant.isBlockedByMe = false;
+                }
+              }),
+            );
+          } else {
+            const cmd = new BlockUserCommand();
+            cmd.userId = participantUserId;
+            return this.#conversationUsersClient.conversationUsers_BlockUser(cmd).pipe(
+              tap(() => {
+                if (activeConv && activeConv.participant) {
+                  activeConv.participant.isBlockedByMe = true;
+                }
+              }),
+            );
+          }
+        },
+      },
+    });
+
     dialogRef.afterClosed().subscribe((res) => {
-      if (!res) return;
-
-      this.isSubmitting.set(true);
-
-      if (!isBlocking) {
-        const cmd = new UnblockUserCommand();
-        cmd.userId = participantUserId;
-        this.#conversationUsersClient
-          .conversationUsers_UnblockUser(cmd)
-          .pipe(
-            takeUntilDestroyed(this.#destroyRef),
-            tap(() => {
-              this.isSubmitting.set(false);
-              if (activeConv && activeConv.participant) {
-                activeConv.participant.isBlockedByMe = false;
-              }
-            }),
-            catchError((err) => {
-              this.isSubmitting.set(false);
-              if (err.status !== 0) {
-                // Handle non-network errors if needed
-              }
-              return EMPTY;
-            }),
-          )
-          .subscribe();
-      } else {
-        const cmd = new BlockUserCommand();
-        cmd.userId = participantUserId;
-        this.#conversationUsersClient
-          .conversationUsers_BlockUser(cmd)
-          .pipe(
-            takeUntilDestroyed(this.#destroyRef),
-            tap(() => {
-              this.isSubmitting.set(false);
-              if (activeConv && activeConv.participant) {
-                activeConv.participant.isBlockedByMe = true;
-              }
-            }),
-            catchError((err) => {
-              this.isSubmitting.set(false);
-              if (err.status !== 0) {
-                // Handle non-network errors if needed
-              }
-              return EMPTY;
-            }),
-          )
-          .subscribe();
+      if (res) {
+        this.#snackbar.success(this.#translate.instant('messages.actionSucceeded'));
       }
     });
   }
@@ -1194,40 +1177,32 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
     const activeId = this.activeConversationId();
     if (!activeId) return;
 
-    const dialogRef = this.#dialog.open(ConfirmDialogComponent, {});
-    dialogRef.componentInstance.message = this.#translate.instant('supportChat.confirmDeleteGroup');
+    const dialogRef = this.#dialog.open(ConfirmDialogComponent, {
+      width: 'min-content',
+      minWidth: '450px',
+      disableClose: true,
+      data: {
+        message: this.#translate.instant('supportChat.confirmDeleteGroup'),
+        onConfirm: () => {
+          const cmd = new DeleteConversationCommand();
+          cmd.conversationId = activeId;
+          return this.#conversationsClient.conversations_DeleteConversation(cmd);
+        },
+      },
+    });
 
     dialogRef.afterClosed().subscribe((res) => {
-      if (!res) return;
-
-      const cmd = new DeleteConversationCommand();
-      cmd.conversationId = activeId;
-
-      this.isSubmitting.set(true);
-      this.#conversationsClient
-        .conversations_DeleteConversation(cmd)
-        .pipe(
-          takeUntilDestroyed(this.#destroyRef),
-          tap(() => {
-            this.isSubmitting.set(false);
-            this.backToList();
-            this.activeChatTitle.set('');
-            this.activeChatAvatarUrl.set(null);
-            this.isActiveChatAdmin.set(false);
-            this.messages.set([]);
-            this.pageNumberConversations = 1;
-            this.conversations.set([]);
-            this.getConversations();
-          }),
-          catchError((err) => {
-            this.isSubmitting.set(false);
-            if (err.status !== 0) {
-              // Handle non-network errors if needed
-            }
-            return EMPTY;
-          }),
-        )
-        .subscribe();
+      if (res) {
+        this.backToList();
+        this.activeChatTitle.set('');
+        this.activeChatAvatarUrl.set(null);
+        this.isActiveChatAdmin.set(false);
+        this.messages.set([]);
+        this.pageNumberConversations = 1;
+        this.conversations.set([]);
+        this.getConversations();
+        this.#snackbar.success(this.#translate.instant('messages.actionSucceeded'));
+      }
     });
   }
 }

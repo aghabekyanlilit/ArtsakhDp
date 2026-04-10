@@ -1,7 +1,19 @@
 <p mat-dialog-title>{{ message }}</p>
 <mat-dialog-actions align="end">
-  <button mat-button mat-dialog-close>{{ 'cancel' | translate }}</button>
-  <button mat-flat-button class="bg-gradient btn-confirm" [mat-dialog-close]="true">
-    {{ 'confirm' | translate }}
+  <button mat-button [disabled]="isLoading()" mat-dialog-close>{{ 'cancel' | translate }}</button>
+  <button
+    mat-flat-button
+    class="bg-gradient btn-confirm"
+    [disabled]="isLoading()"
+    (click)="confirm()"
+  >
+    @if (isLoading()) {
+      <div class="flex-row-start gap-5">
+        <mat-spinner diameter="18"></mat-spinner>
+        <span>{{ 'loading' | translate }}</span>
+      </div>
+    } @else {
+      <span>{{ 'confirm' | translate }}</span>
+    }
   </button>
 </mat-dialog-actions>

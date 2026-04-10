@@ -60,6 +60,8 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHealthChecks("/health");
+app.UseHttpsRedirection();
+
 var supportedCultures = new[] { "en", "ru", "hy" };
 
 app.UseRequestLocalization(new RequestLocalizationOptions

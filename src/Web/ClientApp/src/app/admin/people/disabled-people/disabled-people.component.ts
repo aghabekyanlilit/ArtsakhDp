@@ -31,6 +31,7 @@ import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
 import { IdentityDocumentType, PersonResponse, VerificationStatus } from '../../../web-api-client';
 import { VerificationStatusComponent } from '../../../shared/verification-status/verification-status.component';
 import { AppConstants } from '../../../core/constants/app.constants';
+import { TableSettingsService } from '../../../core/services/table-settings.service';
 
 @Component({
   selector: 'app-disabled-people',
@@ -73,6 +74,7 @@ export class DisabledPeopleComponent implements OnInit {
   #user = inject(UserService);
   #router = inject(Router);
   #activatedRoute = inject(ActivatedRoute);
+  #tableSettings = inject(TableSettingsService);
   isLoading = false;
   dataSource = new MatTableDataSource<PersonResponse>([]);
   filterForm: FormGroup;
@@ -132,6 +134,10 @@ export class DisabledPeopleComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.columnDefinitions = this.#tableSettings.applyColumnVisibility(
+      'admin-disabled-people',
+      this.columnDefinitions,
+    );
     this.buildFilterForm();
     this.subscribeToFilter();
 
@@ -290,6 +296,10 @@ export class DisabledPeopleComponent implements OnInit {
 
   personDetails(id: string) {
     this.#router.navigate([id], { relativeTo: this.#activatedRoute });
+  }
+
+  saveColumnVisibility() {
+    this.#tableSettings.saveColumnVisibility('admin-disabled-people', this.columnDefinitions);
   }
 
   protected readonly IdentityDocumentType = IdentityDocumentType;

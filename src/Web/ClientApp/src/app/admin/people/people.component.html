@@ -122,7 +122,7 @@
           </div>
           <div class="flex-column">
             @for (cd of columnDefinitions; track cd.def) {
-            <mat-checkbox (click)="$event.stopPropagation()" [(ngModel)]="cd.visible">
+            <mat-checkbox (click)="$event.stopPropagation()" [(ngModel)]="cd.visible" (change)="saveColumnVisibility()">
               {{ 'person.' + cd.def | translate }}
             </mat-checkbox>
             }

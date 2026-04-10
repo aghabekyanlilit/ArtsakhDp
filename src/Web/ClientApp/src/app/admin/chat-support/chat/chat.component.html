@@ -1,24 +1,19 @@
 <div class="chat-title">
   <div class="flex-row-center gap-10">
     @let displayName = personNameAndPhoto()?.fullName || conversation()?.displayName;
-    @let photo = personNameAndPhoto()?.profilePhoto?.copyPath || conversation()?.participant?.profilePhoto?.copyPath;
+    @let photo =
+      personNameAndPhoto()?.profilePhoto?.copyPath ||
+      conversation()?.participant?.profilePhoto?.copyPath;
 
     @if (displayName) {
-      <img
-        class="avatar"
-        [src]="photo ? photo : 'assets/images/default-avatar-male.svg'"
-      />
+      <img class="avatar" [src]="photo ? photo : 'assets/images/default-avatar-male.svg'" />
       <div class="mat-title-medium name">
         {{ displayName }}
         @if (conversation()?.participant?.status === UserConversationStatus.Blocked) {
-          <span class="status-indicator blocked">
-            ({{ 'supportChat.blocked' | translate }})
-          </span>
+          <span class="status-indicator blocked"> ({{ 'supportChat.blocked' | translate }}) </span>
         }
         @if (conversation()?.participant?.status === UserConversationStatus.Merged) {
-          <span class="status-indicator merged">
-            ({{ 'supportChat.merged' | translate }})
-          </span>
+          <span class="status-indicator merged"> ({{ 'supportChat.merged' | translate }}) </span>
         }
       </div>
     }
@@ -26,7 +21,7 @@
 </div>
 <div class="chat-body" #chatBody (scroll)="onScroll($event)">
   @if (isLoading() && messages().length === 0) {
-    <div class="spinner">
+    <div class="spinner" style="width: stretch">
       <app-loader></app-loader>
     </div>
   } @else {
@@ -70,7 +65,6 @@
   <button
     mat-mini-fab
     class="send-msg-button"
-    matSuffix
     type="submit"
     [disabled]="
       isSubmitting() || conversation()?.participant?.status === UserConversationStatus.Merged

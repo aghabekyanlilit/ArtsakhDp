@@ -8,7 +8,11 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 20px;
+}
+
+.table-wrapper {
+  width: 100%;
+  margin-top: 20px;
 }
 
 .filters mat-form-field {

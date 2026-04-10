@@ -7,6 +7,7 @@ import {
   NewsState,
   NewsStatus,
   NewsClient,
+  Language,
 } from '../../web-api-client';
 import { HttpClient } from '@angular/common/http';
 import { LanguageSupportService } from '../../core/services/language-support.service';
@@ -16,6 +17,7 @@ export class GetNewsQuery {
   pageSize: number = 10;
   state?: NewsState;
   status?: NewsStatus;
+  language?: Language;
 }
 
 export interface CreateNewsCommand {
@@ -55,7 +57,7 @@ export class NewsService {
 
   getPaginated(query: GetNewsQuery): Observable<PaginatedListOfNewsResponse> {
     return this.newsClient.news_GetPaginated(
-      this.langSupport.currentLanguageEnum,
+      query.language ?? this.langSupport.currentLanguageEnum,
       query.state,
       query.status,
       query.pageNumber,

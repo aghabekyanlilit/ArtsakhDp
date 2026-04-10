@@ -73,6 +73,15 @@ export class BreadcrumbService {
         }
       }
 
+      if (label === 'HEAD_DATA_FORM_DYNAMIC_ADMIN') {
+        const person = route.snapshot.data['data'];
+        if (person && person.verificationStatus !== VerificationStatus.None) {
+          label = 'breadcrumb.edit';
+        } else {
+          label = 'breadcrumb.dataForm';
+        }
+      }
+
       if (label === 'FAMILY_MEMBER_UPDATE_DYNAMIC') {
         const person = route.snapshot.data['data'];
         if (person) {

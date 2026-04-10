@@ -16,17 +16,17 @@
           (message.isEmployee && isAdmin) || (isGroupChat && message.senderId !== currentUserId)
         "
       >
-        <!--      <img *ngIf="isGroupChat && message.senderProfilePhoto?.copyPath" class="message-avatar"
-        [src]="message.senderProfilePhoto.copyPath" />
-      <img *ngIf="isGroupChat && !message.senderProfilePhoto?.copyPath" class="message-avatar"
-        src="assets/images/default-avatar-male.svg" />-->
         <img
-          *ngIf="isGroupChat"
+          *ngIf="isGroupChat && message.senderAvatarPhoto?.copyPath"
+          class="message-avatar"
+          [src]="message.senderAvatarPhoto.copyPath"
+        />
+        <img
+          *ngIf="isGroupChat && !message.senderAvatarPhoto?.copyPath"
           class="message-avatar"
           src="assets/images/default-avatar-male.svg"
         />
         {{ displaySenderName }}
-
       </div>
       <div class="bubble">
         {{ message.body }}
