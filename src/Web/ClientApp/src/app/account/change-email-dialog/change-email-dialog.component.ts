@@ -98,6 +98,7 @@ export class ChangeEmailDialogComponent implements OnInit {
               data: {
                 requestEmailChangeVerificationCommand: command,
                 newEmail: command.newEmail,
+                code: res.value?.code
               },
               disableClose: true,
             });

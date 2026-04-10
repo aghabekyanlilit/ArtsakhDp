@@ -69,10 +69,13 @@ public class LoginWith2fa : PageModel
 
         if (TempData["CodeSent"] == null)
         {
-            if (!await SendCodeIfNeededAsync(user))
+            var code = await SendCodeIfNeededAsync(user);
+            if (code == null)
             {
                 return Page();
             }
+
+            return RedirectToPage(new { code, returnUrl });
         }
 
         SetLockoutCountdown(user);
@@ -145,9 +148,9 @@ public class LoginWith2fa : PageModel
             return Page();
         }
 
-        var sent = await SendTwoFactorCodeAsync(user, now);
+        var code = await SendTwoFactorCodeAsync(user, now);
 
-        if (!sent)
+        if (code == null)
         {
             SetLockoutCountdown(user);
             return Page();
@@ -156,7 +159,7 @@ public class LoginWith2fa : PageModel
         SetLockoutCountdown(user);
         TempData.Keep("CodeSent");
 
-        return RedirectToPage();
+        return RedirectToPage(new { code, returnUrl = ReturnUrl });
     }
 
     // Helpers
@@ -177,7 +180,7 @@ public class LoginWith2fa : PageModel
         return false;
     }
 
-    private async Task<bool> SendCodeIfNeededAsync(User user)
+    private async Task<string?> SendCodeIfNeededAsync(User user)
     {
         var now = _dateTime.Now;
 
@@ -186,10 +189,10 @@ public class LoginWith2fa : PageModel
             return await SendTwoFactorCodeAsync(user, now);
         }
 
-        return true;
+        return string.Empty;
     }
 
-    private async Task<bool> SendTwoFactorCodeAsync(User user, DateTime now)
+    private async Task<string?> SendTwoFactorCodeAsync(User user, DateTime now)
     {
         var maxAttempts = _verificationCodeSetting.TwoFactorAttemptsMaxCnt;
         if (user.TwoFactorAttemptsCount >= maxAttempts)
@@ -198,7 +201,7 @@ public class LoginWith2fa : PageModel
             user.MessageAttemptsLockoutEnd = _dateTime.Now.AddDays(7);
             await _userManager.UpdateAsync(user);
             ModelState.AddModelError("Default", _sharedLocalizer.Get("ExceededMessageAttempts"));
-            return false;
+            return null;
         }
 
         var code = await _userManager.GenerateTwoFactorTokenAsync(user, TokenOptions.DefaultEmailProvider);
@@ -218,12 +221,12 @@ public class LoginWith2fa : PageModel
             user.CodeLockoutEndTime = now.AddMinutes(TwoFactorCodeSendLimitMinutes);
             await _userManager.UpdateAsync(user);
             _logger.LogInformation("2FA code sent. Count: {Count}", user.TwoFactorAttemptsCount);
-            return true;
+            return code;
         }
         else
         {
             _logger.LogWarning("Failed to send 2FA code.");
-            return false;
+            return null;
         }
     }
 

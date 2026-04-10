@@ -115,6 +115,7 @@ export class ChangePhoneNumberDialogComponent implements OnInit {
                 requestPhoneChangeVerificationCommand: command,
                 newPhoneNumber: command.newPhoneNumber,
                 countryCode: command.countryCode,
+                code: res.value?.code
               },
               disableClose: true,
             });
