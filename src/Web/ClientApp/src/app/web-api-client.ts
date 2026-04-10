@@ -13330,6 +13330,7 @@ export class ChatMessageResponse implements IChatMessageResponse {
     conversationId?: string;
     isEmployee?: boolean;
     isSystemMessage?: boolean;
+    senderAvatarPhoto?: FileMetadataResponse | undefined;
 
     constructor(data?: IChatMessageResponse) {
         if (data) {
@@ -13355,6 +13356,7 @@ export class ChatMessageResponse implements IChatMessageResponse {
             this.conversationId = _data["conversationId"];
             this.isEmployee = _data["isEmployee"];
             this.isSystemMessage = _data["isSystemMessage"];
+            this.senderAvatarPhoto = _data["senderAvatarPhoto"] ? FileMetadataResponse.fromJS(_data["senderAvatarPhoto"]) : <any>undefined;
         }
     }
 
@@ -13380,6 +13382,7 @@ export class ChatMessageResponse implements IChatMessageResponse {
         data["conversationId"] = this.conversationId;
         data["isEmployee"] = this.isEmployee;
         data["isSystemMessage"] = this.isSystemMessage;
+        data["senderAvatarPhoto"] = this.senderAvatarPhoto ? this.senderAvatarPhoto.toJSON() : <any>undefined;
         return data;
     }
 }
@@ -13394,6 +13397,7 @@ export interface IChatMessageResponse {
     conversationId?: string;
     isEmployee?: boolean;
     isSystemMessage?: boolean;
+    senderAvatarPhoto?: FileMetadataResponse | undefined;
 }
 
 export class PersonTranslationResponse implements IPersonTranslationResponse {
@@ -13442,6 +13446,62 @@ export interface IPersonTranslationResponse {
     firstName?: string;
     lastName?: string;
     middleName?: string;
+}
+
+export class FileMetadataResponse implements IFileMetadataResponse {
+    id?: string;
+    filename?: string;
+    path?: string;
+    extenstion?: string;
+    fileSize?: number;
+    copyPath?: string;
+
+    constructor(data?: IFileMetadataResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.filename = _data["filename"];
+            this.path = _data["path"];
+            this.extenstion = _data["extenstion"];
+            this.fileSize = _data["fileSize"];
+            this.copyPath = _data["copyPath"];
+        }
+    }
+
+    static fromJS(data: any): FileMetadataResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new FileMetadataResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["filename"] = this.filename;
+        data["path"] = this.path;
+        data["extenstion"] = this.extenstion;
+        data["fileSize"] = this.fileSize;
+        data["copyPath"] = this.copyPath;
+        return data;
+    }
+}
+
+export interface IFileMetadataResponse {
+    id?: string;
+    filename?: string;
+    path?: string;
+    extenstion?: string;
+    fileSize?: number;
+    copyPath?: string;
 }
 
 export class Result implements IResult {
@@ -13775,62 +13835,6 @@ export interface IGroupParticipantResponse {
     profilePhoto?: FileMetadataResponse | undefined;
     isBlockedByMe?: boolean;
     isAdmin?: boolean;
-}
-
-export class FileMetadataResponse implements IFileMetadataResponse {
-    id?: string;
-    filename?: string;
-    path?: string;
-    extenstion?: string;
-    fileSize?: number;
-    copyPath?: string;
-
-    constructor(data?: IFileMetadataResponse) {
-        if (data) {
-            for (var property in data) {
-                if (data.hasOwnProperty(property))
-                    (<any>this)[property] = (<any>data)[property];
-            }
-        }
-    }
-
-    init(_data?: any) {
-        if (_data) {
-            this.id = _data["id"];
-            this.filename = _data["filename"];
-            this.path = _data["path"];
-            this.extenstion = _data["extenstion"];
-            this.fileSize = _data["fileSize"];
-            this.copyPath = _data["copyPath"];
-        }
-    }
-
-    static fromJS(data: any): FileMetadataResponse {
-        data = typeof data === 'object' ? data : {};
-        let result = new FileMetadataResponse();
-        result.init(data);
-        return result;
-    }
-
-    toJSON(data?: any) {
-        data = typeof data === 'object' ? data : {};
-        data["id"] = this.id;
-        data["filename"] = this.filename;
-        data["path"] = this.path;
-        data["extenstion"] = this.extenstion;
-        data["fileSize"] = this.fileSize;
-        data["copyPath"] = this.copyPath;
-        return data;
-    }
-}
-
-export interface IFileMetadataResponse {
-    id?: string;
-    filename?: string;
-    path?: string;
-    extenstion?: string;
-    fileSize?: number;
-    copyPath?: string;
 }
 
 export class AddGroupParticipantsCommand implements IAddGroupParticipantsCommand {

@@ -94,7 +94,16 @@ public partial class ConversationCommandService
                                   LastName = t.LastName,
                                   MiddleName = t.MiddleName,
                                   Language = t.Language
-                              }) : null
+                              }) : null,
+                              ConversationType = m.Conversation.Type,
+                              Avatar = u.ProfilePhoto != null ? new
+                              {
+                                  u.ProfilePhoto.Id,
+                                  u.ProfilePhoto.Filename,
+                                  u.ProfilePhoto.Path,
+                                  u.ProfilePhoto.Extenstion,
+                                  u.ProfilePhoto.FileSize
+                              } : null
                           }).FirstOrDefaultAsync(ct);
 
         if (data == null) return null;
@@ -137,7 +146,18 @@ public partial class ConversationCommandService
             Body = body,
             CreatedAt = data.CreatedAt,
             IsEmployee = data.EmployeeProfile != null || data.IsAdmin,
-            IsSystemMessage = data.IsSystemMessage
+            IsSystemMessage = data.IsSystemMessage,
+            SenderAvatarPhoto = (data.ConversationType == ConversationType.Group && !data.IsSystemMessage && data.Avatar != null)
+                ? new FileMetadataResponse
+                {
+                    Id = data.Avatar.Id,
+                    Filename = data.Avatar.Filename,
+                    Path = data.Avatar.Path,
+                    Extenstion = data.Avatar.Extenstion,
+                    FileSize = data.Avatar.FileSize,
+                    CopyPath = $"{fileMetadataUrlHelper.GetFileMetadataCopyPath()}/{data.Avatar.Path}"
+                }
+                : null
         };
     }
 
