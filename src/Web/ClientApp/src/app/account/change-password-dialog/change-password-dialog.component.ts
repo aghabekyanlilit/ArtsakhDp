@@ -1,30 +1,27 @@
-import {Component, inject, OnInit} from '@angular/core';
-import {MatButton, MatIconButton} from "@angular/material/button";
+import { Component, inject, OnInit } from '@angular/core';
+import { MatButton, MatIconButton } from '@angular/material/button';
 import {
-  MAT_DIALOG_DATA, MatDialog,
+  MAT_DIALOG_DATA,
+  MatDialog,
   MatDialogActions,
   MatDialogContent,
   MatDialogRef,
-  MatDialogTitle
-} from "@angular/material/dialog";
-import {MatError, MatFormField, MatLabel, MatSuffix} from "@angular/material/form-field";
-import {MatIcon} from "@angular/material/icon";
-import {MatInput} from "@angular/material/input";
-import {NgIf, NgStyle} from "@angular/common";
-import {NgxIntlTelInputModule} from "ngx-intl-tel-input";
-import {
-  FormBuilder,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators
-} from "@angular/forms";
-import {TranslatePipe, TranslateService} from "@ngx-translate/core";
-import {VerifyCodeComponent} from "../verify-code/verify-code.component";
-import {concatMap, EMPTY, filter, iif, Subject, switchMap, takeUntil} from "rxjs";
-import {catchError, tap} from "rxjs/operators";
-import {SnackbarService} from "../../core/services/snackbar.service";
-import {PasswordMatchValidatorService} from "../../core/services/password-match-validator.service";
+  MatDialogTitle,
+} from '@angular/material/dialog';
+import { MatError, MatFormField, MatHint, MatLabel, MatSuffix } from '@angular/material/form-field';
+import { MatIcon } from '@angular/material/icon';
+import { MatInput } from '@angular/material/input';
+import { NgIf, NgStyle } from '@angular/common';
+import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { VerifyCodeComponent } from '../verify-code/verify-code.component';
+import { concatMap, EMPTY, filter, iif, Subject, switchMap, takeUntil } from 'rxjs';
+import { catchError, tap } from 'rxjs/operators';
+import { SnackbarService } from '../../core/services/snackbar.service';
+import { PasswordMatchValidatorService } from '../../core/services/password-match-validator.service';
 import { AuthClient, ChangePasswordCommand } from '../../web-api-client';
+import { OidcSecurityService } from 'angular-auth-oidc-client';
 
 @Component({
   selector: 'app-change-password-dialog',
@@ -45,10 +42,11 @@ import { AuthClient, ChangePasswordCommand } from '../../web-api-client';
     ReactiveFormsModule,
     TranslatePipe,
     NgStyle,
-    MatError
+    MatError,
+    MatHint,
   ],
   templateUrl: './change-password-dialog.component.html',
-  styleUrl: './change-password-dialog.component.css'
+  styleUrl: './change-password-dialog.component.css',
 })
 export class ChangePasswordDialogComponent implements OnInit {
   formGroup: FormGroup;
@@ -59,6 +57,7 @@ export class ChangePasswordDialogComponent implements OnInit {
   #snackbar = inject(SnackbarService);
   #translate = inject(TranslateService);
   #passwordMatchValidator = inject(PasswordMatchValidatorService);
+  #oidcSecurityService = inject(OidcSecurityService);
   private _onDestroy = new Subject<void>();
 
   hideCurrent = true;
@@ -69,8 +68,7 @@ export class ChangePasswordDialogComponent implements OnInit {
     this.dialogRef.close();
   }
 
-  constructor(private fb: FormBuilder) {
-  }
+  constructor(private fb: FormBuilder) {}
 
   ngOnInit(): void {
     this.buildForm();
@@ -78,13 +76,25 @@ export class ChangePasswordDialogComponent implements OnInit {
   }
 
   buildForm(): any {
-    this.formGroup = this.fb.group({
-      currentPassword: ['', Validators.required],
-      newPassword: ['', Validators.required],
-      confirmPassword: ['', Validators.required],
-    }, {
-      validators: this.#passwordMatchValidator.passwordMatchValidator('newPassword', 'confirmPassword')
-    })
+    this.formGroup = this.fb.group(
+      {
+        currentPassword: ['', Validators.required],
+        newPassword: [
+          '',
+          [
+            Validators.required,
+            Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/),
+          ],
+        ],
+        confirmPassword: ['', Validators.required],
+      },
+      {
+        validators: this.#passwordMatchValidator.passwordMatchValidator(
+          'newPassword',
+          'confirmPassword',
+        ),
+      },
+    );
   }
 
   onSubmit() {
@@ -93,44 +103,60 @@ export class ChangePasswordDialogComponent implements OnInit {
     cmd.userName = this.data.phoneNumber;
 
     if (this.data.isSuperAdmin) {
-      this.#auth.auth_ChangePassword(cmd).pipe(
-        tap(() => {
-          this.dialogRef.close(true);
-          this.#snackbar.success(this.#translate.instant('messages.passwordResetSucceeded'));
-        }),
-        catchError(res => {
-          const message = res.message || this.#translate.instant('messages.passwordResetFailed');
-          this.#snackbar.error(message);
-          return EMPTY;
-        })
-      ).subscribe()
+      this.#auth
+        .auth_ChangePassword(cmd)
+        .pipe(
+          tap(() => {
+            this.dialogRef.close(true);
+            this.#snackbar.success(this.#translate.instant('messages.passwordResetSucceeded'));
+          }),
+          catchError((res) => {
+            const message = res.message || this.#translate.instant('messages.passwordResetFailed');
+            this.#snackbar.error(message);
+            return EMPTY;
+          }),
+        )
+        .subscribe();
     } else {
-      this.#auth.auth_SendOneTimeCode().pipe(
-        takeUntil(this._onDestroy),
-        switchMap((res: any) => {
-          const dialogRef = this.#dialog.open(VerifyCodeComponent, { 
-            disableClose: true,
-            data: { code: res.code }
-          });
-          return dialogRef.afterClosed().pipe(
-            filter(result => !!result),
-            concatMap(() =>
-              this.#auth.auth_ChangePassword(cmd).pipe(
-                tap(() => {
-                  this.dialogRef.close(true);
-                  this.#snackbar.success(this.#translate.instant('messages.passwordResetSucceeded'));
-                }),
-                catchError(res => {
-                  const message = res.message || this.#translate.instant('messages.passwordResetFailed');
-                  this.#snackbar.error(message);
-                  return EMPTY;
-                })
-              )
-            )
-          );
-        })
-      ).subscribe();
+      this.#auth
+        .auth_SendOneTimeCode()
+        .pipe(
+          takeUntil(this._onDestroy),
+          switchMap((res) => {
+            const dialogRef = this.#dialog.open(VerifyCodeComponent,
+              {
+                disableClose: true,
+                data: { code: res.code }
+              });
+            return dialogRef.afterClosed().pipe(
+              filter((result) => !!result),
+              concatMap(() =>
+                this.#auth.auth_ChangePassword(cmd).pipe(
+                  tap(() => {
+                    this.dialogRef.close(true);
+                    this.#snackbar.success(
+                      this.#translate.instant('messages.passwordResetSucceeded'),
+                    );
+                    this.logout();
+                  }),
+                  catchError((res) => {
+                    const message =
+                      res.message || this.#translate.instant('messages.passwordResetFailed');
+                    this.#snackbar.error(message);
+                    return EMPTY;
+                  }),
+                ),
+              ),
+            );
+          }),
+        )
+        .subscribe();
     }
+  }
+
+  logout() {
+    localStorage.setItem('logout', Date.now().toString());
+    this.#oidcSecurityService.logoff().subscribe();
   }
 
   message = '';
@@ -139,12 +165,12 @@ export class ChangePasswordDialogComponent implements OnInit {
     uppercase: false,
     lowercase: false,
     digit: false,
-    symbol: false
+    symbol: false,
   };
   private colors = ['#EC221F', '#E5A000', '#14AE5C'];
-  color = "#E6E1E2";
+  color = '#E6E1E2';
   strength = 1;
-  passwordMinLength = 6;
+  passwordMinLength = 8;
   passwordMaxLength = 64;
   confirmPasswordValid = false;
   checkStrength(password: string, minLength: number) {
@@ -156,26 +182,26 @@ export class ChangePasswordDialogComponent implements OnInit {
     let score = [lowerLetters, upperLetters, numbers, symbols].filter(Boolean).length;
     return isLongEnough ? score + 1 : 1;
   }
-  subscribeToPassChanges(){
-    this.formGroup.get('newPassword').valueChanges.pipe(
-      takeUntil(this._onDestroy),
-      tap(value => {
-        this.strength = this.checkStrength(value, this.passwordMinLength);
+  subscribeToPassChanges() {
+    this.formGroup
+      .get('newPassword')
+      .valueChanges.pipe(
+        takeUntil(this._onDestroy),
+        tap((value) => {
+          this.strength = this.checkStrength(value, this.passwordMinLength);
 
-        if(this.strength <= 2 || !this.passwordMinLength){
-          this.color = this.colors[0];
-          this.message = this.#translate.instant('validationMessages.passwordStrengthWeak');
-        }
-        else if(this.strength <= 4){
-          this.color = this.colors[1];
-          this.message = this.#translate.instant('validationMessages.passwordStrengthMedium');
-        }
-        else{
-          this.color = this.colors[2];
-          this.message = this.#translate.instant('validationMessages.passwordStrengthStrong');
-        }
-      })
-    ).subscribe();
+          if (this.strength <= 2 || !this.passwordMinLength) {
+            this.color = this.colors[0];
+            this.message = this.#translate.instant('validationMessages.passwordStrengthWeak');
+          } else if (this.strength <= 4) {
+            this.color = this.colors[1];
+            this.message = this.#translate.instant('validationMessages.passwordStrengthMedium');
+          } else {
+            this.color = this.colors[2];
+            this.message = this.#translate.instant('validationMessages.passwordStrengthStrong');
+          }
+        }),
+      )
+      .subscribe();
   }
 }
-

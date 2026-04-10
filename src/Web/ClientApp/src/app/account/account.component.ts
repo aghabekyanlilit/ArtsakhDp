@@ -59,6 +59,7 @@ export class AccountComponent implements OnInit {
     const dialogRef = this.#dialog.open(ChangePasswordDialogComponent, {
       data: { phoneNumber: phoneNumber, isSuperAdmin: this.isSuperAdmin() },
       disableClose: true,
+      width: '450px',
     });
     dialogRef.afterClosed().subscribe();
   }
