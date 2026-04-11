@@ -104,7 +104,7 @@ public class UsersController(UserManager<User> userManager,
     }
     
     
-    [HttpGet]
+    [HttpGet("GetHello")]
     public async Task<ActionResult> GetHello()
     {
         await Task.Delay(1);
