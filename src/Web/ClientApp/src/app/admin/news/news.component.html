@@ -61,7 +61,13 @@
       </button>
     </div>
 
-    <div class="w-100">
+    <mat-tab-group (selectedIndexChange)="onTabChange($event)" [selectedIndex]="selectedTabIndex">
+      @for (lang of languages; track lang.key) {
+        <mat-tab [label]="'languages.' + lang.label | translate"></mat-tab>
+      }
+    </mat-tab-group>
+
+    <div class="w-100 table-wrapper">
       <div class="table-container">
         <table mat-table [dataSource]="dataSource()" class="demo-table">
           <!-- Title Column -->

@@ -2,10 +2,6 @@
   overflow: hidden !important;
 }
 
-.mat-drawer.mat-drawer-side {
-  max-width: 250px;
-}
-
 .ah-drawer{
   height: calc(100% - 50px);
 }

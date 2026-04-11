@@ -51,6 +51,7 @@ export class VerifyIdentityDialogComponent implements OnInit {
   private _onDestroy = new Subject<void>();
   isCodeSent: boolean = false;
   isLoading: boolean = false;
+  code: string = '';
   timer: number = 0;
   timerInterval: any;
 
@@ -103,6 +104,7 @@ export class VerifyIdentityDialogComponent implements OnInit {
           return;
         }
         this.isCodeSent = true;
+        this.code = res.value?.code;
         this.startTimer();
       }),
       catchError(err => {

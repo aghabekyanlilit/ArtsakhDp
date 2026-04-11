@@ -70,6 +70,7 @@ export class VerifyEmailComponent implements OnInit {
   timer: number = 0;
   timerInterval: any;
   isLoading: boolean = false;
+  code: string = '';
 
   onNoClick(): void {
     this.dialogRef.close();
@@ -78,6 +79,7 @@ export class VerifyEmailComponent implements OnInit {
   ngOnInit(): void {
     this.buildForm();
     this.startTimer();
+    this.code = this.data.code;
     this.formGroup.get('code')?.valueChanges.pipe(takeUntil(this._onDestroy)).subscribe(() => {
       if (this.formGroup.hasError('serverError')) {
         this.formGroup.setErrors(null);
@@ -201,6 +203,7 @@ export class VerifyEmailComponent implements OnInit {
             return;
           }
           this.startTimer();
+          this.code = res.value?.code;
           this.#snackbar.success(
             this.#translate.instant('messages.emailChangeVerificationSucceeded'),
           );

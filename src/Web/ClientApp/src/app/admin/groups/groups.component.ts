@@ -21,7 +21,7 @@ import { GroupParticipantsDialogComponent } from './group-participants-dialog/gr
 import { GroupsService } from './groups.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, map, tap } from 'rxjs/operators';
-import { debounceTime, distinctUntilChanged, filter, finalize, of } from 'rxjs';
+import { debounceTime, distinctUntilChanged, filter, finalize, of, throwError } from 'rxjs';
 import { GetGroupsQuery } from './groups.service';
 import { EmptyViewComponent } from '../../shared/empty-view/empty-view.component';
 import { AppConstants } from '../../core/constants/app.constants';
@@ -173,43 +173,37 @@ export class GroupsComponent implements OnInit {
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {
       width: 'min-content',
       minWidth: '450px',
-      data: { message: translatedMessage },
+      disableClose: true,
+      data: {
+        message: translatedMessage,
+        onConfirm: () =>
+          (isBlocked
+            ? this.groupsService.unblockGroup(element.id)
+            : this.groupsService.blockGroup(element.id)
+          ).pipe(
+            catchError((err) => {
+              this.#snackbar.error(this.#translate.instant('messages.actionFailed'));
+              return throwError(() => err);
+            }),
+          ),
+      },
     });
 
     dialogRef
       .afterClosed()
-      .pipe(
-        filter(Boolean),
-        tap((_) => {
-          const action = isBlocked
-            ? this.groupsService.unblockGroup(element.id)
-            : this.groupsService.blockGroup(element.id);
-
-          action
-            .pipe(
-              takeUntilDestroyed(this.destroyRef),
-              tap((_) => {
-                this.dataSource.update((items) => {
-                  const index = items.findIndex((i) => i.id === element.id);
-                  if (index !== -1) {
-                    items[index].status = isBlocked
-                      ? ConversationStatus.Active
-                      : ConversationStatus.Blocked;
-                  }
-                  return [...items];
-                });
-                this.#snackbar.success(this.#translate.instant('messages.actionSucceeded'));
-              }),
-              catchError((_) => {
-                this.isLoading.set(false);
-                this.#snackbar.error(this.#translate.instant('messages.actionFailed'));
-                return of(null);
-              }),
-            )
-            .subscribe();
-        }),
-      )
-      .subscribe();
+      .pipe(filter(Boolean), takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.dataSource.update((items) => {
+          const index = items.findIndex((i) => i.id === element.id);
+          if (index !== -1) {
+            items[index].status = isBlocked
+              ? ConversationStatus.Active
+              : ConversationStatus.Blocked;
+          }
+          return [...items];
+        });
+        this.#snackbar.success(this.#translate.instant('messages.actionSucceeded'));
+      });
   }
 
   openParticipantsDialog(element: EmployeeGroupConversationResponse) {

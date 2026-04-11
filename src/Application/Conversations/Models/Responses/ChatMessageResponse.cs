@@ -1,3 +1,4 @@
+using ArtsakhApp.Application.FileMetadataEntries.Models.Responses;
 using ArtsakhApp.Application.People.Models.Responses;
 
 namespace ArtsakhApp.Application.Conversations.Models.Responses;
@@ -13,6 +14,7 @@ public class ChatMessageResponse
     public Guid ConversationId { get; set; }
     public bool IsEmployee { get; set; }
     public bool IsSystemMessage { get; set; }
+    public FileMetadataResponse? SenderAvatarPhoto { get; set; }
 }
 
 //public enum ChatUserRole

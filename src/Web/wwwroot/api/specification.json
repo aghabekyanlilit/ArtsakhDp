@@ -12067,6 +12067,14 @@
           },
           "isSystemMessage": {
             "type": "boolean"
+          },
+          "senderAvatarPhoto": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/FileMetadataResponse"
+              }
+            ]
           }
         }
       },
@@ -12084,6 +12092,32 @@
             "type": "string"
           },
           "middleName": {
+            "type": "string"
+          }
+        }
+      },
+      "FileMetadataResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "guid"
+          },
+          "filename": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "extenstion": {
+            "type": "string"
+          },
+          "fileSize": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "copyPath": {
             "type": "string"
           }
         }
@@ -12232,32 +12266,6 @@
           },
           "isAdmin": {
             "type": "boolean"
-          }
-        }
-      },
-      "FileMetadataResponse": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "guid"
-          },
-          "filename": {
-            "type": "string"
-          },
-          "path": {
-            "type": "string"
-          },
-          "extenstion": {
-            "type": "string"
-          },
-          "fileSize": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "copyPath": {
-            "type": "string"
           }
         }
       },

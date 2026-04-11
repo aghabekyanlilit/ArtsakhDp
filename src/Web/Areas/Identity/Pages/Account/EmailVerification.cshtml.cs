@@ -52,7 +52,9 @@ public class EmailVerification : PageModel
         if (!TempData.TryGetValue("ResendTime", out var stored) ||
             !DateTime.TryParse(stored?.ToString(), out var storedResendTime))
         {
-            await TrySendVerificationCodeAsync(tempUserId, subscriberId!, VerificationCodeType.EmailVerification, cancellationToken);
+            var code = await TrySendVerificationCodeAsync(tempUserId, subscriberId!, VerificationCodeType.EmailVerification, cancellationToken);
+
+            return code == null ? Page() : RedirectToPage(new { code });
         }
         else
         {
@@ -128,16 +130,16 @@ public class EmailVerification : PageModel
         if (string.IsNullOrWhiteSpace(tempUserId) || string.IsNullOrWhiteSpace(subscriberId))
             return RedirectToPage("./Registration");
 
-        await TrySendVerificationCodeAsync(tempUserId, subscriberId, VerificationCodeType.EmailVerification, cancellationToken);
+        var code = await TrySendVerificationCodeAsync(tempUserId, subscriberId, VerificationCodeType.EmailVerification, cancellationToken);
 
         TempData.Keep("TempUserId");
         TempData.Keep("SubscriberId");
         TempData.Keep("ResendTime");
 
-        return RedirectToPage();
+        return code == null ? Page() : RedirectToPage(new { code });
     }
 
-    private async Task<bool> TrySendVerificationCodeAsync(
+    private async Task<string?> TrySendVerificationCodeAsync(
         string tempUserId,
         string subscriberId,
         VerificationCodeType type,
@@ -155,24 +157,24 @@ public class EmailVerification : PageModel
             if (!response.Succeeded)
             {
                 ViewData["ErrorMessage"] = _sharedLocalizer.Get(response?.Error?.Code ?? "UnexpectedError");
-                return false;
+                return null;
             }
 
             TempData["ResendTime"] = response.Value!.ResendTime;
             TempData.Keep("ResendTime");
 
             ResendSecondsRemaining = Math.Max(0, (int)(response.Value.ResendTime - DateTime.UtcNow).TotalSeconds);
-            return true;
+            return response.Value.Code;
         }
         catch (RestApiResponseException ex)
         {
-            ViewData["ErrorMessage"] = _sharedLocalizer.Get(ex.Message); 
-            return false;
+            ViewData["ErrorMessage"] = _sharedLocalizer.Get(ex.Message);
+            return null;
         }
         catch (Exception)
         {
             ViewData["ErrorMessage"] = _sharedLocalizer.Get("UnexpectedError");
-            return false;
+            return null;
         }
     }
 }

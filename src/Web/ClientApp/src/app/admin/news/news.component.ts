@@ -12,12 +12,14 @@ import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { MatSelect } from '@angular/material/select';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { MatTabsModule } from '@angular/material/tabs';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   NewsState,
   NewsStatus,
   PaginatedListOfNewsResponse,
   NewsResponse,
+  Language,
 } from '../../web-api-client';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, filter, map, tap } from 'rxjs/operators';
@@ -57,6 +59,7 @@ import { ChangeNewsStateDialogComponent } from './change-news-state-dialog/chang
     NgClass,
     RouterLink,
     MatTooltip,
+    MatTabsModule,
   ],
   templateUrl: './news.component.html',
   styleUrl: './news.component.css',
@@ -79,6 +82,13 @@ export class NewsComponent implements OnInit {
   filterDrawerOpened = signal<boolean>(false);
   activeFiltersCount = signal<number>(0);
   isLoading = signal<boolean>(false);
+  selectedLanguage = signal<Language>(this.langSupport.currentLanguageEnum);
+
+  languages: { key: string; label: string; value: Language }[] = [
+    { key: 'hy', label: 'Hy', value: Language.Hy },
+    { key: 'en', label: 'En', value: Language.En },
+    { key: 'ru', label: 'Ru', value: Language.Ru },
+  ];
 
   length = 0;
   pageSize = AppConstants.DefaultPageSize;
@@ -146,6 +156,26 @@ export class NewsComponent implements OnInit {
     });
   }
 
+  onTabChange(index: number) {
+    const lang = this.languages[index].key;
+    const currentLangKey = this.activatedRoute.snapshot.queryParams['lang'];
+
+    if (lang !== currentLangKey) {
+      this.router.navigate([], {
+        relativeTo: this.activatedRoute,
+        queryParams: {
+          lang: lang,
+          pageNumber: 1,
+        },
+        queryParamsHandling: 'merge',
+      });
+    }
+  }
+
+  get selectedTabIndex(): number {
+    return this.languages.findIndex((l) => l.value === this.selectedLanguage());
+  }
+
   subscribeToFilter() {
     this.filterForm.valueChanges
       .pipe(
@@ -184,6 +214,12 @@ export class NewsComponent implements OnInit {
 
     this.activeFiltersCount.set(FilterUtils.getActiveFiltersCount(queryParams));
     this.pageSize = Number(queryParams.pageSize) || AppConstants.DefaultPageSize;
+
+    if (queryParams.lang) {
+      this.selectedLanguage.set(this.langSupport.convertLangStrToEnum(queryParams.lang));
+    } else {
+      this.selectedLanguage.set(this.langSupport.currentLanguageEnum);
+    }
   }
 
   onDelete(news: NewsResponse) {
@@ -279,6 +315,9 @@ export class NewsComponent implements OnInit {
       pageSize: Number(queryParams['pageSize'] || AppConstants.DefaultPageSize),
       state: queryParams['newsState'] ? Number(queryParams['newsState']) : undefined,
       status: queryParams['newsStatus'] ? Number(queryParams['newsStatus']) : undefined,
+      language: queryParams['lang']
+        ? this.langSupport.convertLangStrToEnum(queryParams['lang'])
+        : this.langSupport.currentLanguageEnum,
     };
 
     this.newsService

@@ -1,3 +1,4 @@
+using ArtsakhApp.Application.FileMetadataEntries.Models.Responses;
 using ArtsakhApp.Application.People.Models.Responses;
 
 namespace ArtsakhApp.Application.Conversations.Models.Responses;
@@ -13,4 +14,5 @@ public sealed record ChatMessageSignalRDto
     public DateTimeOffset CreatedAt { get; init; }
     public bool IsEmployee { get; init; }
     public bool IsSystemMessage { get; init; }
+    public FileMetadataResponse? SenderAvatarPhoto { get; init; }
 }

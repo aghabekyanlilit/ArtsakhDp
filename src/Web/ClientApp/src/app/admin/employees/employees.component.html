@@ -59,7 +59,7 @@
           <div class="mat-title-small p-5-10">{{ 'table.columnVisibility' | translate }}</div>
           <div class="flex-column">
             <mat-checkbox *ngFor="let cd of columnDefinitions; let i = index" (click)="$event.stopPropagation()"
-              [(ngModel)]="cd.visible">
+              [(ngModel)]="cd.visible" (change)="saveColumnVisibility()">
               {{ 'employees.' + cd.def | translate }}
             </mat-checkbox>
           </div>

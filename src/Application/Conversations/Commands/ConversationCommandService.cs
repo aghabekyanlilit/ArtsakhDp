@@ -10,6 +10,7 @@ using ArtsakhApp.Application.Conversations.Models.Responses;
 using ArtsakhApp.Application.CurrentUsers;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.FileMetadataEntries;
+using ArtsakhApp.Application.FileMetadataEntries.Models.Responses;
 using ArtsakhApp.Application.People.Models.Responses;
 using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Entities;
@@ -199,7 +200,15 @@ public partial class ConversationCommandService(
                     t.LastName,
                     t.MiddleName,
                     t.Language
-                }).ToList() : null
+                }).ToList() : null,
+                Avatar = u.ProfilePhoto != null ? new
+                {
+                    u.ProfilePhoto.Id,
+                    u.ProfilePhoto.Filename,
+                    u.ProfilePhoto.Path,
+                    u.ProfilePhoto.Extenstion,
+                    u.ProfilePhoto.FileSize
+                } : null
             })
             .FirstOrDefaultAsync(cancellationToken);
 
@@ -219,9 +228,19 @@ public partial class ConversationCommandService(
             SenderName = senderData?.Name ?? senderData?.UserName ?? "Unknown",
             SenderTranslations = translations,
             Body = message.Body,
-            CreatedAt = message.CreatedAt,
             ConversationId = conversation.Id,
             IsEmployee = isEmployee,
+            SenderAvatarPhoto = (conversation.Type == ConversationType.Group && senderData?.Avatar != null)
+                ? new FileMetadataResponse
+                {
+                    Id = senderData.Avatar.Id,
+                    Filename = senderData.Avatar.Filename,
+                    Path = senderData.Avatar.Path,
+                    Extenstion = senderData.Avatar.Extenstion,
+                    FileSize = senderData.Avatar.FileSize,
+                    CopyPath = $"{fileMetadataUrlHelper.GetFileMetadataCopyPath()}/{senderData.Avatar.Path}"
+                }
+                : null
         });
     }
 

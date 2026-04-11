@@ -103,7 +103,7 @@ export const adminRoutes: Routes = [
                 path: 'head-data-form',
                 component: HeadDataFormComponent,
                 resolve: { data: profileResolver },
-                data: { breadcrumb: 'HEAD_DATA_FORM_DYNAMIC' },
+                data: { breadcrumb: 'HEAD_DATA_FORM_DYNAMIC_ADMIN' },
               },
               {
                 path: 'member-details',

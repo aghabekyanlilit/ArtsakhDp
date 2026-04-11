@@ -82,7 +82,9 @@
 .chat-input {
   width: 100%;
   padding: 15px;
-  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
 
   mat-form-field {
     width: 100%;
@@ -103,13 +105,13 @@
       display: none;
     }
 
+    .mat-mdc-text-field-wrapper {
+      padding-right: 0;
+    }
   }
 
   .send-msg-button {
-    position: absolute;
-    bottom: 24px;
-    right: 0;
-    transform: translateX(-50%);
+    flex-shrink: 0;
   }
 }
 

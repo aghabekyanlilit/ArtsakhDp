@@ -26,7 +26,9 @@
           {{ 'account.invalidCode' | translate }}
         </mat-error>
       </mat-form-field>
-
+      <div *ngIf="code" class="mat-body-medium">
+        {{ 'account.verificationCode' | translate }}: {{ code }}
+      </div>
       <div *ngIf="timer > 0" class="timer-text mat-body-medium mt-8">
         {{ 'account.validCodePrefix' | translate }} {{ formattedTimer }}
       </div>

@@ -9,6 +9,9 @@
         <mat-label>{{ 'account.verificationCode' | translate }}</mat-label>
         <input matInput formControlName="code" />
       </mat-form-field>
+      <div *ngIf="code" class="mat-body-medium">
+        {{ 'account.verificationCode' | translate }}: {{ code }}
+      </div>
     </div>
   </mat-dialog-content>
   <mat-dialog-actions>

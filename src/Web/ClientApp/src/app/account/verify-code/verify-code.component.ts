@@ -44,6 +44,8 @@ export class VerifyCodeComponent {
   readonly data = inject<any>(MAT_DIALOG_DATA);
   #auth = inject(AuthClient);
   private _onDestroy = new Subject<void>();
+  code: string = '';
+  isLoading: boolean = false;
 
   onNoClick(): void {
     this.dialogRef.close();
@@ -52,7 +54,8 @@ export class VerifyCodeComponent {
   }
 
   ngOnInit(): void {
-    this.buildForm()
+    this.buildForm();
+    this.code = this.data?.code;
   }
 
   buildForm(data?: any): any {
@@ -73,6 +76,21 @@ export class VerifyCodeComponent {
         this.dialogRef.close(true);
       }),
       catchError(x=> {
+        return EMPTY;
+      })
+    ).subscribe();
+  }
+
+  resend() {
+    this.isLoading = true;
+    this.#auth.auth_SendOneTimeCode().pipe(
+      takeUntil(this._onDestroy),
+      tap((res: any) => {
+        this.isLoading = false;
+        this.code = res.code;
+      }),
+      catchError(() => {
+        this.isLoading = false;
         return EMPTY;
       })
     ).subscribe();

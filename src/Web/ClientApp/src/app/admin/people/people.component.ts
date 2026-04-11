@@ -26,6 +26,7 @@ import {
   UsersClient,
   VerificationStatus,
 } from '../../web-api-client';
+import { TableSettingsService } from '../../core/services/table-settings.service';
 import { LanguageSupportService } from '../../core/services/language-support.service';
 import { Role } from '../../core/enums/role.enum';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -117,6 +118,7 @@ export class PeopleComponent implements OnInit {
   #usersController = inject(UsersClient);
   #peopleService = inject(PeopleService);
   #snackbar = inject(SnackbarService);
+  #tableSettings = inject(TableSettingsService);
   filterForm: FormGroup;
   private dialog = inject(MatDialog);
   private destroyRef = inject(DestroyRef);
@@ -212,6 +214,10 @@ export class PeopleComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.columnDefinitions = this.#tableSettings.applyColumnVisibility(
+      'admin-people',
+      this.columnDefinitions,
+    );
     this.buildFilterForm();
     this.handleShowBaseOnlyLogic();
     this.subscribeToFilter();
@@ -540,6 +546,12 @@ export class PeopleComponent implements OnInit {
     this.columnDefinitions.find((c) => c.def == 'registrationAddress').visible =
       this.selectedIndex() != 1;
 
+    // Re-apply saved settings to respect user preference over programmatic defaults
+    this.columnDefinitions = this.#tableSettings.applyColumnVisibility(
+      'admin-people',
+      this.columnDefinitions,
+    );
+
     if (!!this.checkQueryParams(queryParams)) {
       const { republicId, provinceId, communityId, streetAndNumber, ...rest } = queryParams;
 
@@ -650,6 +662,10 @@ export class PeopleComponent implements OnInit {
         finalize(() => this.isLoading.set(false)),
       )
       .subscribe();
+  }
+
+  saveColumnVisibility() {
+    this.#tableSettings.saveColumnVisibility('admin-people', this.columnDefinitions);
   }
 
   protected readonly VerificationStatus = VerificationStatus;

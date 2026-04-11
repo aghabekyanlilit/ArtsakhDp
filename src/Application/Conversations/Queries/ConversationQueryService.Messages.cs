@@ -4,6 +4,7 @@ using ArtsakhApp.Application._Common.Mappings;
 using ArtsakhApp.Application._Common.Models;
 using ArtsakhApp.Application.Conversations.Models.Queries;
 using ArtsakhApp.Application.Conversations.Models.Responses;
+using ArtsakhApp.Application.FileMetadataEntries.Models.Responses;
 using ArtsakhApp.Application.People.Models.Responses;
 using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Entities;
@@ -86,7 +87,15 @@ public partial class ConversationQueryService
                         m.CreatedAt,
                         IsEmployee = u.EmployeeProfile != null
                                      || r.Name == Roles.SuperAdmin,
-                        m.IsSystemMessage
+                        m.IsSystemMessage,
+                        SenderAvatarPhoto = u.ProfilePhoto != null ? new 
+                        {
+                            u.ProfilePhoto!.Id,
+                            u.ProfilePhoto!.Filename,
+                            u.ProfilePhoto!.Path,
+                            u.ProfilePhoto!.Extenstion,
+                            u.ProfilePhoto!.FileSize
+                        } : null
                     };
 
         var paginatedData = await query.PaginatedListAsync(
@@ -126,7 +135,18 @@ public partial class ConversationQueryService
                 Body = m.Body,
                 CreatedAt = m.CreatedAt,
                 IsEmployee = m.IsEmployee,
-                IsSystemMessage = m.IsSystemMessage
+                IsSystemMessage = m.IsSystemMessage,
+                SenderAvatarPhoto = (conversation.Type == ConversationType.Group && !m.IsSystemMessage && m.SenderAvatarPhoto != null)
+                    ? new FileMetadataResponse
+                    {
+                        Id = m.SenderAvatarPhoto.Id,
+                        Filename = m.SenderAvatarPhoto.Filename,
+                        Path = m.SenderAvatarPhoto.Path,
+                        Extenstion = m.SenderAvatarPhoto.Extenstion,
+                        FileSize = m.SenderAvatarPhoto.FileSize,
+                        CopyPath = $"{fileMetadataUrlHelper.GetFileMetadataCopyPath()}/{m.SenderAvatarPhoto.Path}"
+                    }
+                    : null
             };
         }).ToList();
 
