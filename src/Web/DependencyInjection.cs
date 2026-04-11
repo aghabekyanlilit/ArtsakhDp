@@ -108,7 +108,7 @@ public static class DependencyInjection
 
         builder.Services.Configure<SecurityStampValidatorOptions>(options =>
         {
-            options.ValidationInterval = TimeSpan.Zero;
+            options.ValidationInterval = TimeSpan.FromMinutes(5);
         });
 
         builder.Services.AddOpenIddict()

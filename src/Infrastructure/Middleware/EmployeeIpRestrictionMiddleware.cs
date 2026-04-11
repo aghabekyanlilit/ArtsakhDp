@@ -1,4 +1,4 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
 using ArtsakhApp.Application._Settings;
 using ArtsakhApp.Application._Settings.Models;
 using ArtsakhApp.Domain.Constants;
@@ -24,7 +24,12 @@ public class EmployeeIpRestrictionMiddleware
         _employeeAccessSettings = settings.EmployeeAccessSettings;
         _serviceProvider = serviceProvider;
         _configuration = configuration;
+
+        var loginUrl = configuration["Urls:LoginUrl"]!;
+        _loginPath = new Uri(loginUrl).AbsolutePath.ToLower();
     }
+
+    private readonly string _loginPath;
 
     public async Task InvokeAsync(HttpContext context)
     {
@@ -35,7 +40,7 @@ public class EmployeeIpRestrictionMiddleware
         }
 
         var loginUrl = _configuration["Urls:LoginUrl"]!;
-        var loginPath = new Uri(loginUrl).AbsolutePath.ToLower();
+        var loginPath = _loginPath;
 
         var path = context.Request.Path.Value?.ToLower();
 

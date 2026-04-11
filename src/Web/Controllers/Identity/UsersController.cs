@@ -77,7 +77,9 @@ public class UsersController(UserManager<User> userManager,
             middleName = translation?.MiddleName ?? string.Empty;
         }
 
-        var permissions = await employeeService.GetPermissionsByEmployeeIdAsync(user.Id, CancellationToken.None);
+        var permissions = user.EmployeeProfile != null
+            ? await employeeService.GetPermissionsByEmployeeIdAsync(user.Id, CancellationToken.None)
+            : [];
 
         var userInfo = new UserInfoResponse(
             user.Id,
