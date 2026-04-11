@@ -105,7 +105,8 @@ public class UsersController(UserManager<User> userManager,
     
     
     [HttpGet("GetHello")]
-    public async Task<ActionResult> GetHello()
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<ActionResult<string>> GetHello()
     {
         await Task.Delay(1);
         return Ok("Hello, World!");
@@ -113,7 +114,8 @@ public class UsersController(UserManager<User> userManager,
     
     [AllowAnonymous]
     [HttpGet("GetHello2")]
-    public async Task<ActionResult> GetHello2()
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<ActionResult<string>> GetHello2()
     {
         await Task.Delay(1);
         return Ok("Hello, World!");
