@@ -111,6 +111,13 @@ public class UsersController(UserManager<User> userManager,
         return Ok("Hello, World!");
     }
     
+    [AllowAnonymous]
+    [HttpGet("GetHello2")]
+    public async Task<ActionResult> GetHello2()
+    {
+        await Task.Delay(1);
+        return Ok("Hello, World!");
+    }
 
     [HttpPost("change-phone")]
     [ProducesResponseType(StatusCodes.Status200OK)]
