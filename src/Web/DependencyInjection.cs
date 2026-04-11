@@ -18,7 +18,8 @@ namespace ArtsakhApp.Web;
 
 public static class DependencyInjection
 {
-    public static IHostApplicationBuilder AddWebServices(this IHostApplicationBuilder builder, IConfiguration configuration)
+    public static IHostApplicationBuilder AddWebServices(this IHostApplicationBuilder builder,
+        IConfiguration configuration)
     {
         builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
@@ -39,7 +40,7 @@ public static class DependencyInjection
 
         builder.Services.AddProblemDetails();
         builder.Services.AddExceptionHandler<CustomExceptionHandler>();
-        
+
         builder.Services.Configure<ApiBehaviorOptions>(options =>
             options.SuppressModelStateInvalidFilter = true);
 
@@ -50,26 +51,27 @@ public static class DependencyInjection
         builder.Services.AddOpenApiDocument((configure, sp) =>
         {
             configure.Title = "ArtsakhApp API";
-            
-            configure.AddSecurity("JWT", [], new()
-            {
-                Type = OpenApiSecuritySchemeType.ApiKey,
-                Name = "Authorization",
-                In = OpenApiSecurityApiKeyLocation.Header,
-                Description = "Type into the textbox: Bearer {your JWT token}."
-            });
+
+            configure.AddSecurity("JWT", [],
+                new()
+                {
+                    Type = OpenApiSecuritySchemeType.ApiKey,
+                    Name = "Authorization",
+                    In = OpenApiSecurityApiKeyLocation.Header,
+                    Description = "Type into the textbox: Bearer {your JWT token}."
+                });
 
             configure.OperationProcessors.Add(new AspNetCoreOperationSecurityScopeProcessor("JWT"));
         });
 
         builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
         builder.Services.AddControllers(options =>
-        {
-            options.Filters.Add<FluentValidationFilter>();
-            options.Filters.Add<RequireBodyForFromBodyActionsFilter>();
-        })
-        .AddViewLocalization()
-        .AddDataAnnotationsLocalization();
+            {
+                options.Filters.Add<FluentValidationFilter>();
+                options.Filters.Add<RequireBodyForFromBodyActionsFilter>();
+            })
+            .AddViewLocalization()
+            .AddDataAnnotationsLocalization();
 
         builder.Services.AddRazorPages();
 
@@ -82,12 +84,12 @@ public static class DependencyInjection
 
         builder.Services.AddHttpClient();
         builder.Services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
-        
+
         builder.Services.AddAuthentication(i =>
         {
             i.DefaultScheme = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme;
         });
-        
+
         builder.Services.AddIdentity<User, IdentityRole>(options =>
             {
                 options.Lockout.MaxFailedAccessAttempts = 3;
@@ -142,7 +144,7 @@ public static class DependencyInjection
                 if (builder.Environment.IsProduction())
                 {
                     options.AddEncryptionKey(new SymmetricSecurityKey(
-                            Convert.FromBase64String("DRjd/GnduI3Efzen9V9BvbNUfc/VKgXltV7Kbk9sMkY=")))
+                            Convert.FromBase64String(configuration["Identity:EncryptionKey"]!)))
                         .AddEphemeralSigningKey();
 
                     options.UseAspNetCore()
@@ -168,19 +170,14 @@ public static class DependencyInjection
             })
             .AddValidation(options =>
             {
-                options.SetIssuer(configuration["Identity:Issuer"]!);
-                options.AddAudiences(configuration["Identity:ResourceClient"]!);
+                options.UseLocalServer();
 
-                options.UseIntrospection()
-                    .SetClientId(configuration["Identity:ResourceClient"]!)
-                    .SetClientSecret(configuration["Identity:ResourceClientSecret"]!);
-
-                options.UseSystemNetHttp();
                 options.UseAspNetCore();
             });
 
+
         builder.Services.AddAuthorization();
-        
+
         return builder;
     }
 }
