@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application._Common.Helpers.Translation;
 using ArtsakhApp.Application._Common.Models;
@@ -32,6 +33,7 @@ public class UsersController(UserManager<User> userManager,
     [ProducesResponseType(typeof(UserInfoResponse), StatusCodes.Status200OK)]
     public async Task<ActionResult<UserInfoResponse>> GetUserInfo(Language language)
     {
+        long startingTimestamp = Stopwatch.GetTimestamp();
         if (string.IsNullOrWhiteSpace(currentUserService.Id))
             return BadRequest("User ID is missing.");
 
@@ -93,9 +95,22 @@ public class UsersController(UserManager<User> userManager,
             user.PreferredLanguage,
             permissions
         );
+        
+        TimeSpan elapsed = Stopwatch.GetElapsedTime(startingTimestamp);
+
+        Console.WriteLine($"Execution took: {elapsed.TotalMilliseconds}ms");
 
         return Ok(userInfo);
     }
+    
+    
+    [HttpGet]
+    public async Task<ActionResult> GetHello()
+    {
+        await Task.Delay(1);
+        return Ok("Hello, World!");
+    }
+    
 
     [HttpPost("change-phone")]
     [ProducesResponseType(StatusCodes.Status200OK)]
