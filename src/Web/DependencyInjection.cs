@@ -146,8 +146,14 @@ public static class DependencyInjection
                     options.AddEncryptionKey(new SymmetricSecurityKey(
                         Convert.FromBase64String(configuration["Identity:EncryptionKey"]!)));
 
+                    var signingKeyBase64 = configuration["Identity:SigningKey"]!
+                        .Replace(" ", "+")
+                        .Replace("\n", "")
+                        .Replace("\r", "")
+                        .Trim();
+
                     var rsa = System.Security.Cryptography.RSA.Create();
-                    rsa.ImportPkcs8PrivateKey(Convert.FromBase64String(configuration["Identity:SigningKey"]!), out _);
+                    rsa.ImportPkcs8PrivateKey(Convert.FromBase64String(signingKeyBase64), out _);
                     options.AddSigningKey(new RsaSecurityKey(rsa));
 
                     options.UseAspNetCore()
