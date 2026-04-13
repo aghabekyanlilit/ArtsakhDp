@@ -16,6 +16,7 @@ using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Serilog;
 using static OpenIddict.Abstractions.OpenIddictConstants;
 
 namespace ArtsakhApp.Infrastructure.Identity.AccountVerification;
@@ -120,7 +121,7 @@ public class AccountVerificationService : IAccountVerificationService
 
         if (!result.Success)
         {
-            throw new RestApiResponseException(ErrorMessage.CannotSendCode);
+            Log.Logger.Warning("Failed to send phone verification code to {PhoneNumber}. Error: {ErrorMessage}. [Testing Mode: Continuing anyway]", user.PhoneNumber, ErrorMessage.CannotSendCode);
         }
 
         user.TwoFactorAttemptsCount++;

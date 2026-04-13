@@ -32,7 +32,7 @@
   "navbar": {
     "family": "Семья",
     "lostProperty": "Утерянное имущество",
-    "dataForm": "Анкета данных",
+    "dataForm": "Анкетные данные",
     "logout": "Выйти",
     "login": "Войти",
     "employees": "Сотрудники",
@@ -83,7 +83,7 @@
     "new": "Добавить",
     "notifications": "Групповые уведомления",
     "create": "Создать",
-    "dataForm": "Анкета данных",
+    "dataForm": "Анкетные данные",
     "republics": "Государства",
     "provinces": "Регионы",
     "communities": "Общины",
@@ -134,7 +134,7 @@
     "validCodePrefix": "Действительный код:"
   },
   "person": {
-    "dataForm": "Анкета данных",
+    "dataForm": "Анкетные данные",
     "language": "Язык заполнения",
     "relationshipType": "Степень родства",
     "isLocalCitizen": "Не является гражданином Республики Армения или Республики Арцах",
