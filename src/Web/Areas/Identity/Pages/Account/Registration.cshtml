@@ -213,7 +213,8 @@
         const nameMessages = {
             'hy': '@Html.Raw(Localizer.Get("AcceptedLanguageHy"))',
             'en': '@Html.Raw(Localizer.Get("AcceptedLanguageEn"))',
-            'ru': '@Html.Raw(Localizer.Get("AcceptedLanguageRu"))'
+            'ru': '@Html.Raw(Localizer.Get("AcceptedLanguageRu"))',
+            'cannotBeWhitespace': '@Html.Raw(Localizer.Get("CannotBeWhitespace"))'
         };
 
         const nameRegex = {
@@ -231,9 +232,17 @@
             const lang = languageSelect.value;
             const regex = nameRegex[lang];
             const message = nameMessages[lang];
+            const whitespaceMessage = nameMessages['cannotBeWhitespace'];
             const errorSpan = input.closest('.form-field').querySelector('.error-message');
             
-            if (input.value.trim() && regex && !regex.test(input.value)) {
+            const val = input.value;
+            if (val && !val.trim()) {
+                errorSpan.textContent = whitespaceMessage;
+                input.closest('.form-field').classList.add("invalid-field");
+                return false;
+            }
+
+            if (val.trim() && regex && !regex.test(val)) {
                 errorSpan.textContent = message;
                 input.closest('.form-field').classList.add("invalid-field");
                 return false;
