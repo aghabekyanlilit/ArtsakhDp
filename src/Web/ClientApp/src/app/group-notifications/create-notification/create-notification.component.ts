@@ -56,7 +56,6 @@ import { MatCheckbox } from '@angular/material/checkbox';
 import { LanguageSupportService } from '../../core/services/language-support.service';
 import { VerificationStatusComponent } from '../../shared/verification-status/verification-status.component';
 import { WhiteSpaceValidatorService } from '../../core/services/white-space-validator.service';
-import { atLeastOneRequired } from '../../core/validators/one-required';
 import { AppConstants } from '../../core/constants/app.constants';
 import { EmptyViewComponent } from '../../shared/empty-view/empty-view.component';
 
@@ -340,24 +339,21 @@ export class CreateNotificationComponent implements OnInit, OnDestroy {
   }
 
   submit() {
-    this.isLoading = true;
     this.secondForm.markAllAsTouched();
 
     if (this.secondForm.invalid) {
-      this.isLoading = false;
       return;
     }
 
+    this.isLoading = true;
     const dialogRef = this.dialog.open(ConfirmDialogComponent);
     dialogRef.componentInstance.message = this.translate.instant(Messages.CONFIRM_SUBMIT);
 
     dialogRef
       .afterClosed()
-      .pipe(
-        takeUntilDestroyed(this.destroyRef),
-        filter(Boolean),
-        tap(() => (this.isLoading = true)),
-        tap(() => {
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((result) => {
+        if (result) {
           let command = new CreateNotificationByFilterCommand();
           command.sendingTypes = [];
           command.query = new GetPeopleForNotificationQuery();
@@ -377,21 +373,15 @@ export class CreateNotificationComponent implements OnInit, OnDestroy {
               tap(() => this.router.navigate(['admin/group-notifications'])),
               finalize(() => {
                 this.isLoading = false;
+                this.cdr.detectChanges();
               }),
             )
             .subscribe();
-
-          /*          this.router.navigate([], {
-            relativeTo: this.activatedRoute,
-            queryParams: {
-              pageNumber: 1,
-              pageSize: this.pageSize,
-            },
-            queryParamsHandling: 'merge',
-          });*/
-        }),
-      )
-      .subscribe();
+        } else {
+          this.isLoading = false;
+          this.cdr.detectChanges();
+        }
+      });
   }
 
   findReceivers() {

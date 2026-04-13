@@ -145,7 +145,7 @@ export class EmployeeUpdateComponent implements OnInit {
         this.#languageValidator.getPattern(data.preferredLanguage)]],
       role: [data.role, Validators.required],
       phoneNumber: [data.phoneNumber, Validators.required],
-      email: [data.email, [Validators.required, Validators.pattern(ValidationPatterns.EMAIl)]],
+      email: [data.email, [Validators.required, Validators.pattern(ValidationPatterns.EMAIL)]],
       permissions:
         this.#fb.array(
           (data.permissions || []).map(permission => this.buildPermissionGroup(permission))

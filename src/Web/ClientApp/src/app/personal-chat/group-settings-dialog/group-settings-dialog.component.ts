@@ -247,9 +247,14 @@ export class GroupSettingsDialogComponent implements OnInit {
 
     dialogRef.afterClosed().subscribe((croppedBlob: Blob) => {
       if (croppedBlob) {
-        // Convert Blob to File
-        const croppedFile = new File([croppedBlob], file.name, {
-          type: 'image/png',
+        // Convert Blob to File, keeping original name but updating extension if needed
+        const extension = croppedBlob.type.split('/')[1] || 'png';
+        const nameParts = file.name.split('.');
+        nameParts.pop();
+        const newName = `${nameParts.join('.')}.${extension}`;
+
+        const croppedFile = new File([croppedBlob], newName, {
+          type: croppedBlob.type,
           lastModified: Date.now(),
         });
 

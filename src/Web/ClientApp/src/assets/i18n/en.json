@@ -715,7 +715,8 @@
     "mergeSucceeded": "Data merge completed successfully.",
     "mergeFailed": "Failed to merge data.",
     "checkSocialCardFailed": "Failed to verify Social Service Number.",
-    "identityVerificationRequestFailed": "Failed to send identity verification code. Please try again later."
+    "identityVerificationRequestFailed": "Failed to send identity verification code. Please try again later.",
+    "phoneChangeVerificationSucceeded": "Request a new code"
   },
   "validationMessages": {
     "languagePatternHy": "Only Armenian characters, spaces, and dashes are allowed",
@@ -767,7 +768,13 @@
     "PHONE_ALREADY_CURRENT": "The phone number is already your current number.",
     "EMAIL_ALREADY_EXISTS": "This email address is already registered by another user.",
     "PHONE_ALREADY_EXISTS": "This phone number is already registered by another user.",
-    "offline": "No internet connection. Please check your network and try again."
+    "offline": "No internet connection. Please check your network and try again.",
+    "OWNER_CANNOT_BE_COOWNER": "Owner can not co-owner",
+    "InvalidCode": "Incorrect Code",
+    "EMAIL_ALREADY_IN_USE": "Existed Email",
+    "PHONE_ALREADY_IN_USE": "Existed Phone",
+    "UNKNOWN_ERROR": "Can not send code",
+    "VerificationResendLimit": "Exceed daily limit"
   },
   "familyMember": {
     "notEditableReasons": {

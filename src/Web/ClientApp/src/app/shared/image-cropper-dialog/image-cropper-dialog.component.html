@@ -1,4 +1,4 @@
-<h1 mat-dialog-title>{{ 'cropImage' | translate }}</h1>
+<span mat-dialog-title>{{ 'cropImage' | translate }}</span>
 <mat-dialog-content>
   <div class="cropper-wrapper">
     <image-cropper
@@ -8,7 +8,7 @@
       [roundCropper]="true"
       [aspectRatio]="1 / 1"
       [cropperMinWidth]="500"
-      format="png"
+      [format]="format"
       (imageCropped)="imageCropped($event)"
       (imageLoaded)="imageLoaded()"
       (cropperReady)="cropperReady()"
@@ -18,7 +18,7 @@
 </mat-dialog-content>
 <mat-dialog-actions align="end">
   <button mat-button (click)="onCancel()">{{ 'cancel' | translate }}</button>
-  <button mat-button color="primary" [disabled]="loading" (click)="onSave()">
+  <button mat-flat-button class="bg-gradient" [disabled]="loading" (click)="onSave()">
     {{ 'save' | translate }}
   </button>
 </mat-dialog-actions>

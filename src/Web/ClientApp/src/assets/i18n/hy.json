@@ -715,7 +715,8 @@
     "mergeSucceeded": "Տվյալների միավորումը հաջողությամբ ավարտվեց։",
     "mergeFailed": "Տվյալների միավորումը ձախողվեց։",
     "checkSocialCardFailed": "Չհաջողվեց ստուգել ՀԾՀ-ն:",
-    "identityVerificationRequestFailed": "Չհաջողվեց ուղարկել ինքնության հաստատման կոդը։ Խնդրում ենք փորձել մի փոքր ուշ։"
+    "identityVerificationRequestFailed": "Չհաջողվեց ուղարկել ինքնության հաստատման կոդը։ Խնդրում ենք փորձել մի փոքր ուշ։",
+    "phoneChangeVerificationSucceeded": "Նոր հաստատման կոդը ուղարկվել է"
   },
   "validationMessages": {
     "languagePatternHy": "Ընդունելի են միայն հայկական տառեր",
@@ -767,7 +768,12 @@
     "EMAIL_ALREADY_EXISTS": "Այս էլ. հասցեն արդեն գրանցված է այլ օգտատիրոջ կողմից:",
     "PHONE_ALREADY_EXISTS": "Այս հեռախոսահամարն արդեն գրանցված է այլ օգտատիրոջ կողմից:",
     "offline": "Ինտերնետ կապը բացակայում է: Խնդրում ենք ստուգել կապը և փորձել նորից:",
-    "OWNER_CANNOT_BE_COOWNER": "Սեփականատերը չի կարող լինել համասեփականատեր"
+    "OWNER_CANNOT_BE_COOWNER": "Սեփականատերը չի կարող լինել համասեփականատեր",
+    "InvalidCode": "Մուտքագրված կոդը սխալ է",
+    "EMAIL_ALREADY_IN_USE": "Այս էլ․ հասցեն արդեն օգտագործվում է",
+    "PHONE_ALREADY_IN_USE": "Այս հեռախոսահամարը արդեն օգտագործվում է",
+    "UNKNOWN_ERROR": "Չհաջողվեց ուղարկել կոդը։ Խնդրում ենք փորձել ավելի ուշ",
+    "VerificationResendLimit": "Դուք հասել եք օրական կոդի հարցումների սահմանաչափին"
   },
   "familyMember": {
     "notEditableReasons": {

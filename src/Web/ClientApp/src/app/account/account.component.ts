@@ -16,6 +16,8 @@ import { UserStateService } from '../core/services/user-state.service';
 import { VerifyIdentityDialogComponent } from './verify-identity-dialog/verify-identity-dialog.component';
 import { filter, switchMap, tap } from 'rxjs';
 import { OidcSecurityService } from 'angular-auth-oidc-client';
+import { ConfirmDialogComponent } from '../shared/confirm-dialog/confirm-dialog.component';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-account',
@@ -38,6 +40,7 @@ export class AccountComponent implements OnInit {
   #languageService = inject(LanguageSupportService);
   #avatar = inject(AvatarService);
   #oidcSecurityService = inject(OidcSecurityService);
+  #translate = inject(TranslateService);
 
   readonly imageUrl = this.#avatar.imageUrl;
 
@@ -128,6 +131,20 @@ export class AccountComponent implements OnInit {
 
   changeProfilePhoto(event: any): void {
     this.#avatar.changeProfilePhoto(event);
+  }
+
+  deleteProfilePhoto(): void {
+    const dialogRef = this.#dialog.open(ConfirmDialogComponent, {
+      data: {
+        message: this.#translate.instant('supportChat.confirmDeleteGroupPhoto'), // Using existing generic delete photo confirmation for now if specific one doesn't exist
+      },
+    });
+
+    dialogRef.afterClosed().subscribe((result) => {
+      if (result) {
+        this.#avatar.deleteProfilePhoto();
+      }
+    });
   }
 
   loadProfilePhoto() {

@@ -12,7 +12,7 @@
                 height="120"
                 width="120"
               />
-              <div class="flex-column gap-16">
+              <div class="flex-column-start gap-10">
                 <div class="mat-body-large m-l-10">
                   {{ user()?.firstName }} {{ user()?.lastName }}
                 </div>
@@ -24,6 +24,12 @@
                       : ('account.addAvatar' | translate)
                   }}
                 </button>
+                @if (imageUrl()) {
+                  <button mat-button color="warn" (click)="deleteProfilePhoto()">
+                    <mat-icon class="material-icons-outlined">delete</mat-icon>
+                    {{ 'delete' | translate }}
+                  </button>
+                }
                 <input
                   #fileInput
                   type="file"
@@ -55,7 +61,7 @@
                 </button>
               </mat-list-item>
               <mat-list-item>
-                <mat-icon matListItemIcon class="material-icons-outlined">contacts</mat-icon>
+                <mat-icon matListItemIcon class="material-icons-outlined">settings_phone</mat-icon>
                 <div matListItemTitle>{{ 'account.changePhoneNumber' | translate }}</div>
                 <div matListItemLine>{{ user()?.phoneNumber }}</div>
                 <button mat-icon-button matListItemMeta (click)="openChangePhoneNumberDialog(user)">

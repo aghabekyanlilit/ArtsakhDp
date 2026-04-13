@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import {
   FormBuilder,
   FormGroup,
@@ -14,14 +14,15 @@ import {
   MatDialogRef,
   MatDialogTitle,
 } from '@angular/material/dialog';
-import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatFormField, MatLabel, MatError } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
-import { NgIf, NgStyle } from '@angular/common';
+import { NgIf } from '@angular/common';
 import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
-import { TranslatePipe } from '@ngx-translate/core';
-import { EMPTY, finalize, Subject, takeUntil, interval, Subscription } from 'rxjs';
-import { catchError, map, tap } from 'rxjs/operators';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { EMPTY, finalize, Subject, takeUntil } from 'rxjs';
+import { catchError, tap } from 'rxjs/operators';
 import { AuthClient, SmsResponse, VerifyCodeCommand } from '../../web-api-client';
+import { WhiteSpaceValidatorService } from '../../core/services/white-space-validator.service';
 
 @Component({
   selector: 'app-verify-code',
@@ -35,31 +36,32 @@ import { AuthClient, SmsResponse, VerifyCodeCommand } from '../../web-api-client
     MatFormField,
     MatInput,
     MatLabel,
+    MatError,
     NgIf,
     NgxIntlTelInputModule,
     ReactiveFormsModule,
     TranslatePipe,
-    NgStyle,
   ],
   templateUrl: './verify-code.component.html',
   styleUrl: './verify-code.component.css',
 })
-export class VerifyCodeComponent {
+export class VerifyCodeComponent implements OnInit, OnDestroy {
   formGroup: FormGroup;
   readonly dialogRef = inject(MatDialogRef<VerifyCodeComponent>);
   readonly data = inject<any>(MAT_DIALOG_DATA);
+  #fb = inject(FormBuilder);
   #auth = inject(AuthClient);
+  #whiteSpace = inject(WhiteSpaceValidatorService);
+  #translate = inject(TranslateService);
   private _onDestroy = new Subject<void>();
   code: string = '';
   isLoading: boolean = false;
-  resendDisabled: boolean = true;
-  remainingTime: string = '';
-  private timerSubscription?: Subscription;
+  timer: number = 0;
+  timerInterval: any;
 
   onNoClick(): void {
     this.dialogRef.close();
   }
-  constructor(private fb: FormBuilder) {}
 
   ngOnInit(): void {
     this.buildForm();
@@ -67,17 +69,61 @@ export class VerifyCodeComponent {
     if (this.data?.resendTime) {
       this.startTimer(this.data.resendTime);
     }
+    this.formGroup.get('code')?.valueChanges.pipe(takeUntil(this._onDestroy)).subscribe(() => {
+      if (this.formGroup.get('code')?.hasError('invalidCode')) {
+        this.formGroup.get('code')?.setErrors(null);
+        this.formGroup.get('code')?.updateValueAndValidity({ emitEvent: false });
+      }
+    });
   }
 
   ngOnDestroy(): void {
     this._onDestroy.next();
     this._onDestroy.complete();
-    this.timerSubscription?.unsubscribe();
+    if (this.timerInterval) {
+      clearInterval(this.timerInterval);
+    }
   }
 
-  buildForm(data?: any): any {
-    this.formGroup = this.fb.group({
-      code: ['', Validators.required],
+  startTimer(resendTime?: Date) {
+    if (resendTime) {
+      const resendAt = new Date(resendTime).getTime();
+      const now = new Date().getTime();
+      this.timer = Math.max(0, Math.floor((resendAt - now) / 1000));
+    } else {
+      this.timer = 120;
+    }
+
+    if (this.timerInterval) {
+      clearInterval(this.timerInterval);
+    }
+
+    this.timerInterval = setInterval(() => {
+      this.timer--;
+      if (this.timer <= 0) {
+        clearInterval(this.timerInterval);
+      }
+    }, 1000);
+  }
+
+  get formattedTimer(): string {
+    const m = Math.floor(this.timer / 60);
+    const s = this.timer % 60;
+    return `${m}:${s < 10 ? '0' : ''}${s}`;
+  }
+
+  buildForm(): any {
+    this.formGroup = this.#fb.group({
+      code: [
+        '',
+        [
+          Validators.required,
+          Validators.pattern('^[0-9]*$'),
+          Validators.minLength(6),
+          Validators.maxLength(6),
+          this.#whiteSpace.noWhitespaceValidator,
+        ],
+      ],
     });
   }
 
@@ -107,7 +153,6 @@ export class VerifyCodeComponent {
   }
 
   resend() {
-    if (this.resendDisabled) return;
     this.isLoading = true;
     this.#auth
       .auth_SendOneTimeCode()
@@ -123,36 +168,6 @@ export class VerifyCodeComponent {
         catchError(() => {
           this.isLoading = false;
           return EMPTY;
-        }),
-      )
-      .subscribe();
-  }
-
-  startTimer(resendTime: Date) {
-    if (this.timerSubscription) {
-      this.timerSubscription.unsubscribe();
-    }
-
-    const resendAt = new Date(resendTime).getTime();
-
-    this.timerSubscription = interval(1000)
-      .pipe(
-        takeUntil(this._onDestroy),
-        map(() => {
-          const now = new Date().getTime();
-          return resendAt - now;
-        }),
-        tap((diff) => {
-          if (diff <= 0) {
-            this.resendDisabled = false;
-            this.remainingTime = '';
-            this.timerSubscription?.unsubscribe();
-          } else {
-            this.resendDisabled = true;
-            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
-            this.remainingTime = `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
-          }
         }),
       )
       .subscribe();
