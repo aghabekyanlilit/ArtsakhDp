@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Application._Common.Interfaces;
+using ArtsakhApp.Application._Common.Interfaces;
 using ArtsakhApp.Application.Notifications.Models.Dtos;
 using ArtsakhApp.Domain.Enums;
 using Microsoft.AspNetCore.SignalR;
@@ -49,6 +49,44 @@ public class NotificationHubService : INotificationHub
             await _hubContext.Clients
                 .Group("Customers")
                 .SendAsync("ReceiveTechnicalNotification", notification);
+        }
+    }
+
+    public async Task SendTechnicalNotificationUpdatedAsync(
+        NotificationTargetUserType target,
+        TechnicalNotificationDto notification)
+    {
+        if (target.HasFlag(NotificationTargetUserType.Employee))
+        {
+            await _hubContext.Clients
+                .Group("Employees")
+                .SendAsync("ReceiveTechnicalNotificationUpdate", notification);
+        }
+
+        if (target.HasFlag(NotificationTargetUserType.Customer))
+        {
+            await _hubContext.Clients
+                .Group("Customers")
+                .SendAsync("ReceiveTechnicalNotificationUpdate", notification);
+        }
+    }
+
+    public async Task SendTechnicalNotificationDeletedAsync(
+        NotificationTargetUserType target,
+        Guid notificationId)
+    {
+        if (target.HasFlag(NotificationTargetUserType.Employee))
+        {
+            await _hubContext.Clients
+                .Group("Employees")
+                .SendAsync("ReceiveTechnicalNotificationDelete", notificationId);
+        }
+
+        if (target.HasFlag(NotificationTargetUserType.Customer))
+        {
+            await _hubContext.Clients
+                .Group("Customers")
+                .SendAsync("ReceiveTechnicalNotificationDelete", notificationId);
         }
     }
 

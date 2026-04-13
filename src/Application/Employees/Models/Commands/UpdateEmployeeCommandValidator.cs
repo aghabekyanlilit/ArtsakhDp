@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Application._Common.Constants;
+using ArtsakhApp.Application._Common.Constants;
 using ArtsakhApp.Application._Common.Helpers;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Application.People.Models.Commands.Shared.Validators;
@@ -32,7 +32,9 @@ public class UpdateEmployeeCommandValidator : AbstractValidator<UpdateEmployeeCo
             .NotEmpty().WithMessage(ValidationMessage.NotEmpty);
 
         RuleFor(x => x.Email)
+            .Cascade(CascadeMode.Stop)
             .NotEmpty().WithMessage(ValidationMessage.NotEmpty)
+            .MaximumLength(254).WithMessage(ValidationMessage.EmailInvalidLength)
             .Matches(ValidationPattern.Email)
             .WithMessage(ValidationMessage.InvalidEmailFormat)
             .MustAsync(BeUniqueEmail).WithMessage(ValidationMessage.EmailAlreadyExists);

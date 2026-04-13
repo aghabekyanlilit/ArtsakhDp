@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Application.Notifications.Models.Dtos;
+using ArtsakhApp.Application.Notifications.Models.Dtos;
 using ArtsakhApp.Domain.Enums;
 
 namespace ArtsakhApp.Application._Common.Interfaces;
@@ -10,6 +10,12 @@ public interface INotificationHub
     Task SendTechnicalNotificationStartedAsync(
         NotificationTargetUserType target,
         TechnicalNotificationDto notification);
+    Task SendTechnicalNotificationUpdatedAsync(
+        NotificationTargetUserType target,
+        TechnicalNotificationDto notification);
+    Task SendTechnicalNotificationDeletedAsync(
+        NotificationTargetUserType target,
+        Guid notificationId);
     Task SendTechnicalNotificationExpiredAsync(
         NotificationTargetUserType target,
         Guid notificationId);

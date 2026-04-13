@@ -3,9 +3,9 @@
 // The list of file replacements can be found in `angular.json`.
 
 export const environment = {
-    production: false,
-    auth_url: 'https://localhost:5001',
-    url: 'https://localhost:5001'
+  production: false,
+  auth_url: 'https://localhost:44447',
+  url: 'https://localhost:5001'
 };
 
 /*

@@ -105,6 +105,22 @@ public class NotificationsController(
         return Ok(id);
     }
 
+    [HttpDelete("technical/{id:guid}")]
+    [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, Policy = Policies.EmployeeOnly)]
+    public async Task<IActionResult> DeleteTechnical(Guid id, CancellationToken cancellationToken)
+    {
+        await notificationManager.DeleteTechnicalAsync(id, cancellationToken);
+        return NoContent();
+    }
+
+    [HttpPut("technical/{id:guid}")]
+    [Authorize(AuthenticationSchemes = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, Policy = Policies.EmployeeOnly)]
+    public async Task<IActionResult> UpdateTechnical(Guid id, [FromBody] UpdateTechnicalNotificationCommand request, CancellationToken cancellationToken)
+    {
+        await notificationManager.UpdateTechnicalAsync(id, request, cancellationToken);
+        return NoContent();
+    }
+
     [HttpGet]
     public async Task<ActionResult<PaginatedList<UserNotificationResponse>>> GetUserNotifications(
        [FromQuery] GetUserNotificationsQuery query,

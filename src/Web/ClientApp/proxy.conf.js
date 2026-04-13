@@ -8,12 +8,15 @@ const PROXY_CONFIG = [
     context: [
       "/api",
       "/Identity",
+      "/.well-known",
+      "/connect",
       "/weatherforecast",
       "/WeatherForecast"
-   ],
+    ],
     proxyTimeout: 10000,
     target: target,
     secure: false,
+    changeOrigin: true,
     headers: {
       Connection: 'Keep-Alive'
     }
