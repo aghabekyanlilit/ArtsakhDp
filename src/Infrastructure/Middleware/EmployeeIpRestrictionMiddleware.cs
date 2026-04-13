@@ -26,7 +26,7 @@ public class EmployeeIpRestrictionMiddleware
         _configuration = configuration;
 
         var loginUrl = configuration["Urls:LoginUrl"]!;
-        _loginPath = new Uri(loginUrl).AbsolutePath.ToLower();
+        _loginPath = new Uri(loginUrl).AbsolutePath;
     }
 
     private readonly string _loginPath;
@@ -40,11 +40,11 @@ public class EmployeeIpRestrictionMiddleware
         }
 
         var loginUrl = _configuration["Urls:LoginUrl"]!;
-        var loginPath = _loginPath;
+        var loginPath = new PathString(_loginPath);
 
-        var path = context.Request.Path.Value?.ToLower();
+        var path = context.Request.Path;
 
-        if (!string.IsNullOrEmpty(path) && path.Contains(loginPath))
+        if (path.StartsWithSegments(loginPath, StringComparison.OrdinalIgnoreCase))
         {
             await _next(context);
             return;
