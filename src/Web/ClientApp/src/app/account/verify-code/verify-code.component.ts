@@ -16,12 +16,12 @@ import {
 } from '@angular/material/dialog';
 import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
-import { NgIf } from '@angular/common';
+import { NgIf, NgStyle } from '@angular/common';
 import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
 import { TranslatePipe } from '@ngx-translate/core';
-import { EMPTY, finalize, Subject, takeUntil } from 'rxjs';
-import { catchError, tap } from 'rxjs/operators';
-import { AuthClient, VerifyCodeCommand } from '../../web-api-client';
+import { EMPTY, finalize, Subject, takeUntil, interval, Subscription } from 'rxjs';
+import { catchError, map, tap } from 'rxjs/operators';
+import { AuthClient, SmsResponse, VerifyCodeCommand } from '../../web-api-client';
 
 @Component({
   selector: 'app-verify-code',
@@ -39,6 +39,7 @@ import { AuthClient, VerifyCodeCommand } from '../../web-api-client';
     NgxIntlTelInputModule,
     ReactiveFormsModule,
     TranslatePipe,
+    NgStyle,
   ],
   templateUrl: './verify-code.component.html',
   styleUrl: './verify-code.component.css',
@@ -51,6 +52,9 @@ export class VerifyCodeComponent {
   private _onDestroy = new Subject<void>();
   code: string = '';
   isLoading: boolean = false;
+  resendDisabled: boolean = true;
+  remainingTime: string = '';
+  private timerSubscription?: Subscription;
 
   onNoClick(): void {
     this.dialogRef.close();
@@ -60,6 +64,15 @@ export class VerifyCodeComponent {
   ngOnInit(): void {
     this.buildForm();
     this.code = this.data?.code;
+    if (this.data?.resendTime) {
+      this.startTimer(this.data.resendTime);
+    }
+  }
+
+  ngOnDestroy(): void {
+    this._onDestroy.next();
+    this._onDestroy.complete();
+    this.timerSubscription?.unsubscribe();
   }
 
   buildForm(data?: any): any {
@@ -94,18 +107,52 @@ export class VerifyCodeComponent {
   }
 
   resend() {
+    if (this.resendDisabled) return;
     this.isLoading = true;
     this.#auth
       .auth_SendOneTimeCode()
       .pipe(
         takeUntil(this._onDestroy),
-        tap((res: any) => {
+        tap((res: SmsResponse) => {
           this.isLoading = false;
           this.code = res.code;
+          if (res.resendTime) {
+            this.startTimer(res.resendTime);
+          }
         }),
         catchError(() => {
           this.isLoading = false;
           return EMPTY;
+        }),
+      )
+      .subscribe();
+  }
+
+  startTimer(resendTime: Date) {
+    if (this.timerSubscription) {
+      this.timerSubscription.unsubscribe();
+    }
+
+    const resendAt = new Date(resendTime).getTime();
+
+    this.timerSubscription = interval(1000)
+      .pipe(
+        takeUntil(this._onDestroy),
+        map(() => {
+          const now = new Date().getTime();
+          return resendAt - now;
+        }),
+        tap((diff) => {
+          if (diff <= 0) {
+            this.resendDisabled = false;
+            this.remainingTime = '';
+            this.timerSubscription?.unsubscribe();
+          } else {
+            this.resendDisabled = true;
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+            this.remainingTime = `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+          }
         }),
       )
       .subscribe();

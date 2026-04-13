@@ -12,6 +12,19 @@
       <div *ngIf="code" class="mat-body-medium">
         {{ 'account.verificationCode' | translate }}: {{ code }}
       </div>
+      <div class="flex-column align-center gap-4">
+        <div class="mat-body-small">{{ 'account.didntGetCode' | translate }}</div>
+        <button
+          mat-button
+          color="primary"
+          type="button"
+          (click)="resend()"
+          [disabled]="resendDisabled || isLoading"
+        >
+          {{ 'account.resend' | translate }}
+          <span *ngIf="remainingTime">({{ remainingTime }})</span>
+        </button>
+      </div>
     </div>
   </mat-dialog-content>
   <mat-dialog-actions>

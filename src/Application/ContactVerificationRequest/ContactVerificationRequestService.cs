@@ -131,6 +131,11 @@ public class ContactVerificationRequestService : IContactVerificationRequestServ
         if (string.IsNullOrWhiteSpace(user.Email))
             return AppErrors.VerificationErrors.CannotSendCode;
 
+        if (user.TwoFactorAttemptsCount >= _verificationCodeSetting.TwoFactorAttemptsMaxCnt)
+        {
+            throw new RestApiResponseException(ErrorMessage.ExceededMessageAttempts);
+        }
+
         var code = await _userManager.GenerateTwoFactorTokenAsync(user, TokenOptions.DefaultEmailProvider);
 
         var (subject, plainText, htmlText) = VerificationEmailTemplate.Get(user.PreferredLanguage, code);
@@ -141,11 +146,14 @@ public class ContactVerificationRequestService : IContactVerificationRequestServ
             return AppErrors.VerificationErrors.CannotSendCode;
         }
 
+        user.TwoFactorAttemptsCount++;
+        await _userManager.UpdateAsync(user);
+
         return Result<SmsResponse>.Success(new SmsResponse
         {
             Success = true,
             Code = code,
-            ResendTime = _dateTime.Now.AddMinutes(2) // Fake resend time for UI purposes
+            ResendTime = _dateTime.Now.AddMinutes(2)
         });
     }
 
@@ -166,6 +174,9 @@ public class ContactVerificationRequestService : IContactVerificationRequestServ
         {
             return AppErrors.VerificationErrors.InvalidCode;
         }
+
+        user.TwoFactorAttemptsCount = 0;
+        await _userManager.UpdateAsync(user);
 
         return Result<bool>.Success(true);
     }

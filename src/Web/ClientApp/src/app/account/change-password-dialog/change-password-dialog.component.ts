@@ -128,7 +128,7 @@ export class ChangePasswordDialogComponent implements OnInit {
           switchMap((res) => {
             const dialogRef = this.#dialog.open(VerifyCodeComponent, {
               disableClose: true,
-              data: { code: res.code },
+              data: { code: res.code, resendTime: res.resendTime },
             });
             return dialogRef.afterClosed().pipe(
               filter((result) => !!result),
