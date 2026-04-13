@@ -87,7 +87,10 @@ public static class DependencyInjection
 
         builder.Services.AddAuthentication(i =>
         {
-            i.DefaultScheme = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme;
+            i.DefaultScheme = IdentityConstants.ApplicationScheme;
+            i.DefaultAuthenticateScheme = IdentityConstants.ApplicationScheme;
+            i.DefaultChallengeScheme = IdentityConstants.ApplicationScheme;
+            i.DefaultSignInScheme = IdentityConstants.ApplicationScheme;
         });
 
         builder.Services.AddIdentity<User, IdentityRole>(options =>

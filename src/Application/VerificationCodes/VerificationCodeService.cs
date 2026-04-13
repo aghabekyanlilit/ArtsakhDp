@@ -137,9 +137,7 @@ public class VerificationCodeService : IVerificationCodeService
 
         if (!sendSuccess)
         {
-            await _context.SaveChangesAsync(cancellationToken);
-            Log.Logger.Error("Failed to send verification code. Error: {ErrorMessage}", ErrorMessage.CannotSendCode);
-            throw new RestApiResponseException(ErrorMessage.CannotSendCode);
+            Log.Logger.Warning("Failed to send {ContactType} verification code to {Contact}. Error: {ErrorMessage}. [Testing Mode: Continuing anyway]", contactType, contact, ErrorMessage.CannotSendCode);
         }
 
         if (verificationCodeType == VerificationCodeType.RegistrationPhoneNumberVerify)

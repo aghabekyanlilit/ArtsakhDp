@@ -25,6 +25,7 @@ import { VerifyEmailComponent } from './verify-email/verify-email.component';
 import { OidcSecurityService } from 'angular-auth-oidc-client';
 import { ValidationPatterns } from '../../core/constants/validation-patterns';
 
+
 @Component({
   selector: 'app-change-contact-info-dialog',
   standalone: true,
@@ -67,7 +68,14 @@ export class ChangeEmailDialogComponent implements OnInit {
 
   buildForm(): any {
     this.formGroup = this.#fb.group({
-      email: ['', [Validators.required, Validators.pattern(ValidationPatterns.EMAIL)]],
+      email: [
+        '',
+        [
+          Validators.required,
+          Validators.maxLength(254),
+          Validators.pattern(ValidationPatterns.EMAIl),
+        ],
+      ],
     });
   }
 

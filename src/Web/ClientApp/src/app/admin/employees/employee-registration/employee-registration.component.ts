@@ -130,7 +130,7 @@ export class EmployeeRegistrationComponent implements OnInit {
         this.#languageValidator.getPattern(Language[this.selectedLanguage])]],
       role: ['', Validators.required],
       phoneNumber: ['', Validators.required],
-      email: ['', [Validators.required, Validators.pattern(ValidationPatterns.EMAIL)]],
+      email: ['', [Validators.required, Validators.maxLength(254), Validators.pattern(ValidationPatterns.EMAIl)]],
       password: ['', [Validators.required, Validators.pattern(/^(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,32}$/)]],
       permissions: new FormArray([
         new FormGroup(

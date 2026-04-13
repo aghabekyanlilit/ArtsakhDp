@@ -62,7 +62,7 @@ public class AuthorizationController : Controller
         //
         // For scenarios where the default authentication handler configured in the ASP.NET Core
         // authentication options shouldn't be used, a specific scheme can be specified here.
-        var result = await HttpContext.AuthenticateAsync();
+        var result = await HttpContext.AuthenticateAsync(IdentityConstants.ApplicationScheme);
         if (result == null || !result.Succeeded || request.HasPromptValue(PromptValues.Login) ||
             (request.MaxAge != null && result.Properties?.IssuedUtc != null &&
              DateTimeOffset.UtcNow - result.Properties.IssuedUtc > TimeSpan.FromSeconds(request.MaxAge.Value)))
