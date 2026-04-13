@@ -156,9 +156,19 @@ public static class DependencyInjection
 
                 if (builder.Environment.IsProduction())
                 {
-                    options.AddEncryptionKey(new SymmetricSecurityKey(
-                            Convert.FromBase64String(configuration["Identity:EncryptionKey"]!)))
-                        .AddEphemeralSigningKey();
+                    var encryptionKeyBytes = Convert.FromBase64String(configuration["Identity:EncryptionKey"]!);
+                    options.AddEncryptionKey(new SymmetricSecurityKey(encryptionKeyBytes));
+
+                    var signingKeyStr = configuration["Identity:SigningKey"];
+                    if (!string.IsNullOrEmpty(signingKeyStr))
+                    {
+                        var signingKeyBytes = Convert.FromBase64String(signingKeyStr);
+                        options.AddSigningKey(new SymmetricSecurityKey(signingKeyBytes));
+                    }
+                    else
+                    {
+                        options.AddSigningKey(new SymmetricSecurityKey(encryptionKeyBytes));
+                    }
 
                     options.UseAspNetCore()
                         .EnableAuthorizationEndpointPassthrough()
