@@ -36,8 +36,11 @@ jobs:
 
 # ... (Keep your top section, setup-dotnet, setup-node, and npm install steps the same) ...
 
+      - name: Clean
+        run: dotnet clean --configuration Release
+
       - name: Build with dotnet
-        run: dotnet build --configuration Release
+        run: dotnet build --configuration Release --no-incremental
 
       # FIX 1: Output the publish files to a clearly defined local folder
       - name: dotnet publish
