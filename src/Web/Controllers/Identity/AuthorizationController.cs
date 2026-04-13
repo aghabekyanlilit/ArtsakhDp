@@ -62,7 +62,7 @@ public class AuthorizationController : Controller
         //
         // For scenarios where the default authentication handler configured in the ASP.NET Core
         // authentication options shouldn't be used, a specific scheme can be specified here.
-        var result = await HttpContext.AuthenticateAsync(IdentityConstants.ApplicationScheme);
+        var result = await HttpContext.AuthenticateAsync();
         if (result == null || !result.Succeeded || request.HasPromptValue(PromptValues.Login) ||
             (request.MaxAge != null && result.Properties?.IssuedUtc != null &&
              DateTimeOffset.UtcNow - result.Properties.IssuedUtc > TimeSpan.FromSeconds(request.MaxAge.Value)))
@@ -96,9 +96,7 @@ public class AuthorizationController : Controller
             return Challenge(new AuthenticationProperties
             {
                 RedirectUri = Request.PathBase + Request.Path + QueryString.Create(parameters)
-            }, IdentityConstants.ApplicationScheme);
-
-
+            });
         }
 
         // Retrieve the profile of the logged in user.
@@ -380,7 +378,7 @@ public class AuthorizationController : Controller
 
             case Claims.Email:
                 yield return Destinations.AccessToken;
-                
+
                 if (claim.Subject != null && claim.Subject.HasScope(Scopes.Email))
                     yield return Destinations.IdentityToken;
 

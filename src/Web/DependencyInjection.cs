@@ -1,6 +1,4 @@
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.HttpOverrides;
-
 using Microsoft.IdentityModel.Tokens;
 using OpenIddict.Abstractions;
 using ArtsakhApp.Domain.Entities;
@@ -24,14 +22,6 @@ public static class DependencyInjection
         IConfiguration configuration)
     {
         builder.Services.AddDatabaseDeveloperPageExceptionFilter();
-
-        builder.Services.Configure<ForwardedHeadersOptions>(options =>
-        {
-            options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
-            options.KnownNetworks.Clear();
-            options.KnownProxies.Clear();
-        });
-
 
         builder.Services.AddQuartz(options =>
         {
@@ -97,11 +87,8 @@ public static class DependencyInjection
 
         builder.Services.AddAuthentication(i =>
         {
-            i.DefaultScheme = IdentityConstants.ApplicationScheme;
-            i.DefaultChallengeScheme = IdentityConstants.ApplicationScheme;
-            i.DefaultAuthenticateScheme = IdentityConstants.ApplicationScheme;
+            i.DefaultScheme = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme;
         });
-
 
         builder.Services.AddIdentity<User, IdentityRole>(options =>
         {
@@ -156,19 +143,9 @@ public static class DependencyInjection
 
                 if (builder.Environment.IsProduction())
                 {
-                    var encryptionKeyBytes = Convert.FromBase64String(configuration["Identity:EncryptionKey"]!);
-                    options.AddEncryptionKey(new SymmetricSecurityKey(encryptionKeyBytes));
-
-                    var signingKeyStr = configuration["Identity:SigningKey"];
-                    if (!string.IsNullOrEmpty(signingKeyStr))
-                    {
-                        var signingKeyBytes = Convert.FromBase64String(signingKeyStr);
-                        options.AddSigningKey(new SymmetricSecurityKey(signingKeyBytes));
-                    }
-                    else
-                    {
-                        options.AddSigningKey(new SymmetricSecurityKey(encryptionKeyBytes));
-                    }
+                    options.AddEncryptionKey(new SymmetricSecurityKey(
+                            Convert.FromBase64String(configuration["Identity:EncryptionKey"]!)))
+                        .AddEphemeralSigningKey();
 
                     options.UseAspNetCore()
                         .EnableAuthorizationEndpointPassthrough()

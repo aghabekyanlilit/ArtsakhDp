@@ -46,8 +46,6 @@ ExcelPackage.License.SetNonCommercialOrganization("ArtsakhAppProject");
 var app = builder.Build();
 
 app.UseCors("AllowAll");
-app.UseForwardedHeaders();
-
 
 if (!app.Environment.IsDevelopment())
 {

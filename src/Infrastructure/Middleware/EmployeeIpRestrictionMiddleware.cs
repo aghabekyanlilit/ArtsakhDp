@@ -1,6 +1,4 @@
 using System.Security.Claims;
-using System.Net;
-
 using ArtsakhApp.Application._Settings;
 using ArtsakhApp.Application._Settings.Models;
 using ArtsakhApp.Domain.Constants;
@@ -45,13 +43,9 @@ public class EmployeeIpRestrictionMiddleware
         var loginUrl = _configuration["Urls:LoginUrl"]!;
         var loginPath = _loginPath;
 
-        var path = context.Request.Path.Value?.ToLower() ?? string.Empty;
+        var path = context.Request.Path.Value?.ToLower();
 
-        // Skip restriction for login, identity, and OIDC endpoints to avoid redirect loops during authentication
-        if (path.Contains(loginPath) || 
-            path.StartsWith("/connect/") || 
-            path.StartsWith("/identity/") ||
-            path.Contains("accessdenied"))
+        if (!string.IsNullOrEmpty(path) && path.Contains(loginPath))
         {
             await _next(context);
             return;
@@ -69,22 +63,13 @@ public class EmployeeIpRestrictionMiddleware
 
             if (user?.EmployeeProfile != null)
             {
-                var remoteIp = context.Connection.RemoteIpAddress;
+                var remoteIp = context.Connection.RemoteIpAddress?.ToString();
 
-                if (remoteIp != null)
+                if (!string.IsNullOrEmpty(remoteIp) &&
+                    !_employeeAccessSettings.AllowedIps.Contains(remoteIp))
                 {
-                    // Normalize to IPv4 for comparison if it's a mapped address
-                    var ipString = remoteIp.IsIPv4MappedToIPv6 
-                        ? remoteIp.MapToIPv4().ToString() 
-                        : remoteIp.ToString();
-
-                    if (!_employeeAccessSettings.AllowedIps.Contains(ipString))
-                    {
-                        // Return 403 Forbidden instead of redirecting to login to avoid infinite redirect loops
-                        context.Response.StatusCode = StatusCodes.Status403Forbidden;
-                        await context.Response.WriteAsync("Access denied: Employee access is restricted to allowed IP addresses.");
-                        return;
-                    }
+                    context.Response.Redirect(_configuration["Urls:LoginUrl"]!);
+                    return;
                 }
             }
         }

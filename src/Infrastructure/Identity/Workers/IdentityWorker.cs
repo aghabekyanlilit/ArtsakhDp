@@ -42,7 +42,6 @@ public class IdentityWorker(IServiceProvider serviceProvider) : IHostedService
                     new Uri("https://localhost:44447"),
                     new Uri("https://localhost:5001"),
                     new Uri("https://artsakh-app-fabudhcxg4esfbam.francecentral-01.azurewebsites.net"),
-                    new Uri("https://artsakh-app-fabudhcxg4esfbam.francecentral-01.azurewebsites.net/auth/callback"),
                 },
                 PostLogoutRedirectUris =
                 {
