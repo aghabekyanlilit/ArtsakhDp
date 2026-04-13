@@ -96,7 +96,9 @@ public class AuthorizationController : Controller
             return Challenge(new AuthenticationProperties
             {
                 RedirectUri = Request.PathBase + Request.Path + QueryString.Create(parameters)
-            });
+            }, IdentityConstants.ApplicationScheme);
+
+
         }
 
         // Retrieve the profile of the logged in user.

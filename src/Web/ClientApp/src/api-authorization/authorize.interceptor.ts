@@ -23,13 +23,16 @@ export class AuthorizeInterceptor implements HttpInterceptor {
   }
 
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
+    const currentHref = window.location.href;
+    const alreadyOnLogin = currentHref.startsWith(this.loginUrl);
+
     return this.securityService.getAccessToken().pipe(
       switchMap((token) => {
         const authRequest = token ? this.addTokenToHeader(request, token) : request;
 
         return next.handle(authRequest).pipe(
           catchError((error: HttpErrorResponse) => {
-            if (error.status === 401 || error.status === 403) {
+            if ((error.status === 401 || error.status === 403) && !alreadyOnLogin) {
               return this.securityService.isAuthenticated$.pipe(
                 take(1),
                 switchMap((authenticated) => {
@@ -49,9 +52,8 @@ export class AuthorizeInterceptor implements HttpInterceptor {
             return throwError(() => error);
           }),
           map((event: HttpEvent<any>) => {
-            if (event instanceof HttpResponse && event.url?.startsWith(this.loginUrl)) {
+            if (event instanceof HttpResponse && event.url?.startsWith(this.loginUrl) && !alreadyOnLogin) {
               const returnUrl = encodeURIComponent(window.location.href);
-
               console.warn('Redirect response detected, forcing login redirect...');
               window.location.href = `${this.loginUrl}?ReturnUrl=${returnUrl}`;
             }

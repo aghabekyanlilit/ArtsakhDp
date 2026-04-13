@@ -1,19 +1,20 @@
-﻿using ArtsakhApp.Application._Common.Exceptions;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.HttpOverrides;
+
+using Microsoft.IdentityModel.Tokens;
+using OpenIddict.Abstractions;
+using ArtsakhApp.Domain.Entities;
+using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Filters;
 using ArtsakhApp.Application._Common.Interfaces;
-using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Infrastructure.Data;
 using ArtsakhApp.Infrastructure.Services;
-using ArtsakhApp.Web.Services;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.IdentityModel.Tokens;
 using NSwag;
 using NSwag.Generation.Processors.Security;
-using OpenIddict.Abstractions;
-using OpenIddict.Server.AspNetCore;
 using OpenIddict.Validation.AspNetCore;
 using Quartz;
+using ArtsakhApp.Web.Services;
 
 namespace ArtsakhApp.Web;
 
@@ -23,6 +24,14 @@ public static class DependencyInjection
         IConfiguration configuration)
     {
         builder.Services.AddDatabaseDeveloperPageExceptionFilter();
+
+        builder.Services.Configure<ForwardedHeadersOptions>(options =>
+        {
+            options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+            options.KnownNetworks.Clear();
+            options.KnownProxies.Clear();
+        });
+
 
         builder.Services.AddQuartz(options =>
         {
@@ -67,10 +76,10 @@ public static class DependencyInjection
 
         builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
         builder.Services.AddControllers(options =>
-            {
-                options.Filters.Add<FluentValidationFilter>();
-                options.Filters.Add<RequireBodyForFromBodyActionsFilter>();
-            })
+        {
+            options.Filters.Add<FluentValidationFilter>();
+            options.Filters.Add<RequireBodyForFromBodyActionsFilter>();
+        })
             .AddViewLocalization()
             .AddDataAnnotationsLocalization();
 
@@ -86,24 +95,26 @@ public static class DependencyInjection
         builder.Services.AddHttpClient();
         builder.Services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
 
-        builder.Services.AddAuthentication(options =>
+        builder.Services.AddAuthentication(i =>
         {
-            options.DefaultScheme = IdentityConstants.ApplicationScheme;
-            options.DefaultChallengeScheme = OpenIddictServerAspNetCoreDefaults.AuthenticationScheme;
+            i.DefaultScheme = IdentityConstants.ApplicationScheme;
+            i.DefaultChallengeScheme = IdentityConstants.ApplicationScheme;
+            i.DefaultAuthenticateScheme = IdentityConstants.ApplicationScheme;
         });
 
-        builder.Services.AddIdentity<User, IdentityRole>(options =>
-            {
-                options.Lockout.MaxFailedAccessAttempts = 3;
-                options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(10);
-                options.User.RequireUniqueEmail = true;
 
-                options.Password.RequiredLength = 8;
-                options.Password.RequireDigit = true;
-                options.Password.RequireLowercase = true;
-                options.Password.RequireUppercase = true;
-                options.Password.RequireNonAlphanumeric = true;
-            })
+        builder.Services.AddIdentity<User, IdentityRole>(options =>
+        {
+            options.Lockout.MaxFailedAccessAttempts = 3;
+            options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(10);
+            options.User.RequireUniqueEmail = true;
+
+            options.Password.RequiredLength = 8;
+            options.Password.RequireDigit = true;
+            options.Password.RequireLowercase = true;
+            options.Password.RequireUppercase = true;
+            options.Password.RequireNonAlphanumeric = true;
+        })
             .AddEntityFrameworkStores<ApplicationDbContext>()
             .AddDefaultTokenProviders()
             .AddDefaultUI();

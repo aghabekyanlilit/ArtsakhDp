@@ -1,4 +1,6 @@
 using System.Security.Claims;
+using System.Net;
+
 using ArtsakhApp.Application._Settings;
 using ArtsakhApp.Application._Settings.Models;
 using ArtsakhApp.Domain.Constants;
@@ -10,6 +12,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace ArtsakhApp.Infrastructure.Middleware;
+
 public class EmployeeIpRestrictionMiddleware
 {
     private readonly RequestDelegate _next;
@@ -26,7 +29,7 @@ public class EmployeeIpRestrictionMiddleware
         _configuration = configuration;
 
         var loginUrl = configuration["Urls:LoginUrl"]!;
-        _loginPath = new Uri(loginUrl).AbsolutePath;
+        _loginPath = new Uri(loginUrl).AbsolutePath.ToLower();
     }
 
     private readonly string _loginPath;
@@ -40,11 +43,15 @@ public class EmployeeIpRestrictionMiddleware
         }
 
         var loginUrl = _configuration["Urls:LoginUrl"]!;
-        var loginPath = new PathString(_loginPath);
+        var loginPath = _loginPath;
 
-        var path = context.Request.Path;
+        var path = context.Request.Path.Value?.ToLower() ?? string.Empty;
 
-        if (path.StartsWithSegments(loginPath, StringComparison.OrdinalIgnoreCase))
+        // Skip restriction for login, identity, and OIDC endpoints to avoid redirect loops during authentication
+        if (path.Contains(loginPath) || 
+            path.StartsWith("/connect/") || 
+            path.StartsWith("/identity/") ||
+            path.Contains("accessdenied"))
         {
             await _next(context);
             return;
@@ -62,13 +69,22 @@ public class EmployeeIpRestrictionMiddleware
 
             if (user?.EmployeeProfile != null)
             {
-                var remoteIp = context.Connection.RemoteIpAddress?.ToString();
+                var remoteIp = context.Connection.RemoteIpAddress;
 
-                if (!string.IsNullOrEmpty(remoteIp) &&
-                    !_employeeAccessSettings.AllowedIps.Contains(remoteIp))
+                if (remoteIp != null)
                 {
-                    context.Response.Redirect(_configuration["Urls:LoginUrl"]!);
-                    return;
+                    // Normalize to IPv4 for comparison if it's a mapped address
+                    var ipString = remoteIp.IsIPv4MappedToIPv6 
+                        ? remoteIp.MapToIPv4().ToString() 
+                        : remoteIp.ToString();
+
+                    if (!_employeeAccessSettings.AllowedIps.Contains(ipString))
+                    {
+                        // Return 403 Forbidden instead of redirecting to login to avoid infinite redirect loops
+                        context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                        await context.Response.WriteAsync("Access denied: Employee access is restricted to allowed IP addresses.");
+                        return;
+                    }
                 }
             }
         }

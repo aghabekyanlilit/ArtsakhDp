@@ -11,7 +11,6 @@ using Microsoft.AspNetCore.Localization;
 using OfficeOpenXml;
 using OpenIddict.Validation.AspNetCore;
 using Serilog;
-using Microsoft.AspNetCore.HttpOverrides;
 using static OpenIddict.Abstractions.OpenIddictConstants.Permissions;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -25,22 +24,12 @@ builder.Services.AddLogging(loggingBuilder =>
     loggingBuilder.AddSerilog(dispose: true));
 
 
-builder.Services.Configure<ForwardedHeadersOptions>(options =>
-{
-    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
-    options.KnownNetworks.Clear();
-    options.KnownProxies.Clear();
-    options.RequireHeaderSymmetry = false;
-    options.ForwardLimit = null;
-});
-
-
 var configuration = builder.BuildConfiguration();
 
 builder.AddApplicationServices(configuration);
 builder.AddInfrastructureServices(configuration);
 builder.AddWebServices(configuration);
-   
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAll", policy =>
@@ -48,7 +37,7 @@ builder.Services.AddCors(options =>
         policy.SetIsOriginAllowed(origin => origin.StartsWith("https://localhost"))
               .AllowAnyHeader()
               .AllowAnyMethod()
-              .AllowCredentials(); 
+              .AllowCredentials();
     });
 });
 
@@ -56,10 +45,9 @@ ExcelPackage.License.SetNonCommercialOrganization("ArtsakhAppProject");
 
 var app = builder.Build();
 
-app.UseForwardedHeaders();
-app.UseHttpsRedirection();
-
 app.UseCors("AllowAll");
+app.UseForwardedHeaders();
+
 
 if (!app.Environment.IsDevelopment())
 {
@@ -70,10 +58,11 @@ if (!app.Environment.IsDevelopment())
         context.Response.Headers.Append("Content-Security-Policy", "frame-ancestors 'none'");
         await next(context);
     });
-    
+
 }
 
 app.UseHealthChecks("/health");
+app.UseHttpsRedirection();
 
 var supportedCultures = new[] { "en", "ru", "hy" };
 
@@ -109,7 +98,7 @@ app.UseSwaggerUi(settings =>
 });
 
 
-app.UseExceptionHandler(options => {});
+app.UseExceptionHandler(options => { });
 
 app.UseAuthentication();
 app.UseAuthorization();
