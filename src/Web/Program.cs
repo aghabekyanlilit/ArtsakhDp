@@ -55,6 +55,8 @@ ExcelPackage.License.SetNonCommercialOrganization("ArtsakhAppProject");
 var app = builder.Build();
 
 app.UseForwardedHeaders();
+app.UseHttpsRedirection();
+
 app.UseCors("AllowAll");
 
 if (!app.Environment.IsDevelopment())
@@ -70,7 +72,6 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHealthChecks("/health");
-app.UseHttpsRedirection();
 
 var supportedCultures = new[] { "en", "ru", "hy" };
 

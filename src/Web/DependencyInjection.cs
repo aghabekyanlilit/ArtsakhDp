@@ -1,18 +1,19 @@
-using Microsoft.AspNetCore.Identity;
-using Microsoft.IdentityModel.Tokens;
-using OpenIddict.Abstractions;
-using ArtsakhApp.Domain.Entities;
 ﻿using ArtsakhApp.Application._Common.Exceptions;
 using ArtsakhApp.Application._Common.Filters;
 using ArtsakhApp.Application._Common.Interfaces;
+using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Infrastructure.Data;
 using ArtsakhApp.Infrastructure.Services;
+using ArtsakhApp.Web.Services;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.IdentityModel.Tokens;
 using NSwag;
 using NSwag.Generation.Processors.Security;
+using OpenIddict.Abstractions;
+using OpenIddict.Server.AspNetCore;
 using OpenIddict.Validation.AspNetCore;
 using Quartz;
-using ArtsakhApp.Web.Services;
 
 namespace ArtsakhApp.Web;
 
@@ -85,12 +86,10 @@ public static class DependencyInjection
         builder.Services.AddHttpClient();
         builder.Services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
 
-        builder.Services.AddAuthentication(i =>
+        builder.Services.AddAuthentication(options =>
         {
-            i.DefaultScheme = IdentityConstants.ApplicationScheme;
-            i.DefaultAuthenticateScheme = IdentityConstants.ApplicationScheme;
-            i.DefaultChallengeScheme = IdentityConstants.ApplicationScheme;
-            i.DefaultSignInScheme = IdentityConstants.ApplicationScheme;
+            options.DefaultScheme = IdentityConstants.ApplicationScheme;
+            options.DefaultChallengeScheme = OpenIddictServerAspNetCoreDefaults.AuthenticationScheme;
         });
 
         builder.Services.AddIdentity<User, IdentityRole>(options =>
