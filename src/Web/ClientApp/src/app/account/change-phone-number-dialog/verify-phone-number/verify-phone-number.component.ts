@@ -80,15 +80,18 @@ export class VerifyPhoneNumberComponent implements OnInit {
     this.buildForm();
     this.startTimer();
     this.code = this.data.code;
-    this.formGroup.get('code')?.valueChanges.pipe(takeUntil(this._onDestroy)).subscribe(() => {
-      if (this.formGroup.hasError('serverError')) {
-        this.formGroup.setErrors(null);
-      }
-      if (this.formGroup.get('code')?.hasError('invalidCode')) {
-        this.formGroup.get('code')?.setErrors(null);
-        this.formGroup.get('code')?.updateValueAndValidity({ emitEvent: false });
-      }
-    });
+    this.formGroup
+      .get('code')
+      ?.valueChanges.pipe(takeUntil(this._onDestroy))
+      .subscribe(() => {
+        if (this.formGroup.hasError('serverError')) {
+          this.formGroup.setErrors(null);
+        }
+        if (this.formGroup.get('code')?.hasError('invalidCode')) {
+          this.formGroup.get('code')?.setErrors(null);
+          this.formGroup.get('code')?.updateValueAndValidity({ emitEvent: false });
+        }
+      });
   }
 
   startTimer() {
@@ -157,9 +160,13 @@ export class VerifyPhoneNumberComponent implements OnInit {
               console.log('_______changeRes______');
               console.log(changeRes);
               if (changeRes && changeRes.succeeded === false) {
-                this.isLoading = false;
-                this.#serverErrorHandler.handleServerError(changeRes.error?.metadata, this.formGroup);
-                this.#snackbar.error(this.#translate.instant('serverErrors.' + changeRes.error?.code));
+                this.#serverErrorHandler.handleServerError(
+                  changeRes.error?.metadata,
+                  this.formGroup,
+                );
+                this.#snackbar.error(
+                  this.#translate.instant('serverErrors.' + changeRes.error?.code),
+                );
                 return;
               } else {
                 this.dialogRef.close(true);
@@ -173,7 +180,10 @@ export class VerifyPhoneNumberComponent implements OnInit {
             catchError((error) => {
               this.isLoading = false;
               const errorData = error.error || error;
-              this.#serverErrorHandler.handleServerError(errorData.metadata || errorData.errors, this.formGroup);
+              this.#serverErrorHandler.handleServerError(
+                errorData.metadata || errorData.errors,
+                this.formGroup,
+              );
               const errorCode = errorData.code || 'UNKNOWN_ERROR';
               this.#snackbar.error(this.#translate.instant('serverErrors.' + errorCode));
               return EMPTY;
@@ -183,7 +193,10 @@ export class VerifyPhoneNumberComponent implements OnInit {
         catchError((err) => {
           this.isLoading = false;
           const errorData = err.error || err;
-          this.#serverErrorHandler.handleServerError(errorData.metadata || errorData.errors, this.formGroup);
+          this.#serverErrorHandler.handleServerError(
+            errorData.metadata || errorData.errors,
+            this.formGroup,
+          );
           const errorCode = errorData.code || 'UNKNOWN_ERROR';
           this.#snackbar.error(this.#translate.instant('serverErrors.' + errorCode));
           return EMPTY;
@@ -216,7 +229,10 @@ export class VerifyPhoneNumberComponent implements OnInit {
         catchError((err) => {
           this.isLoading = false;
           const errorData = err.error || err;
-          this.#serverErrorHandler.handleServerError(errorData.metadata || errorData.errors, this.formGroup);
+          this.#serverErrorHandler.handleServerError(
+            errorData.metadata || errorData.errors,
+            this.formGroup,
+          );
           const errorCode = errorData.code || 'UNKNOWN_ERROR';
           this.#snackbar.error(this.#translate.instant('serverErrors.' + errorCode));
           return EMPTY;

@@ -47,8 +47,6 @@ export class NotificationStore {
   constructor() {
     this.refreshUnreadCount();
     this.#initializeHubListener();
-
-    this.#syncInitialState();
     this.#initializeTechnicalNotListeners();
 
     this.#translate.onLangChange

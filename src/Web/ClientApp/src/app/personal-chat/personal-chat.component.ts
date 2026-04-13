@@ -30,10 +30,10 @@ import {
   ConversationUsersClient,
   BlockUserCommand,
   UnblockUserCommand,
-  UsersClient,
   ConversationType,
   DeleteConversationCommand,
 } from '../web-api-client';
+import { UserStateService } from '../core/services/user-state.service';
 import { catchError, filter, finalize, map, switchMap, tap } from 'rxjs/operators';
 import { debounceTime, EMPTY, merge, shareReplay, Subject, Subscription, takeUntil } from 'rxjs';
 import { LanguageSupportService } from '../core/services/language-support.service';
@@ -81,7 +81,7 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
   #hub = inject(HubService);
   #unreadService = inject(UnreadMessagesService);
   #destroyRef = inject(DestroyRef);
-  #user = inject(UsersClient);
+  #userService = inject(UserStateService);
   #dialog = inject(MatDialog);
   #chatTranslationService = inject(ChatTranslationService);
 
@@ -143,7 +143,7 @@ export class PersonalChatComponent implements OnInit, OnDestroy {
 
   private _onDestroy = new Subject<void>();
 
-  private user$ = computed(() => this.#user.users_GetUserInfo(this.#language.currentLanguageEnum));
+  private user$ = computed(() => this.#userService.loadUser());
   currentUser = toSignal(this.user$(), { initialValue: null });
 
   get currentUserId(): string | null {

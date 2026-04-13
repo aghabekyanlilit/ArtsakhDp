@@ -1,6 +1,6 @@
 import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MatDialogRef, MatDialogModule } from '@angular/material/dialog';
+import { MatDialogRef, MatDialogModule, MatDialog } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
@@ -22,6 +22,7 @@ import { LanguageSupportService } from '../../core/services/language-support.ser
 import { LoaderComponent } from '../../shared/loader/loader.component';
 import { SnackbarService } from '../../core/services/snackbar.service';
 import { WhiteSpaceValidatorService } from '../../core/services/white-space-validator.service';
+import { ImageCropperDialogComponent } from '../../shared/image-cropper-dialog/image-cropper-dialog.component';
 
 @Component({
   selector: 'app-create-group-dialog',
@@ -51,6 +52,7 @@ export class CreateGroupDialogComponent implements OnInit {
   #translate = inject(TranslateService);
   #snackbar = inject(SnackbarService);
   #whiteSpace = inject(WhiteSpaceValidatorService);
+  #dialog = inject(MatDialog);
 
   step = signal<number>(1);
   loading = signal<boolean>(false);
@@ -188,10 +190,26 @@ export class CreateGroupDialogComponent implements OnInit {
       return;
     }
 
-    this.groupPhotoFile.set(file);
-    const reader = new FileReader();
-    reader.onload = () => this.groupPhotoPreview.set(reader.result as string);
-    reader.readAsDataURL(file);
+    const dialogRef = this.#dialog.open(ImageCropperDialogComponent, {
+      data: { imageChangedEvent: event },
+      maxWidth: '95vw',
+      maxHeight: '95vh',
+    });
+
+    dialogRef.afterClosed().subscribe((croppedBlob: Blob) => {
+      if (croppedBlob) {
+        // Convert Blob to File
+        const croppedFile = new File([croppedBlob], file.name, {
+          type: 'image/png',
+          lastModified: Date.now(),
+        });
+
+        this.groupPhotoFile.set(croppedFile);
+        const reader = new FileReader();
+        reader.onload = () => this.groupPhotoPreview.set(reader.result as string);
+        reader.readAsDataURL(croppedFile);
+      }
+    });
   }
 
   createGroup() {

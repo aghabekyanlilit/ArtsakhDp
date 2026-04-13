@@ -25,8 +25,8 @@ import {
   PersonNamePhotoResponse,
   SendMessageCommand,
   UserConversationStatus,
-  UsersClient,
 } from '../../../web-api-client';
+import { UserStateService } from '../../../core/services/user-state.service';
 import { LanguageSupportService } from '../../../core/services/language-support.service';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -67,7 +67,7 @@ import { AppConstants } from 'src/app/core/constants/app.constants';
 export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
   #route = inject(ActivatedRoute);
   #router = inject(Router);
-  #user = inject(UsersClient);
+  #userService = inject(UserStateService);
   #conversationMessagesService = inject(ConversationMessagesClient);
   #language = inject(LanguageSupportService);
   #translate = inject(TranslateService);
@@ -79,7 +79,7 @@ export class ChatComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private _onDestroy = new Subject<void>();
 
-  private user$ = computed(() => this.#user.users_GetUserInfo(this.#language.currentLanguageEnum));
+  private user$ = computed(() => this.#userService.loadUser());
 
   readonly error = signal<boolean>(false);
   protected readonly isLoading = signal(true);

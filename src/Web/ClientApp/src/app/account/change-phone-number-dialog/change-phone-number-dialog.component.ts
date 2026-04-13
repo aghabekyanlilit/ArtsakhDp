@@ -19,7 +19,7 @@ import { NgIf } from '@angular/common';
 import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
 import { PhoneInputComponent } from '../../shared/phone-input/phone-input.component';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { concatMap, EMPTY, filter, Subject, switchMap, takeUntil } from 'rxjs';
+import { concatMap, EMPTY, filter, finalize, Subject, switchMap, takeUntil } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
 import {
   ChangePhoneNumberCommand,
@@ -102,7 +102,6 @@ export class ChangePhoneNumberDialogComponent implements OnInit {
       .pipe(
         takeUntil(this._onDestroy),
         tap((res: any) => {
-          this.isLoading = false;
           if (res && res.succeeded === false) {
             this.#serverErrorHandler.handleServerError(res.error?.metadata, this.formGroup);
             this.#snackbar.error(this.#translate.instant('serverErrors.' + res.error?.code));
@@ -115,19 +114,24 @@ export class ChangePhoneNumberDialogComponent implements OnInit {
                 requestPhoneChangeVerificationCommand: command,
                 newPhoneNumber: command.newPhoneNumber,
                 countryCode: command.countryCode,
-                code: res.value?.code
+                code: res.value?.code,
               },
               disableClose: true,
             });
           }
         }),
         catchError((err) => {
-          this.isLoading = false;
           const errorData = err.error || err;
-          this.#serverErrorHandler.handleServerError(errorData.metadata || errorData.errors, this.formGroup);
+          this.#serverErrorHandler.handleServerError(
+            errorData.metadata || errorData.errors,
+            this.formGroup,
+          );
           const errorCode = errorData.code || 'UNKNOWN_ERROR';
           this.#snackbar.error(this.#translate.instant('serverErrors.' + errorCode));
           return EMPTY;
+        }),
+        finalize(() => {
+          this.isLoading = false;
         }),
       )
       .subscribe();

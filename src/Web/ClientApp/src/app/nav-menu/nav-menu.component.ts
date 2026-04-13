@@ -48,7 +48,6 @@ export class NavMenuComponent implements OnInit {
   selectedLanguage = this.#languageService.currentLanguage;
   #avatar = inject(AvatarService);
   imageUrl = this.#avatar.imageUrl;
-  #user = inject(UsersClient);
   #unreadService = inject(UnreadMessagesService);
 
   user = this.#userService.user;
@@ -58,9 +57,7 @@ export class NavMenuComponent implements OnInit {
   ngOnInit() {
     this.#avatar.loadProfilePhoto();
 
-    this.#user
-      .users_GetUserInfo(this.#languageService.currentLanguageEnum)
-      .subscribe((u) => this.#userService.setUser(u));
+    this.#userService.loadUser().subscribe();
 
     this.#unreadService.init();
   }

@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import {
   MAT_DIALOG_DATA,
@@ -16,7 +16,7 @@ import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { VerifyCodeComponent } from '../verify-code/verify-code.component';
-import { concatMap, EMPTY, filter, iif, Subject, switchMap, takeUntil } from 'rxjs';
+import { concatMap, EMPTY, filter, finalize, iif, Subject, switchMap, takeUntil } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
 import { SnackbarService } from '../../core/services/snackbar.service';
 import { PasswordMatchValidatorService } from '../../core/services/password-match-validator.service';
@@ -59,7 +59,7 @@ export class ChangePasswordDialogComponent implements OnInit {
   #passwordMatchValidator = inject(PasswordMatchValidatorService);
   #oidcSecurityService = inject(OidcSecurityService);
   private _onDestroy = new Subject<void>();
-
+  protected loading = signal(false);
   hideCurrent = true;
   hidePassword = true;
   hideConfirm = true;
@@ -101,7 +101,7 @@ export class ChangePasswordDialogComponent implements OnInit {
     if (this.formGroup.invalid) return;
     let cmd = Object.assign(this.formGroup.value, new ChangePasswordCommand());
     cmd.userName = this.data.phoneNumber;
-
+    this.loading.set(true);
     if (this.data.isSuperAdmin) {
       this.#auth
         .auth_ChangePassword(cmd)
@@ -115,6 +115,9 @@ export class ChangePasswordDialogComponent implements OnInit {
             this.#snackbar.error(message);
             return EMPTY;
           }),
+          finalize(() => {
+            this.loading.set(false);
+          }),
         )
         .subscribe();
     } else {
@@ -123,11 +126,10 @@ export class ChangePasswordDialogComponent implements OnInit {
         .pipe(
           takeUntil(this._onDestroy),
           switchMap((res) => {
-            const dialogRef = this.#dialog.open(VerifyCodeComponent,
-              {
-                disableClose: true,
-                data: { code: res.code }
-              });
+            const dialogRef = this.#dialog.open(VerifyCodeComponent, {
+              disableClose: true,
+              data: { code: res.code },
+            });
             return dialogRef.afterClosed().pipe(
               filter((result) => !!result),
               concatMap(() =>
@@ -144,6 +146,9 @@ export class ChangePasswordDialogComponent implements OnInit {
                       res.message || this.#translate.instant('messages.passwordResetFailed');
                     this.#snackbar.error(message);
                     return EMPTY;
+                  }),
+                  finalize(() => {
+                    this.loading.set(false);
                   }),
                 ),
               ),

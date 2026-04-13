@@ -4,6 +4,7 @@ import {Observable, of, take, throwError} from "rxjs";
 import {SnackbarService} from "../../core/services/snackbar.service";
 import {TranslateService} from "@ngx-translate/core";
 import {LanguageSupportService} from "../../core/services/language-support.service";
+import {UserStateService} from "../../core/services/user-state.service";
 import {takeUntilDestroyed, toSignal} from "@angular/core/rxjs-interop";
 import { DisableUserCommand, UsersClient } from '../../web-api-client';
 
@@ -11,7 +12,8 @@ import { DisableUserCommand, UsersClient } from '../../web-api-client';
   providedIn: 'root'
 })
 export class UserService {
-  #user = inject(UsersClient);
+  #usersClient = inject(UsersClient);
+  #userService = inject(UserStateService);
   #snackbar = inject(SnackbarService);
   #translate = inject(TranslateService);
   #languageService = inject(LanguageSupportService);
@@ -19,13 +21,13 @@ export class UserService {
   user = null;
 
   getUser(){
-    return this.#user.users_GetUserInfo(this.#languageService.currentLanguageEnum).pipe(
-      tap(res => this.user = res),
+    return this.#userService.loadUser().pipe(
+      tap(res => this.user = res as any),
     );
   }
 
   disable(command: DisableUserCommand) {
-    return this.#user.users_DisableUser(command).pipe(
+    return this.#usersClient.users_DisableUser(command).pipe(
       tap(_ => this.#snackbar.success(this.#translate.instant('messages.disableSucceeded'))),
       catchError(res => {
         if(!res.errors)
@@ -36,7 +38,7 @@ export class UserService {
   }
 
   enable(userId: string) {
-    return this.#user.users_RestoreUser(userId).pipe(
+    return this.#usersClient.users_RestoreUser(userId).pipe(
       tap(_ => this.#snackbar.success(this.#translate.instant('messages.restoreSucceeded'))),
       catchError(res => {
         if(!res.errors)

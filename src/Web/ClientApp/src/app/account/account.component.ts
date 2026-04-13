@@ -12,7 +12,7 @@ import { ChangePhoneNumberDialogComponent } from './change-phone-number-dialog/c
 import { ChangeEmailDialogComponent } from './change-email-dialog/change-email-dialog.component';
 import { LoaderComponent } from '../shared/loader/loader.component';
 import { AvatarService } from './avatar.service';
-import { UsersClient } from '../web-api-client';
+import { UserStateService } from '../core/services/user-state.service';
 import { VerifyIdentityDialogComponent } from './verify-identity-dialog/verify-identity-dialog.component';
 import { filter, switchMap, tap } from 'rxjs';
 import { OidcSecurityService } from 'angular-auth-oidc-client';
@@ -34,7 +34,7 @@ import { OidcSecurityService } from 'angular-auth-oidc-client';
 })
 export class AccountComponent implements OnInit {
   #dialog = inject(MatDialog);
-  #user = inject(UsersClient);
+  #userService = inject(UserStateService);
   #languageService = inject(LanguageSupportService);
   #avatar = inject(AvatarService);
   #oidcSecurityService = inject(OidcSecurityService);
@@ -42,7 +42,7 @@ export class AccountComponent implements OnInit {
   readonly imageUrl = this.#avatar.imageUrl;
 
   private user$ = computed(() =>
-    this.#user.users_GetUserInfo(this.#languageService.currentLanguageEnum),
+    this.#userService.loadUser(),
   );
   user = toSignal(this.user$(), { initialValue: null });
 

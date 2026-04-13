@@ -30,12 +30,13 @@ import {
   DeleteConversationCommand,
   LeaveGroupConversationCommand,
   DeleteGroupPhotoCommand,
-  UsersClient,
 } from '../../web-api-client';
+import { UserStateService } from '../../core/services/user-state.service';
 import { LanguageSupportService } from '../../core/services/language-support.service';
 import { LoaderComponent } from '../../shared/loader/loader.component';
 import { SnackbarService } from '../../core/services/snackbar.service';
 import { WhiteSpaceValidatorService } from '../../core/services/white-space-validator.service';
+import { ImageCropperDialogComponent } from '../../shared/image-cropper-dialog/image-cropper-dialog.component';
 
 @Component({
   selector: 'app-group-settings-dialog',
@@ -66,7 +67,7 @@ export class GroupSettingsDialogComponent implements OnInit {
   #conversationsClient = inject(ConversationsClient);
   #conversationUsersClient = inject(ConversationUsersClient);
   #conversationParticipantsClient = inject(ConversationParticipantsClient);
-  #usersClient = inject(UsersClient);
+  #userService = inject(UserStateService);
   #language = inject(LanguageSupportService);
   #destroyRef = inject(DestroyRef);
   #translate = inject(TranslateService);
@@ -120,8 +121,8 @@ export class GroupSettingsDialogComponent implements OnInit {
   ngOnInit() {
     this.fetchMembers();
 
-    this.#usersClient
-      .users_GetUserInfo(this.#language.currentLanguageEnum)
+    this.#userService
+      .loadUser()
       .pipe(takeUntilDestroyed(this.#destroyRef))
       .subscribe((user) => this.currentUser.set(user));
 
@@ -238,11 +239,27 @@ export class GroupSettingsDialogComponent implements OnInit {
       return;
     }
 
-    this.groupPhotoFile.set(file);
-    this.isPhotoDeleted.set(false);
-    const reader = new FileReader();
-    reader.onload = () => this.groupPhotoPreview.set(reader.result as string);
-    reader.readAsDataURL(file);
+    const dialogRef = this.#dialog.open(ImageCropperDialogComponent, {
+      data: { imageChangedEvent: event },
+      maxWidth: '95vw',
+      maxHeight: '95vh',
+    });
+
+    dialogRef.afterClosed().subscribe((croppedBlob: Blob) => {
+      if (croppedBlob) {
+        // Convert Blob to File
+        const croppedFile = new File([croppedBlob], file.name, {
+          type: 'image/png',
+          lastModified: Date.now(),
+        });
+
+        this.groupPhotoFile.set(croppedFile);
+        this.isPhotoDeleted.set(false);
+        const reader = new FileReader();
+        reader.onload = () => this.groupPhotoPreview.set(reader.result as string);
+        reader.readAsDataURL(croppedFile);
+      }
+    });
   }
 
   deleteAvatar() {

@@ -2,7 +2,8 @@ import {inject, Injectable} from '@angular/core';
 import {ActivatedRouteSnapshot, CanActivate, Router, RouterStateSnapshot, UrlTree} from '@angular/router';
 import {Observable, map} from 'rxjs';
 import {LanguageSupportService} from "../services/language-support.service";
-import { UsersClient, VerificationStatus } from '../../web-api-client';
+import { VerificationStatus } from '../../web-api-client';
+import { UserStateService } from '../services/user-state.service';
 
 @Injectable({
   providedIn: 'root'
@@ -15,23 +16,10 @@ export class VerifiedGuard implements CanActivate {
   }
 
   #languageService = inject(LanguageSupportService);
-  #user = inject(UsersClient);
-
-/*  canActivate(): Observable<boolean> {
-    return this.#user.users_GetUserInfo(this.#languageService.currentLanguageEnum).pipe(
-      map(userData => {
-        if (!userData.hasVerificationProgress && userData.roles.length === 1 && userData.roles.includes('User')) {
-          this.router.navigate(['/head-data-form']);
-        } else {
-          this.router.navigate(['/home']);
-        }
-        return false;
-      })
-    )
-  }*/
+  #userService = inject(UserStateService);
 
   canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): Observable<boolean | UrlTree> {
-    return this.#user.users_GetUserInfo(this.#languageService.currentLanguageEnum).pipe(
+    return this.#userService.loadUser().pipe(
       map(userData => {
         const needsHeadDataForm = (
           userData.verificationStatus == VerificationStatus.None &&
