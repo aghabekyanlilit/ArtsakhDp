@@ -144,8 +144,11 @@ public static class DependencyInjection
                 if (builder.Environment.IsProduction())
                 {
                     options.AddEncryptionKey(new SymmetricSecurityKey(
-                            Convert.FromBase64String(configuration["Identity:EncryptionKey"]!)))
-                        .AddEphemeralSigningKey();
+                        Convert.FromBase64String(configuration["Identity:EncryptionKey"]!)));
+
+                    var rsa = System.Security.Cryptography.RSA.Create();
+                    rsa.ImportPkcs8PrivateKey(Convert.FromBase64String(configuration["Identity:SigningKey"]!), out _);
+                    options.AddSigningKey(new RsaSecurityKey(rsa));
 
                     options.UseAspNetCore()
                         .EnableAuthorizationEndpointPassthrough()
