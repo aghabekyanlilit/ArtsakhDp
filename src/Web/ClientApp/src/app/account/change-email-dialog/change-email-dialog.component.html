@@ -8,9 +8,20 @@
       <mat-form-field appearance="outline">
         <mat-label>{{ 'person.email' | translate }}</mat-label>
         <input matInput placeholder="" formControlName="email" />
+        <mat-error *ngIf="formGroup.get('email')?.hasError('required')">
+          {{ 'validationMessages.required' | translate }}
+        </mat-error>
+        <mat-error *ngIf="formGroup.get('email')?.hasError('pattern')">
+          {{ 'validationMessages.emailFormat' | translate }}
+        </mat-error>
+        <mat-error *ngIf="formGroup.get('email')?.hasError('maxlength')">
+          {{ 'validationMessages.maxLength' | translate : {maxLength: 254} }}
+        </mat-error>
         <mat-error *ngIf="formGroup.get('email')?.hasError('serverError')">
           {{ formGroup.get('email')?.getError('serverError') }}
         </mat-error>
+
+
       </mat-form-field>
     </div>
   </mat-dialog-content>

@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.Localization;
 using OfficeOpenXml;
 using OpenIddict.Validation.AspNetCore;
 using Serilog;
+using Microsoft.AspNetCore.HttpOverrides;
 using static OpenIddict.Abstractions.OpenIddictConstants.Permissions;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -22,6 +23,14 @@ Log.Logger = new LoggerConfiguration()
 
 builder.Services.AddLogging(loggingBuilder =>
     loggingBuilder.AddSerilog(dispose: true));
+
+
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.KnownNetworks.Clear();
+    options.KnownProxies.Clear();
+});
 
 
 var configuration = builder.BuildConfiguration();
@@ -45,6 +54,7 @@ ExcelPackage.License.SetNonCommercialOrganization("ArtsakhAppProject");
 
 var app = builder.Build();
 
+app.UseForwardedHeaders();
 app.UseCors("AllowAll");
 
 if (!app.Environment.IsDevelopment())

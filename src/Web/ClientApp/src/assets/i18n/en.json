@@ -766,6 +766,7 @@
     "EMAIL_ALREADY_CURRENT": "The email address is already your current email.",
     "PHONE_ALREADY_CURRENT": "The phone number is already your current number.",
     "EMAIL_ALREADY_EXISTS": "This email address is already registered by another user.",
+    "EMAIL_ALREADY_IN_USE": "This email address is already in use.",
     "PHONE_ALREADY_EXISTS": "This phone number is already registered by another user.",
     "offline": "No internet connection. Please check your network and try again."
   },

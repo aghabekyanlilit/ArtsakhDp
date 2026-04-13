@@ -23,6 +23,8 @@ import { concatMap, EMPTY, filter, Subject, switchMap, takeUntil } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
 import { VerifyEmailComponent } from './verify-email/verify-email.component';
 import { OidcSecurityService } from 'angular-auth-oidc-client';
+import { ValidationPatterns } from '../../core/constants/validation-patterns';
+
 
 @Component({
   selector: 'app-change-contact-info-dialog',
@@ -66,9 +68,17 @@ export class ChangeEmailDialogComponent implements OnInit {
 
   buildForm(): any {
     this.formGroup = this.#fb.group({
-      email: ['', Validators.required],
+      email: [
+        '',
+        [
+          Validators.required,
+          Validators.maxLength(254),
+          Validators.pattern(ValidationPatterns.EMAIl),
+        ],
+      ],
     });
   }
+
 
   onSubmit() {
     if (this.formGroup.invalid) {
