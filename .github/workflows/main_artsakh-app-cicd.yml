@@ -41,7 +41,7 @@ jobs:
 
       # FIX 1: Output the publish files to a clearly defined local folder
       - name: dotnet publish
-        run: dotnet publish src/Web/Web.csproj -c Release -o ./publish-folder
+        run: dotnet publish src/Web/Web.csproj -c Release -o ./publish-folder --runtime linux-x64 --self-contained false
 
       - name: Upload artifact for deployment job
         uses: actions/upload-artifact@v4
