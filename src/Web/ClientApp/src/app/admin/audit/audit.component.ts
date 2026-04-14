@@ -1,6 +1,7 @@
 import { Component, DestroyRef, inject, OnInit, signal, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { map, switchMap, tap } from 'rxjs/operators';
+import { delay, of } from 'rxjs';
 import { AuditResponse, PaginatedListOfAuditResponse } from '../../web-api-client';
 import { MatTableModule, MatTableDataSource } from '@angular/material/table';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -29,6 +30,8 @@ import {
 import { debounceTime, distinctUntilChanged, finalize } from 'rxjs';
 import { AppConstants } from '../../core/constants/app.constants';
 import { FilterUtils } from '../../core/utils/filter-utils';
+import { PageLoaderComponent } from '../../shared/page-loader/page-loader.component';
+import { NgTemplateOutlet } from '@angular/common';
 
 @Component({
   selector: 'app-audit',
@@ -60,6 +63,8 @@ import { FilterUtils } from '../../core/utils/filter-utils';
     MatStartDate,
     NgForOf,
     NgClass,
+    PageLoaderComponent,
+    NgTemplateOutlet,
   ],
   templateUrl: './audit.component.html',
   styleUrl: './audit.component.css',
@@ -75,7 +80,7 @@ export class AuditComponent implements OnInit {
   dataSource = new MatTableDataSource<AuditResponse>([]);
   @ViewChild(MatPaginator) paginator: MatPaginator;
   filterForm: FormGroup;
-  isLoading = false;
+  isLoading = signal<boolean>(false);
   length = 100;
   pageSize = AppConstants.DefaultPageSize;
   pageIndex = 0;
@@ -83,6 +88,7 @@ export class AuditComponent implements OnInit {
   tableNames: string[] = [];
 
   ngOnInit() {
+    this.isLoading.set(true);
     this.buildFilterForm();
     this.subscribeToFilter();
     this.activatedRoute.data
@@ -105,16 +111,26 @@ export class AuditComponent implements OnInit {
           this.pageIndex = data.pageNumber - 1;
           this.length = data.totalCount;
         }),
+        switchMap((data) => {
+          if (this.isLoading()) {
+            return of(data).pipe(
+              delay(1000),
+              tap(() => this.isLoading.set(false)),
+            );
+          }
+          return of(data);
+        }),
         switchMap(() => this.auditService.getAuditTableName()),
         tap((res) => {
           this.tableNames = res;
         }),
       )
-      .subscribe();
+      .subscribe({
+        error: () => this.isLoading.set(false),
+      });
   }
 
   onPageChange(event: PageEvent) {
-    this.isLoading = true;
     this.pageIndex = event.pageIndex;
     this.pageSize = event.pageSize;
 
@@ -126,7 +142,6 @@ export class AuditComponent implements OnInit {
       },
       queryParamsHandling: 'merge',
     });
-    this.isLoading = false;
   }
 
   buildFilterForm() {
@@ -159,7 +174,6 @@ export class AuditComponent implements OnInit {
             return;
           }
 
-          this.isLoading = true;
           this.router.navigate([], {
             relativeTo: this.activatedRoute,
             queryParams: {

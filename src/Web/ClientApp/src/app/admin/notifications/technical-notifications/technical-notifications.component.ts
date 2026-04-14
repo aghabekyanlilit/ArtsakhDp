@@ -34,8 +34,8 @@ import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { AppConstants } from '../../../core/constants/app.constants';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter, map, switchMap, tap } from 'rxjs/operators';
-import { debounceTime, distinctUntilChanged } from 'rxjs';
-import { DatePipe, formatDate, NgClass, NgTemplateOutlet } from '@angular/common';
+import { debounceTime, delay, distinctUntilChanged, of } from 'rxjs';
+import { DatePipe, formatDate, NgClass, NgIf, NgTemplateOutlet } from '@angular/common';
 import { GetTechnicalNotificationsQuery } from '../notification.service';
 import { EmptyViewComponent } from '../../../shared/empty-view/empty-view.component';
 import { LoaderComponent } from '../../../shared/loader/loader.component';
@@ -53,6 +53,7 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { MatTabsModule } from '@angular/material/tabs';
 import { FilterUtils } from '../../../core/utils/filter-utils';
 import { GetAuditQuery } from '../../audit/audit.service';
+import { PageLoaderComponent } from '../../../shared/page-loader/page-loader.component';
 
 @Component({
   selector: 'app-technical-notifications',
@@ -93,6 +94,8 @@ import { GetAuditQuery } from '../../audit/audit.service';
     MatTooltip,
     MatTabsModule,
     NgClass,
+    NgIf,
+    PageLoaderComponent,
   ],
   templateUrl: './technical-notifications.component.html',
   styleUrl: './technical-notifications.component.css',
@@ -119,7 +122,7 @@ export class TechnicalNotificationsComponent implements OnInit {
   dataSource = new MatTableDataSource<TechnicalNotificationResponse>([]);
   @ViewChild(MatPaginator) paginator: MatPaginator;
   filterForm: FormGroup;
-  isLoading = false;
+  isLoading = signal<boolean>(false);
   pageSize = AppConstants.DefaultPageSize;
   pageIndex = 0;
   length = 50;
@@ -152,6 +155,7 @@ export class TechnicalNotificationsComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.isLoading.set(true);
     this.buildFilterForm();
     this.subscribeToFilter();
     this.#activatedRoute.data
@@ -174,12 +178,21 @@ export class TechnicalNotificationsComponent implements OnInit {
           this.pageIndex = data.pageNumber - 1;
           this.length = data.totalCount;
         }),
+        switchMap((data) => {
+          if (this.isLoading()) {
+            return of(data).pipe(
+              delay(1000),
+              tap(() => this.isLoading.set(false)),
+            );
+          }
+          return of(data);
+        }),
       )
       .subscribe();
   }
 
   onPageChange(event: PageEvent) {
-    this.isLoading = true;
+    this.isLoading.set(true);
     this.pageIndex = event.pageIndex;
     this.pageSize = event.pageSize;
 
@@ -191,7 +204,7 @@ export class TechnicalNotificationsComponent implements OnInit {
       },
       queryParamsHandling: 'merge',
     });
-    this.isLoading = false;
+    this.isLoading.set(false);
   }
 
   onTabChange(index: number) {
@@ -235,7 +248,7 @@ export class TechnicalNotificationsComponent implements OnInit {
             return;
           }
 
-          this.isLoading = true;
+          this.isLoading.set(true);
           this.#router.navigate([], {
             relativeTo: this.#activatedRoute,
             queryParams: {
@@ -245,7 +258,7 @@ export class TechnicalNotificationsComponent implements OnInit {
             queryParamsHandling: 'merge',
           });
 
-          this.isLoading = false;
+          this.isLoading.set(false);
         }),
       )
       .subscribe();
@@ -317,7 +330,7 @@ export class TechnicalNotificationsComponent implements OnInit {
       .pipe(
         filter(Boolean),
         tap((_) => {
-          this.isLoading = true;
+          this.isLoading.set(true);
           this.#router.navigated = false;
           this.#router
             .navigate([], {
@@ -326,7 +339,7 @@ export class TechnicalNotificationsComponent implements OnInit {
               queryParamsHandling: 'merge',
             })
             .then(() => {
-              this.isLoading = false;
+              this.isLoading.set(false);
             });
         }),
       )

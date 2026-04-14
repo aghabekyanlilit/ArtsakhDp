@@ -1,0 +1,94 @@
+.loader-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  background: rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(1px);
+  -webkit-backdrop-filter: blur(1px);
+  pointer-events: none;
+}
+
+.loader-content {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.pulse-image {
+  width: 90px;
+  height: 90px;
+  z-index: 10;
+  filter: drop-shadow(0 0 25px rgba(169, 0, 0, 0.15));
+  animation: breathing 2.5s cubic-bezier(0.445, 0.05, 0.55, 0.95) infinite;
+}
+
+.loader-ripples {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1;
+}
+
+.ripple {
+  position: absolute;
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(169, 0, 0, 0.3); /* Artsakh primary red */
+  opacity: 0;
+  animation: ripple-smooth 3.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite;
+}
+
+.ripple-1 { animation-delay: 0s; }
+.ripple-2 { animation-delay: 0.7s; }
+.ripple-3 { animation-delay: 1.4s; }
+.ripple-4 { animation-delay: 2.1s; }
+.ripple-5 { animation-delay: 2.8s; }
+
+@keyframes breathing {
+  0%, 100% {
+    transform: scale(0.95);
+    filter: drop-shadow(0 0 15px rgba(169, 0, 0, 0.1));
+  }
+  50% {
+    transform: scale(1.05);
+    filter: drop-shadow(0 0 30px rgba(169, 0, 0, 0.25));
+  }
+}
+
+@keyframes ripple-smooth {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+    border-width: 3px;
+  }
+  15% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+    border-width: 1px;
+  }
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+  .loader-overlay {
+    background: rgba(18, 18, 18, 0.6);
+  }
+  .ripple {
+    border-color: rgba(220, 53, 69, 0.5);
+  }
+}

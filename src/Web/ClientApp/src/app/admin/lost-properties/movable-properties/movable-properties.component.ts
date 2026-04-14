@@ -129,7 +129,7 @@ export class MovablePropertiesComponent implements OnInit {
   @ViewChild(MatPaginator) paginator: MatPaginator;
   protected readonly VerificationStatus = VerificationStatus;
   filterForm: FormGroup;
-  isLoading = false;
+  isLoading = signal<boolean>(false);
   length = 100;
   pageSize = AppConstants.DefaultPageSize;
   pageIndex = 0;
@@ -163,7 +163,6 @@ export class MovablePropertiesComponent implements OnInit {
         takeUntilDestroyed(this.destroyRef),
         map((data: any) => data.paginatedList as PaginatedListOfMovablePropertyInfoResponse),
         tap((data) => {
-          this.isLoading = true;
           const queryParams = Object.assign(
             new GetMovablePropertiesQuery(),
             this.activatedRoute.snapshot.queryParams,
@@ -179,9 +178,7 @@ export class MovablePropertiesComponent implements OnInit {
 
           this.pageIndex = data.pageNumber - 1;
           this.length = data.totalCount;
-          this.isLoading = false;
         }),
-        finalize(() => (this.isLoading = false)),
       )
       .subscribe();
   }
@@ -212,7 +209,6 @@ export class MovablePropertiesComponent implements OnInit {
   }
 
   onPageChange(event: PageEvent) {
-    this.isLoading = true;
     this.pageIndex = event.pageIndex;
     this.pageSize = event.pageSize;
 
@@ -225,7 +221,6 @@ export class MovablePropertiesComponent implements OnInit {
       },
       queryParamsHandling: 'merge',
     });
-    this.isLoading = false;
   }
 
   subscribeToFilter() {
@@ -256,7 +251,7 @@ export class MovablePropertiesComponent implements OnInit {
             queryParams: value,
           });
         }),
-        finalize(() => (this.isLoading = false)),
+        finalize(() => (this.isLoading.set(false))),
       )
       .subscribe();
   }
@@ -274,7 +269,7 @@ export class MovablePropertiesComponent implements OnInit {
   }
 
   showDetails(movableProperty: LandInfoResponse) {
-    this.isLoading = true;
+    this.isLoading.set(true);
 
     this.lostProperties
       .getMovablePropertyById(movableProperty.id)
@@ -286,7 +281,7 @@ export class MovablePropertiesComponent implements OnInit {
           movablePropertyData.propertyData = res;
           return movablePropertyData;
         }),
-        tap(() => (this.isLoading = false)),
+        tap(() => (this.isLoading.set(false))),
         switchMap((movablePropertyData) =>
           this.dialog
             .open(PropertyDetailsDialogComponent, {
@@ -401,7 +396,7 @@ export class MovablePropertiesComponent implements OnInit {
   }
 
   export() {
-    this.isLoading = true;
+    this.isLoading.set(true);
     const queryParams = this.activatedRoute.snapshot.queryParams;
     let query = Object.assign(new GetMovablePropertiesQuery(), queryParams);
 
@@ -424,7 +419,7 @@ export class MovablePropertiesComponent implements OnInit {
           this.snackbar.error(this.translate.instant('messages.fileDownloadFailed'));
           return throwError(() => res);
         }),
-        finalize(() => (this.isLoading = false)),
+        finalize(() => (this.isLoading.set(false))),
       )
       .subscribe();
   }

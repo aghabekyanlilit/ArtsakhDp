@@ -11,8 +11,8 @@ import { MatIcon } from '@angular/material/icon';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { TranslatePipe } from '@ngx-translate/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { map, tap } from 'rxjs/operators';
-import { debounceTime, distinctUntilChanged, finalize } from 'rxjs';
+import { map, switchMap, tap } from 'rxjs/operators';
+import { debounceTime, delay, distinctUntilChanged, finalize, of } from 'rxjs';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -31,6 +31,7 @@ import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
 import { EmptyViewComponent } from '../shared/empty-view/empty-view.component';
 import { AppConstants } from '../core/constants/app.constants';
 import { FilterUtils } from '../core/utils/filter-utils';
+import { PageLoaderComponent } from '../shared/page-loader/page-loader.component';
 
 @Component({
   selector: 'app-group-notifications',
@@ -64,6 +65,7 @@ import { FilterUtils } from '../core/utils/filter-utils';
     EmptyViewComponent,
     NgClass,
     NgIf,
+    PageLoaderComponent,
   ],
   templateUrl: './group-notifications.component.html',
   styleUrl: './group-notifications.component.css',
@@ -80,12 +82,13 @@ export class GroupNotificationsComponent implements OnInit {
   displayedColumns: string[] = ['title', 'date', 'sendingTypes', 'receiversCount', 'details'];
   @ViewChild(MatPaginator) paginator: MatPaginator;
   filterForm: FormGroup;
-  isLoading = false;
+  isLoading = signal<boolean>(false);
   length = 100;
   pageSize = AppConstants.DefaultPageSize;
   pageIndex = 0;
 
   ngOnInit() {
+    this.isLoading.set(true);
     this.buildFilterForm();
     this.subscribeToFilter();
     this.activatedRoute.data
@@ -102,11 +105,20 @@ export class GroupNotificationsComponent implements OnInit {
           this.patchQueryParams(this.activatedRoute.snapshot.queryParams);
           this.pageIndex = data.pageNumber - 1;
           this.length = data.totalCount;
-          this.isLoading = false;
         }),
-        finalize(() => (this.isLoading = false)),
+        switchMap((data) => {
+          if (this.isLoading()) {
+            return of(data).pipe(
+              delay(1000),
+              tap(() => this.isLoading.set(false)),
+            );
+          }
+          return of(data);
+        }),
       )
-      .subscribe();
+      .subscribe({
+        error: () => this.isLoading.set(false),
+      });
   }
 
   buildFilterForm() {

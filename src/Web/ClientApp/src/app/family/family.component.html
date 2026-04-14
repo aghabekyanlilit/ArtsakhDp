@@ -9,25 +9,35 @@
           <span>{{ family().head.birthdate | date: 'dd/MM/yyyy' }}</span>
         </mat-card-title>
         <mat-card-subtitle class="member-status" *ngIf="!isCustomer">
-          <app-verification-status [status]="family().head.verificationStatus"></app-verification-status>
+          <app-verification-status
+            [status]="family().head.verificationStatus"
+          ></app-verification-status>
         </mat-card-subtitle>
       </mat-card-header>
       <mat-card-actions align="end">
-        @if(!isCustomer && hasEditPermission){
-          <button mat-button (click)="navigateToHeadDataForm()">{{ 'edit' | translate }}
+        @if (!isCustomer && hasEditPermission) {
+          <button mat-button (click)="navigateToHeadDataForm()">
+            {{ 'edit' | translate }}
             <mat-icon class="material-icons-outlined">edit</mat-icon>
           </button>
         }
-        @if(isCustomer){
-          <div [matTooltip]="'validationMessages.customerEditAccess' | translate"
-               [matTooltipDisabled]="hasCustomerEditPermission">
-            <button mat-button (click)="navigateToHeadDataForm()" [disabled]="!hasCustomerEditPermission">
+        @if (isCustomer) {
+          <div
+            [matTooltip]="'validationMessages.customerEditAccess' | translate"
+            [matTooltipDisabled]="hasCustomerEditPermission"
+          >
+            <button
+              mat-button
+              (click)="navigateToHeadDataForm()"
+              [disabled]="!hasCustomerEditPermission"
+            >
               {{ 'edit' | translate }}
               <mat-icon class="material-icons-outlined">edit</mat-icon>
             </button>
           </div>
         }
-        <button mat-button (click)="viewDetails(family().head.id)">{{ 'details' | translate }}
+        <button mat-button (click)="viewDetails(family().head.id)">
+          {{ 'details' | translate }}
           <mat-icon class="material-icons-outlined">info</mat-icon>
         </button>
       </mat-card-actions>
@@ -37,12 +47,23 @@
   <div class="flex-row-between">
     <div class="mat-headline-large m-0">{{ 'family.family' | translate }}</div>
     @if (family().members.length > 0) {
-      <div [matTooltip]="isCustomer ? ('familyMember.notEditableReasons.UserIsNotApproved' | translate)
-                          : ('familyMember.notEditableReasons.PermissionDenied' | translate)"
-           [matTooltipDisabled]="isCustomer ? family().head.verificationStatus == VerificationStatus.Approved : isAdmin">
-        <button mat-stroked-button (click)="addFamilyMember()"
-                [disabled]="isCustomer ? family().head.verificationStatus !== VerificationStatus.Approved
-                              : !isAdmin">
+      <div
+        [matTooltip]="
+          isCustomer
+            ? ('familyMember.notEditableReasons.UserIsNotApproved' | translate)
+            : ('familyMember.notEditableReasons.PermissionDenied' | translate)
+        "
+        [matTooltipDisabled]="
+          isCustomer ? family().head.verificationStatus == VerificationStatus.Approved : isAdmin
+        "
+      >
+        <button
+          mat-stroked-button
+          (click)="addFamilyMember()"
+          [disabled]="
+            isCustomer ? family().head.verificationStatus !== VerificationStatus.Approved : !isAdmin
+          "
+        >
           {{ 'family.addFamilyMember' | translate }}
           <mat-icon class="material-icons-outlined">person_add</mat-icon>
         </button>
@@ -56,14 +77,33 @@
           <mat-card-header>
             <mat-card-subtitle>
               <div class="flex-row gap-5">
-                {{ 'family.relationshipTypes.' + RelationshipType[member.relationshipType] | translate }}
-                <div [matTooltip]="isCustomer ? ('familyMember.notEditableReasons.UserIsNotApproved' | translate)
-                          : ('familyMember.notEditableReasons.PermissionDenied' | translate)"
-                     [matTooltipDisabled]="isCustomer ? family().head.verificationStatus == VerificationStatus.Approved : hasEditPermission">
-                  <button mat-icon-button class="small-icon-button"
-                          color="primary"
-                          (click)="updateRelationshipType(member)"
-                          [disabled]="(isAdmin && !hasEditPermission) || (isCustomer && family().head.verificationStatus != VerificationStatus.Approved)">
+                {{
+                  'family.relationshipTypes.' + RelationshipType[member.relationshipType]
+                    | translate
+                }}
+                <div
+                  [matTooltip]="
+                    isCustomer
+                      ? ('familyMember.notEditableReasons.UserIsNotApproved' | translate)
+                      : ('familyMember.notEditableReasons.PermissionDenied' | translate)
+                  "
+                  [matTooltipDisabled]="
+                    isCustomer
+                      ? family().head.verificationStatus == VerificationStatus.Approved
+                      : hasEditPermission
+                  "
+                >
+                  <button
+                    mat-icon-button
+                    class="small-icon-button"
+                    color="primary"
+                    (click)="updateRelationshipType(member)"
+                    [disabled]="
+                      (isAdmin && !hasEditPermission) ||
+                      (isCustomer &&
+                        family().head.verificationStatus != VerificationStatus.Approved)
+                    "
+                  >
                     <span class="material-symbols-outlined">person_edit</span>
                   </button>
                 </div>
@@ -75,24 +115,42 @@
               <span class="mat-title-medium">{{ member.birthdate | date: 'dd/MM/yyyy' }}</span>
             </mat-card-title>
             <mat-card-subtitle class="member-status" *ngIf="!isCustomer">
-              <app-verification-status [status]="member.verificationStatus"></app-verification-status>
-              <div [ngClass]="member.isRegisteredUser ? 'auth-status authorized' : 'auth-status unauthorized'">
+              <app-verification-status
+                [status]="member.verificationStatus"
+              ></app-verification-status>
+              <div
+                [ngClass]="
+                  member.isRegisteredUser ? 'auth-status authorized' : 'auth-status unauthorized'
+                "
+              >
                 <mat-icon class="material-symbols-outlined">account_box</mat-icon>
-                <span>{{ (member.isRegisteredUser ? 'person.authorized' : 'person.unauthorized') | translate }}</span>
+                <span>{{
+                  (member.isRegisteredUser ? 'person.authorized' : 'person.unauthorized')
+                    | translate
+                }}</span>
               </div>
             </mat-card-subtitle>
           </mat-card-header>
           <mat-card-actions align="end">
-            @if(hasEditPermission || isCustomer){
-              <div [matTooltip]="('familyMember.notEditableReasons.' + NotEditableReason[member.notEditableReason]) | translate" [matTooltipDisabled]="member.isEditable">
-                <button mat-button (click)="updateFamilyMember(member.id)"
-                        [disabled]="!member.isEditable">
+            @if (hasEditPermission || isCustomer) {
+              <div
+                [matTooltip]="
+                  'familyMember.notEditableReasons.' + NotEditableReason[member.notEditableReason]
+                    | translate
+                "
+                [matTooltipDisabled]="member.isEditable"
+              >
+                <button
+                  mat-button
+                  (click)="updateFamilyMember(member.id)"
+                  [disabled]="!member.isEditable"
+                >
                   {{ 'edit' | translate }}
                   <mat-icon class="material-icons-outlined">edit</mat-icon>
                 </button>
               </div>
             }
-            @if(isAdmin){
+            @if (isAdmin) {
               <button mat-button (click)="deleteMember(member)">
                 {{ 'delete' | translate }}
                 <mat-icon class="material-icons-outlined">delete</mat-icon>
@@ -108,14 +166,25 @@
     }
   } @else {
     <div class="flex-column-center gap-20">
-      <img src="assets/images/fam.svg" height="250"/>
+      <img src="assets/images/fam.svg" height="250" />
       <div class="mat-body-large">{{ 'family.noFamilyMembersYet' | translate }}</div>
-      <div [matTooltip]="isCustomer ? ('familyMember.notEditableReasons.UserIsNotApproved' | translate)
-                          : ('familyMember.notEditableReasons.PermissionDenied' | translate)"
-           [matTooltipDisabled]="isCustomer ? family().head.verificationStatus == VerificationStatus.Approved : isAdmin">
-        <button mat-stroked-button (click)="addFamilyMember()"
-                [disabled]="isCustomer ? family().head.verificationStatus !== VerificationStatus.Approved
-                              : !isAdmin">
+      <div
+        [matTooltip]="
+          isCustomer
+            ? ('familyMember.notEditableReasons.UserIsNotApproved' | translate)
+            : ('familyMember.notEditableReasons.PermissionDenied' | translate)
+        "
+        [matTooltipDisabled]="
+          isCustomer ? family().head.verificationStatus == VerificationStatus.Approved : isAdmin
+        "
+      >
+        <button
+          mat-stroked-button
+          (click)="addFamilyMember()"
+          [disabled]="
+            isCustomer ? family().head.verificationStatus !== VerificationStatus.Approved : !isAdmin
+          "
+        >
           {{ 'family.addFamilyMember' | translate }}
           <mat-icon class="material-icons-outlined">person_add</mat-icon>
         </button>
@@ -123,22 +192,25 @@
     </div>
   }
 
-  @if(participantsInOtherFamilies().length != 0){
+  @if (participantsInOtherFamilies().length != 0) {
     <div>
       <div class="mat-headline-large color-surface-variant">
         {{ 'family.participation' | translate }}
       </div>
       <div class="flex-row-wrap gap-20">
-        @for(participant of participantsInOtherFamilies(); track participant.headId){
+        @for (participant of participantsInOtherFamilies(); track participant.headId) {
           <div class="participant-item">
             <img src="assets/images/default-avatar-male.svg" width="34" height="34" />
             <div>
               <div class="mat-title-medium">{{ participant.headFullName }}</div>
               <div class="mat-body-medium">
-                {{ "family.markMember" | translate }}
+                {{ 'family.markMember' | translate }}
                 <span style="font-weight: 700">
-                "{{ 'family.relationshipTypes.' + RelationshipType[participant.relationshipType] | translate }}"
-              </span>
+                  "{{
+                    'family.relationshipTypes.' + RelationshipType[participant.relationshipType]
+                      | translate
+                  }}"
+                </span>
               </div>
             </div>
           </div>
@@ -149,5 +221,5 @@
 </div>
 
 <div class="relative-spinner" *ngIf="isLoading()">
-  <app-loader></app-loader>
+  <app-page-loader></app-page-loader>
 </div>

@@ -115,7 +115,7 @@ export class LandsComponent implements OnInit {
   @ViewChild(MatPaginator) paginator: MatPaginator;
   protected readonly VerificationStatus = VerificationStatus;
   filterForm: FormGroup;
-  isLoading = false;
+  isLoading = signal<boolean>(false);
   length = 100;
   pageSize = AppConstants.DefaultPageSize;
   pageIndex = 0;
@@ -149,7 +149,6 @@ export class LandsComponent implements OnInit {
         takeUntilDestroyed(this.destroyRef),
         map((data: any) => data.paginatedList as PaginatedListOfLandInfoResponse),
         tap((data) => {
-          this.isLoading = true;
           const queryParams = Object.assign(
             new GetLandsQuery(),
             this.activatedRoute.snapshot.queryParams,
@@ -164,15 +163,12 @@ export class LandsComponent implements OnInit {
 
           this.pageIndex = data.pageNumber - 1;
           this.length = data.totalCount;
-          this.isLoading = false;
         }),
-        finalize(() => (this.isLoading = false)),
       )
       .subscribe();
   }
 
   onTabChange(event: any) {
-    this.isLoading = true;
     const status = this.statusTabs.find((x) => x.tab === event).status;
 
     this.router.navigate([], {
@@ -185,7 +181,6 @@ export class LandsComponent implements OnInit {
   }
 
   onPageChange(event: PageEvent) {
-    this.isLoading = true;
     this.pageIndex = event.pageIndex;
     this.pageSize = event.pageSize;
 
@@ -198,7 +193,6 @@ export class LandsComponent implements OnInit {
       },
       queryParamsHandling: 'merge',
     });
-    this.isLoading = false;
   }
 
   buildFilterForm() {
@@ -236,7 +230,7 @@ export class LandsComponent implements OnInit {
             queryParams: queryParams,
           });
         }),
-        finalize(() => (this.isLoading = false)),
+        finalize(() => (this.isLoading.set(false))),
       )
       .subscribe();
   }
@@ -254,7 +248,7 @@ export class LandsComponent implements OnInit {
   }
 
   showDetails(land: LandInfoResponse) {
-    this.isLoading = true;
+    this.isLoading.set(true);
 
     this.lostProperties
       .getLandById(land.id)
@@ -266,7 +260,7 @@ export class LandsComponent implements OnInit {
           landData.propertyData = res;
           return landData;
         }),
-        tap(() => (this.isLoading = false)),
+        tap(() => (this.isLoading.set(false))),
         switchMap((landData) =>
           this.dialog
             .open(PropertyDetailsDialogComponent, {
@@ -376,7 +370,7 @@ export class LandsComponent implements OnInit {
   }
 
   exportLands() {
-    this.isLoading = true;
+    this.isLoading.set(true);
     const queryParams = this.activatedRoute.snapshot.queryParams;
     let query = Object.assign(new GetLandsQuery(), queryParams);
 
@@ -399,7 +393,7 @@ export class LandsComponent implements OnInit {
           this.snackbar.error(this.translate.instant('messages.fileDownloadFailed'));
           return throwError(() => res);
         }),
-        finalize(() => (this.isLoading = false)),
+        finalize(() => (this.isLoading.set(false))),
       )
       .subscribe();
   }

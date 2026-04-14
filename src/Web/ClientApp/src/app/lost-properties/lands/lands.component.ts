@@ -5,12 +5,14 @@ import {MatIcon} from "@angular/material/icon";
 import {TranslatePipe, TranslateService} from "@ngx-translate/core";import {BuildingType, LandResponse, LandType, VerificationStatus} from "../../web-api-client";
 import {ActivatedRoute, Router} from "@angular/router";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
-import {map, tap} from "rxjs/operators";
+import { delay, finalize, map, tap } from "rxjs";
 import {EmptyViewComponent} from "../../shared/empty-view/empty-view.component";
 import {LandCardComponent} from "../../shared/lost-property-cards/land-card/land-card.component";
 import { LostPropertiesService } from "../lost-properties.service";
 import { UserStateService } from '../../core/services/user-state.service';
 import {BuildingCardComponent} from "../../shared/lost-property-cards/building-card/building-card.component";
+import {PageLoaderComponent} from "../../shared/page-loader/page-loader.component";
+import {NgTemplateOutlet} from "@angular/common";
 
 @Component({
   selector: 'app-lands',
@@ -22,7 +24,9 @@ import {BuildingCardComponent} from "../../shared/lost-property-cards/building-c
     TranslatePipe,
     EmptyViewComponent,
     LandCardComponent,
-    BuildingCardComponent
+    BuildingCardComponent,
+    PageLoaderComponent,
+    NgTemplateOutlet
   ],
   templateUrl: './lands.component.html',
   styleUrl: './lands.component.css'
@@ -38,6 +42,7 @@ export class LandsComponent implements OnInit{
   landPlots = signal<LandResponse[]>([]);
   coOwnedLandPlots = signal<LandResponse[]>([]);
   user = inject(UserStateService).user;
+  protected loading = signal(false);
 
   @Input() legalPersonId?: string;
   @Input() ownerPersonId?: string;
@@ -76,11 +81,14 @@ export class LandsComponent implements OnInit{
   }
 
   loadLands(){
+    this.loading.set(true);
     this.lostPropertiesService.getUserLands(null, this.legalPersonId).pipe(
       tap(res => {
         this.landPlots.set(res.filter(x => !x.isAttached));
         this.coOwnedLandPlots.set(res.filter(x => x.isAttached));
-      })
+      }),
+      delay(1000),
+      finalize(() => this.loading.set(false))
     ).subscribe();
   }
 

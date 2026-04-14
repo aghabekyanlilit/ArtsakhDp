@@ -1,5 +1,5 @@
-import { Component, computed, DestroyRef, effect, inject, OnInit, signal } from '@angular/core';
-import {takeUntilDestroyed, toObservable, toSignal} from '@angular/core/rxjs-interop';
+import { Component, DestroyRef, effect, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { MatCardModule } from '@angular/material/card';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
@@ -7,16 +7,31 @@ import { MatDivider } from '@angular/material/divider';
 import { MatIcon } from '@angular/material/icon';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { PeopleService } from '../../admin/people/people.service';
-import { Gender, RelationshipType, VerificationStatus, IdentityDocumentType } from '../../web-api-client';
+import {
+  Gender,
+  RelationshipType,
+  VerificationStatus,
+  IdentityDocumentType,
+} from '../../web-api-client';
 import { MatButton } from '@angular/material/button';
-import {combineLatest, map, startWith, switchMap, tap} from 'rxjs';
+import {
+  catchError,
+  combineLatest,
+  delay,
+  finalize,
+  map,
+  of,
+  startWith,
+  switchMap,
+  tap,
+} from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
-import { LoaderComponent } from '../loader/loader.component';
 import { UserStateService } from '../../core/services/user-state.service';
 import { MatTooltip } from '@angular/material/tooltip';
 import { BreadcrumbService } from '../breadcrumb/breadcrumb.service';
 import { VerificationStatusComponent } from '../verification-status/verification-status.component';
+import { PageLoaderComponent } from '../page-loader/page-loader.component';
 
 @Component({
   selector: 'app-person-details',
@@ -30,9 +45,9 @@ import { VerificationStatusComponent } from '../verification-status/verification
     NgTemplateOutlet,
     MatButton,
     RouterLink,
-    LoaderComponent,
     MatTooltip,
     VerificationStatusComponent,
+    PageLoaderComponent,
   ],
   templateUrl: './person-details.component.html',
   styleUrl: './person-details.component.scss',
@@ -47,6 +62,7 @@ export class PersonDetailsComponent implements OnInit {
   #sanitizer = inject(DomSanitizer);
   #breadcrumb = inject(BreadcrumbService);
   user = inject(UserStateService).user;
+  loading = signal(false);
 
   ngOnInit() {
     if (this.#route.snapshot.queryParamMap.get('fromPersonId'))
@@ -71,7 +87,12 @@ export class PersonDetailsComponent implements OnInit {
       this.#translate.onLangChange.pipe(startWith(null)),
     ]).pipe(
       map(([id, personId]) => id ?? personId),
-      tap((id) => this.personId.set(id)),
+      tap((id) => {
+        if (id) {
+          this.personId.set(id);
+          this.loading.set(true);
+        }
+      }),
       switchMap((id) =>
         this.#people.getPersonDetails(id).pipe(
           tap((res) => {
@@ -79,6 +100,16 @@ export class PersonDetailsComponent implements OnInit {
               const fullName = `${res.firstName} ${res.lastName}`;
               this.#breadcrumb.setPersonName(fullName);
             }
+          }),
+          delay(1000),
+          tap((res) => {
+            if (!res.profilePhoto?.id) {
+              this.loading.set(false);
+            }
+          }),
+          catchError((err) => {
+            this.loading.set(false);
+            return of(null);
           }),
         ),
       ),
@@ -103,11 +134,16 @@ export class PersonDetailsComponent implements OnInit {
   constructor() {
     effect(() => {
       const person = this.person();
-      if (!person || !person.profilePhoto) return;
+
+      if (!person || !person.profilePhoto?.id) {
+        this.loading.set(false);
+        this.imageUrl.set(null);
+        return;
+      }
+
+      this.loading.set(true);
 
       const photoId = person.profilePhoto.id;
-
-      if (!photoId) return;
 
       this.#http
         .get(`/api/FileMetadataEntries/download/${photoId}`, {
@@ -115,13 +151,22 @@ export class PersonDetailsComponent implements OnInit {
         })
         .pipe(
           map((blob) => URL.createObjectURL(blob)),
+
           tap((blobUrl) => {
             this.imageUrl.set(this.#sanitizer.bypassSecurityTrustUrl(blobUrl));
+          }),
+
+          // ⬇️ ensure minimum loader time for image processing
+          delay(1000),
+
+          finalize(() => {
+            this.loading.set(false);
           }),
         )
         .subscribe();
     });
   }
+
   protected readonly Gender = Gender;
   protected readonly RelationshipType = RelationshipType;
   protected readonly IdentityDocumentType = IdentityDocumentType;

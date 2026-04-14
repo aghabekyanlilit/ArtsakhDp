@@ -1,51 +1,81 @@
-<div class="main-container">
-  <div class="flex-row-between">
-    @if (!legalPersonId) {
-      <div class="mat-headline-large m-0">{{ 'lostProperties.movableProperty' | translate }}</div>
-    }
-    @if (movableProperties().length > 0 && (isAdmin || isCustomer)) {
-    <span [matTooltip]="(!isApprovedCustomer && !isAdmin) ? ('lostProperties.notApprovedTooltip' | translate) : ''">
-      <button mat-stroked-button (click)="addMovableProperty()"
-              [disabled]="!isApprovedCustomer && !isAdmin">
-        {{ 'lostProperties.addMovableProperty' | translate }}
-        <mat-icon class="material-icons-outlined">add</mat-icon>
-      </button>
-    </span>
-    }
-  </div>
-  <div class="flex-column gap-30">
-    @if (movableProperties().length > 0) {
-      @for (movableProperty of movableProperties(); track movableProperty.id) {
-        <app-movable-property-card [movableProperty]="movableProperty" class="w-100"
-                                   [edit]="(isAdmin || isCustomer) && (movableProperty.verificationStatus == VerificationStatus.Pending
-                              || movableProperty.verificationStatus == VerificationStatus.Approved)"
-                                   [isApprovedCustomer]="isApprovedCustomer"
-                                   [isAdmin]="isAdmin">
-        </app-movable-property-card>
-      }
-    } @else {
-      <app-empty-view
-        [withButton]="isAdmin || isCustomer"
-        [isDisabled]="!isApprovedCustomer && !isAdmin"
-        [tooltipText]="(!isApprovedCustomer && !isAdmin) ? ('lostProperties.notApprovedTooltip' | translate) : ''"
-        [imageUrl]="'assets/images/movable-property.svg'"
-        [text]="'lostProperties.noMovablePropertiesYet'"
-        [buttonText]="'lostProperties.addMovableProperty'"
-        [buttonIcon]="'add'"
-        (buttonClick)="addMovableProperty()">
-      </app-empty-view>
-    }
+@if (loading()) {
+  <app-page-loader></app-page-loader>
+} @else {
+  <ng-container *ngTemplateOutlet="movablePropertiesTemplate"></ng-container>
+}
 
-    @if(this.coOwnedMovableProperties().length > 0){
-      <div class="mat-headline-large">{{ 'lostProperties.attachedAsCoOwner' | translate }}</div>
-      @for (movableProperty of coOwnedMovableProperties(); track movableProperty.id) {
-        <app-movable-property-card [movableProperty]="movableProperty" class="w-100"
-                                   [edit]="(isAdmin || isCustomer) && (movableProperty.verificationStatus == VerificationStatus.Pending
-                              || movableProperty.verificationStatus == VerificationStatus.Approved)"
-                                   [isApprovedCustomer]="isApprovedCustomer"
-                                   [isAdmin]="isAdmin">
-        </app-movable-property-card>
+<ng-template #movablePropertiesTemplate>
+  <div class="main-container">
+    <div class="flex-row-between">
+      @if (!legalPersonId) {
+        <div class="mat-headline-large m-0">{{ 'lostProperties.movableProperty' | translate }}</div>
       }
-    }
+      @if (movableProperties().length > 0 && (isAdmin || isCustomer)) {
+        <span
+          [matTooltip]="
+            !isApprovedCustomer && !isAdmin ? ('lostProperties.notApprovedTooltip' | translate) : ''
+          "
+        >
+          <button
+            mat-stroked-button
+            (click)="addMovableProperty()"
+            [disabled]="!isApprovedCustomer && !isAdmin"
+          >
+            {{ 'lostProperties.addMovableProperty' | translate }}
+            <mat-icon class="material-icons-outlined">add</mat-icon>
+          </button>
+        </span>
+      }
+    </div>
+    <div class="flex-column gap-30">
+      @if (movableProperties().length > 0) {
+        @for (movableProperty of movableProperties(); track movableProperty.id) {
+          <app-movable-property-card
+            [movableProperty]="movableProperty"
+            class="w-100"
+            [edit]="
+              (isAdmin || isCustomer) &&
+              (movableProperty.verificationStatus == VerificationStatus.Pending ||
+                movableProperty.verificationStatus == VerificationStatus.Approved)
+            "
+            [isApprovedCustomer]="isApprovedCustomer"
+            [isAdmin]="isAdmin"
+          >
+          </app-movable-property-card>
+        }
+      } @else {
+        <app-empty-view
+          [withButton]="isAdmin || isCustomer"
+          [isDisabled]="!isApprovedCustomer && !isAdmin"
+          [tooltipText]="
+            !isApprovedCustomer && !isAdmin ? ('lostProperties.notApprovedTooltip' | translate) : ''
+          "
+          [imageUrl]="'assets/images/movable-property.svg'"
+          [text]="'lostProperties.noMovablePropertiesYet'"
+          [buttonText]="'lostProperties.addMovableProperty'"
+          [buttonIcon]="'add'"
+          (buttonClick)="addMovableProperty()"
+        >
+        </app-empty-view>
+      }
+
+      @if (this.coOwnedMovableProperties().length > 0) {
+        <div class="mat-headline-large">{{ 'lostProperties.attachedAsCoOwner' | translate }}</div>
+        @for (movableProperty of coOwnedMovableProperties(); track movableProperty.id) {
+          <app-movable-property-card
+            [movableProperty]="movableProperty"
+            class="w-100"
+            [edit]="
+              (isAdmin || isCustomer) &&
+              (movableProperty.verificationStatus == VerificationStatus.Pending ||
+                movableProperty.verificationStatus == VerificationStatus.Approved)
+            "
+            [isApprovedCustomer]="isApprovedCustomer"
+            [isAdmin]="isAdmin"
+          >
+          </app-movable-property-card>
+        }
+      }
+    </div>
   </div>
-</div>
+</ng-template>

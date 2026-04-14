@@ -6,7 +6,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatDivider } from '@angular/material/divider';
 import { MatTabsModule } from '@angular/material/tabs';
-import { NgClass, NgFor, NgTemplateOutlet } from '@angular/common';
+import { NgClass, NgForOf, NgTemplateOutlet } from '@angular/common';
 import { MatTooltip } from '@angular/material/tooltip';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatFormField, MatLabel } from '@angular/material/form-field';
@@ -34,6 +34,8 @@ import { DisableUserCommand, EmployeeResponse, UsersClient } from '../../web-api
 import { SnackbarService } from '../../core/services/snackbar.service';
 import { FilterUtils } from '../../core/utils/filter-utils';
 import { TableSettingsService } from '../../core/services/table-settings.service';
+import { PageLoaderComponent } from '../../shared/page-loader/page-loader.component';
+import { delay, of } from 'rxjs';
 
 @Component({
   selector: 'app-employees',
@@ -58,10 +60,12 @@ import { TableSettingsService } from '../../core/services/table-settings.service
     MatPaginator,
     MatMenuModule,
     MatCheckboxModule,
-    NgFor,
+    NgForOf,
     NgxIntlTelInputModule,
     EmptyViewComponent,
     NgClass,
+    PageLoaderComponent,
+    NgTemplateOutlet,
   ],
   templateUrl: './employees.component.html',
   styleUrl: './employees.component.css',
@@ -80,7 +84,7 @@ export class EmployeesComponent implements OnInit {
   filterForm: FormGroup;
 
   private _onDestroy = new Subject<void>();
-  isLoading = false;
+  isLoading = signal<boolean>(false);
   columnDefinitions = this.#activatedRoute.snapshot.data['isDisabled']
     ? [
       { def: 'fullname', visible: true },
@@ -121,7 +125,6 @@ export class EmployeesComponent implements OnInit {
   pageEvent: PageEvent;
 
   handlePageEvent(e: PageEvent) {
-    this.isLoading = true;
     this.pageEvent = e;
     this.length = e.length;
     this.pageSize = e.pageSize;
@@ -136,7 +139,6 @@ export class EmployeesComponent implements OnInit {
       },
       queryParamsHandling: 'merge', // merge with existing query params
     });
-    this.isLoading = false;
   }
 
   onTabChange(index: number) {
@@ -148,6 +150,7 @@ export class EmployeesComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.isLoading.set(true);
     const isDisabled = this.#activatedRoute.snapshot.data['isDisabled'];
     this.selectedIndex.set(isDisabled ? 1 : 0);
 
@@ -187,9 +190,19 @@ export class EmployeesComponent implements OnInit {
           this.pageIndex = data.pageNumber - 1;
           this.length = data.totalCount;
         }),
-        finalize(() => (this.isLoading = false)),
+        switchMap((data) => {
+          if (this.isLoading()) {
+            return of(data).pipe(
+              delay(1000),
+              tap(() => this.isLoading.set(false)),
+            );
+          }
+          return of(data);
+        }),
       )
-      .subscribe();
+      .subscribe({
+        error: () => this.isLoading.set(false),
+      });
   }
 
   buildFilterForm() {
@@ -227,12 +240,10 @@ export class EmployeesComponent implements OnInit {
         debounceTime(500),
         takeUntil(this._onDestroy),
         tap((value) => {
-          this.isLoading = true;
           this.#router.navigate([], {
             relativeTo: this.#activatedRoute,
             queryParams: value,
           });
-          this.isLoading = false;
         }),
       )
       .subscribe();
@@ -268,7 +279,7 @@ export class EmployeesComponent implements OnInit {
             queryParams: this.#activatedRoute.snapshot.queryParams,
           });
         }),
-        finalize(() => (this.isLoading = false)),
+        finalize(() => this.isLoading.set(false)),
       )
       .subscribe();
   }
@@ -297,7 +308,7 @@ export class EmployeesComponent implements OnInit {
             queryParams: this.#activatedRoute.snapshot.queryParams,
           });
         }),
-        finalize(() => (this.isLoading = false)),
+        finalize(() => this.isLoading.set(false)),
       )
       .subscribe();
   }
@@ -320,7 +331,7 @@ export class EmployeesComponent implements OnInit {
             queryParams: this.#activatedRoute.snapshot.queryParams,
           });
         }),
-        finalize(() => (this.isLoading = false)),
+        finalize(() => this.isLoading.set(false)),
       )
       .subscribe();
   }
@@ -363,7 +374,7 @@ export class EmployeesComponent implements OnInit {
             queryParams: this.#activatedRoute.snapshot.queryParams,
           });
         }),
-        finalize(() => (this.isLoading = false)),
+        finalize(() => this.isLoading.set(false)),
       )
       .subscribe();
   }

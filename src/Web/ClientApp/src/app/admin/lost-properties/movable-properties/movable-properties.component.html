@@ -89,11 +89,9 @@
               {{ 'lostProperties.stages.' + VerificationStatus[tab.status] | translate }}
             </div>
           </ng-template>
-          <ng-container *ngIf="!isLoading">
-            <ng-container
-              *ngTemplateOutlet="table; context: { dataSource: dataSource }"
-            ></ng-container>
-          </ng-container>
+          <ng-container
+            *ngTemplateOutlet="table; context: { dataSource: dataSource }"
+          ></ng-container>
         </mat-tab>
       }
     </mat-tab-group>
@@ -288,6 +286,4 @@
   </ng-template>
 </mat-menu>
 
-<div *ngIf="isLoading" class="mat-spinner-container">
-  <app-loader></app-loader>
-</div>
+

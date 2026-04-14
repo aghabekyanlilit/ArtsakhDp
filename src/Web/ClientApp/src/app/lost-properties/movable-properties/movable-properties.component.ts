@@ -8,7 +8,7 @@ import {MovablePropertyResponse, MovablePropertyType,
 } from "../../web-api-client";
 import {ActivatedRoute, Router} from "@angular/router";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
-import {map, tap} from "rxjs/operators";
+import {map, tap, delay, finalize} from "rxjs/operators";
 import {EmptyViewComponent} from "../../shared/empty-view/empty-view.component";
 import {
   MovablePropertyCardComponent
@@ -16,6 +16,8 @@ import {
 import { LostPropertiesService } from "../lost-properties.service";
 import { UserStateService } from '../../core/services/user-state.service';
 import {LegalEntityCardComponent} from "../../shared/lost-property-cards/legal-entity-card/legal-entity-card.component";
+import {PageLoaderComponent} from "../../shared/page-loader/page-loader.component";
+import {NgTemplateOutlet} from "@angular/common";
 
 @Component({
   selector: 'app-movable-properties',
@@ -27,7 +29,9 @@ import {LegalEntityCardComponent} from "../../shared/lost-property-cards/legal-e
     MatTooltipModule,
     EmptyViewComponent,
     MovablePropertyCardComponent,
-    LegalEntityCardComponent
+    LegalEntityCardComponent,
+    PageLoaderComponent,
+    NgTemplateOutlet
   ],
   templateUrl: './movable-properties.component.html',
   styleUrl: './movable-properties.component.css'
@@ -43,6 +47,7 @@ export class MovablePropertiesComponent {
   coOwnedMovableProperties = signal<MovablePropertyResponse[]>([]);
   protected readonly MovablePropertyType = MovablePropertyType;
   user = inject(UserStateService).user;
+  protected loading = signal(false);
 
   @Input() legalPersonId?: string;
   @Input() ownerPersonId?: string;
@@ -80,11 +85,14 @@ export class MovablePropertiesComponent {
   }
 
   loadMovableProperties(){
+    this.loading.set(true);
     this.lostPropertiesService.getUserMovableProperties(null, this.legalPersonId).pipe(
       tap(res => {
         this.movableProperties.set(res.filter(x => !x.isAttached));
         this.coOwnedMovableProperties.set(res.filter(x => x.isAttached));
-      })
+      }),
+      delay(1000),
+      finalize(() => this.loading.set(false))
     ).subscribe();
   }
 

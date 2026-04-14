@@ -1,5 +1,5 @@
 import { Component, DestroyRef, inject, OnInit, signal, ViewChild } from '@angular/core';
-import { DatePipe, formatDate, NgClass, NgForOf } from "@angular/common";
+import { DatePipe, formatDate, NgClass, NgForOf, NgTemplateOutlet } from "@angular/common";
 import { MatButton, MatIconButton } from "@angular/material/button";
 import {
   MatTableModule
@@ -20,8 +20,10 @@ import { MatInput } from "@angular/material/input";
 import { MatDatepicker, MatDatepickerInput, MatDatepickerToggle } from "@angular/material/datepicker";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { concatMap, debounceTime, distinctUntilChanged, finalize } from "rxjs";
-import { map, tap } from "rxjs/operators";
+import { map, switchMap, tap } from "rxjs/operators";
 import { GetRemovedPeopleQuery } from "../people.service";
+import { PageLoaderComponent } from "../../../shared/page-loader/page-loader.component";
+import { delay, of } from "rxjs";
 import { MatTooltip } from "@angular/material/tooltip";
 import { EmptyViewComponent } from "../../../shared/empty-view/empty-view.component";
 import { AppConstants } from '../../../core/constants/app.constants';
@@ -54,7 +56,9 @@ import { FilterUtils } from "../../../core/utils/filter-utils";
     MatTooltip,
     RouterLink,
     EmptyViewComponent,
-    NgClass
+    NgClass,
+    PageLoaderComponent,
+    NgTemplateOutlet
   ],
   templateUrl: './removed-people-list.component.html',
   styleUrl: './removed-people-list.component.css'
@@ -76,6 +80,7 @@ export class RemovedPeopleListComponent implements OnInit {
   pageIndex = 0;
 
   ngOnInit() {
+    this.isLoading.set(true);
     this.buildFilterForm();
     this.subscribeToFilter();
 
@@ -91,17 +96,25 @@ export class RemovedPeopleListComponent implements OnInit {
       takeUntilDestroyed(this.destroyRef),
       map((data: any) => data.paginatedList as PaginatedListOfOrphanedPersonResponse),
       tap(data => {
-        this.isLoading.set(true);
         this.dataSource.set(data.items);
 
         const queryParams = this.activatedRoute.snapshot.queryParams;
         this.patchQueryParams(Object.assign(new GetRemovedPeopleQuery(), queryParams))
         this.pageIndex = data.pageNumber - 1;
         this.length = data.totalCount;
-        this.isLoading.set(false);
       }),
-      finalize(() => this.isLoading.set(false))
-    ).subscribe();
+      switchMap((data) => {
+        if (this.isLoading()) {
+          return of(data).pipe(
+            delay(1000),
+            tap(() => this.isLoading.set(false)),
+          );
+        }
+        return of(data);
+      }),
+    ).subscribe({
+      error: () => this.isLoading.set(false)
+    });
   }
 
   buildFilterForm() {
@@ -116,7 +129,6 @@ export class RemovedPeopleListComponent implements OnInit {
   }
 
   onPageChange(event: PageEvent) {
-    this.isLoading.set(true);
     this.pageIndex = event.pageIndex;
     this.pageSize = event.pageSize;
 
@@ -129,7 +141,6 @@ export class RemovedPeopleListComponent implements OnInit {
       },
       queryParamsHandling: 'merge'
     });
-    this.isLoading.set(false);
   }
 
   subscribeToFilter() {
@@ -154,7 +165,6 @@ export class RemovedPeopleListComponent implements OnInit {
           queryParams: value
         })
       }),
-      finalize(() => this.isLoading.set(false))
     ).subscribe()
   }
 

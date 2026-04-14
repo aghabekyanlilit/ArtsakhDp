@@ -22,8 +22,8 @@ import {
   Language,
 } from '../../web-api-client';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { catchError, filter, map, tap } from 'rxjs/operators';
-import { debounceTime, distinctUntilChanged, finalize, of } from 'rxjs';
+import { catchError, filter, map, switchMap, tap } from 'rxjs/operators';
+import { debounceTime, delay, distinctUntilChanged, finalize, of } from 'rxjs';
 import { NewsService } from './news.service';
 import { EmptyViewComponent } from '../../shared/empty-view/empty-view.component';
 import { AppConstants } from '../../core/constants/app.constants';
@@ -33,6 +33,7 @@ import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dial
 import { SnackbarService } from '../../core/services/snackbar.service';
 import { MatTooltip } from '@angular/material/tooltip';
 import { ChangeNewsStateDialogComponent } from './change-news-state-dialog/change-news-state-dialog.component';
+import { PageLoaderComponent } from '../../shared/page-loader/page-loader.component';
 
 @Component({
   selector: 'app-news',
@@ -60,6 +61,7 @@ import { ChangeNewsStateDialogComponent } from './change-news-state-dialog/chang
     RouterLink,
     MatTooltip,
     MatTabsModule,
+    PageLoaderComponent,
   ],
   templateUrl: './news.component.html',
   styleUrl: './news.component.css',
@@ -112,6 +114,7 @@ export class NewsComponent implements OnInit {
   };
 
   ngOnInit() {
+    this.isLoading.set(true);
     this.buildFilterForm();
     this.subscribeToFilter();
 
@@ -120,7 +123,6 @@ export class NewsComponent implements OnInit {
         takeUntilDestroyed(this.destroyRef),
         map((data: any) => data.paginatedList as PaginatedListOfNewsResponse),
         tap((data) => {
-          this.isLoading.set(true);
           this.dataSource.set(data.items || []);
 
           const queryParams = this.activatedRoute.snapshot.queryParams;
@@ -128,11 +130,20 @@ export class NewsComponent implements OnInit {
 
           this.pageIndex = data.pageNumber - 1;
           this.length = data.totalCount;
-          this.isLoading.set(false);
         }),
-        finalize(() => this.isLoading.set(false)),
+        switchMap((data) => {
+          if (this.isLoading()) {
+            return of(data).pipe(
+              delay(1000),
+              tap(() => this.isLoading.set(false)),
+            );
+          }
+          return of(data);
+        }),
       )
-      .subscribe();
+      .subscribe({
+        error: () => this.isLoading.set(false),
+      });
   }
 
   buildFilterForm() {

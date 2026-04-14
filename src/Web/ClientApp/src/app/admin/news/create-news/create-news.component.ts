@@ -21,11 +21,24 @@ import { Language, NewsState, NewsStatus } from '../../../web-api-client';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { LanguageSupportService } from '../../../core/services/language-support.service';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { EMPTY, finalize, from, Observable, of } from 'rxjs';
-import { catchError, map, mergeMap, tap, toArray } from 'rxjs/operators';
-import { SnackbarService } from '../../../core/services/snackbar.service';
-import { WhiteSpaceValidatorService } from '../../../core/services/white-space-validator.service';
 import { FileMetadataService } from '../../../core/services/file-metadata.service';
+import { PageLoaderComponent } from '../../../shared/page-loader/page-loader.component';
+import {
+  catchError,
+  delay,
+  EMPTY,
+  finalize,
+  from,
+  mergeMap,
+  Observable,
+  of,
+  switchMap,
+  tap,
+  toArray,
+} from 'rxjs';
+import { SnackbarService } from 'src/app/core/services/snackbar.service';
+import { WhiteSpaceValidatorService } from 'src/app/core/services/white-space-validator.service';
+import { map } from 'rxjs/operators';
 
 @Component({
   selector: 'app-create-news',
@@ -49,6 +62,7 @@ import { FileMetadataService } from '../../../core/services/file-metadata.servic
     TranslateModule,
     MatProgressSpinnerModule,
     MatSuffix,
+    PageLoaderComponent,
   ],
   templateUrl: './create-news.component.html',
   styleUrl: './create-news.component.scss',
@@ -218,8 +232,17 @@ export class CreateNewsComponent implements OnInit, OnDestroy {
             item.pdfs?.map((pdf) => ({ id: pdf.id, url: pdf.copyPath, name: pdf.filename })) || [],
           );
         }),
-        finalize(() => this.isLoading.set(false)),
+        switchMap((data) => {
+          if (this.isLoading()) {
+            return of(data).pipe(
+              delay(1000),
+              tap(() => this.isLoading.set(false)),
+            );
+          }
+          return of(data);
+        }),
         catchError(() => {
+          this.isLoading.set(false);
           this.#snackBar.error(this.#translate.instant('messages.actionFailed'));
           return of(null);
         }),
@@ -317,32 +340,34 @@ export class CreateNewsComponent implements OnInit, OnDestroy {
 
     this.isUploading.set(true);
 
-    from(selected).pipe(
-      mergeMap(
-        (item) =>
-          this.#fileMetadataService.upload(item.file).pipe(
-            map((id) => ({ id, url: item.url })),
-            catchError(() => {
-              this.#snackBar.error(this.#translate.instant('messages.actionFailed'));
-              return EMPTY; 
-            })
-          ),
-        3 
-      ),
-      toArray(),
-      finalize(() => this.isUploading.set(false))
-    ).subscribe((results) => {
-      const currentIds = this.newsForm.value.additionalImageIds || [];
+    from(selected)
+      .pipe(
+        mergeMap(
+          (item) =>
+            this.#fileMetadataService.upload(item.file).pipe(
+              map((id) => ({ id, url: item.url })),
+              catchError(() => {
+                this.#snackBar.error(this.#translate.instant('messages.actionFailed'));
+                return EMPTY;
+              }),
+            ),
+          3,
+        ),
+        toArray(),
+        finalize(() => this.isUploading.set(false)),
+      )
+      .subscribe((results) => {
+        const currentIds = this.newsForm.value.additionalImageIds || [];
 
-      this.newsForm.patchValue({
-        additionalImageIds: [...currentIds, ...results.map(r => r.id)],
+        this.newsForm.patchValue({
+          additionalImageIds: [...currentIds, ...results.map((r) => r.id)],
+        });
+
+        this.additionalImagesPreview.update((prev) => [...prev, ...results]);
+        this.selectedAdditionalFiles.set([]);
+
+        this.#snackBar.success(this.#translate.instant('messages.actionSucceeded'));
       });
-
-      this.additionalImagesPreview.update((prev) => [...prev, ...results]);
-      this.selectedAdditionalFiles.set([]);
-
-      this.#snackBar.success(this.#translate.instant('messages.actionSucceeded'));
-    });
   }
 
   removeAdditionalImage(id: string): void {
@@ -366,9 +391,7 @@ export class CreateNewsComponent implements OnInit, OnDestroy {
     if (!files.length) return;
 
     const totalPdfsCount =
-      (this.newsForm.value.pdfIds?.length || 0) +
-      this.selectedPdfFiles().length +
-      files.length;
+      (this.newsForm.value.pdfIds?.length || 0) + this.selectedPdfFiles().length + files.length;
 
     if (totalPdfsCount > 10) {
       this.#snackBar.error(this.#translate.instant('news.errors.maxPdfsExceeded'));
@@ -396,32 +419,34 @@ export class CreateNewsComponent implements OnInit, OnDestroy {
 
     this.isUploading.set(true);
 
-    from(selected).pipe(
-      mergeMap(
-        (item) =>
-          this.#fileMetadataService.upload(item.file).pipe(
-            map((id) => ({ id, name: item.name })),
-            catchError(() => {
-              this.#snackBar.error(this.#translate.instant('messages.actionFailed'));
-              return EMPTY;
-            })
-          ),
-        3
-      ),
-      toArray(),
-      finalize(() => this.isUploading.set(false))
-    ).subscribe((results) => {
-      const currentIds = this.newsForm.value.pdfIds || [];
+    from(selected)
+      .pipe(
+        mergeMap(
+          (item) =>
+            this.#fileMetadataService.upload(item.file).pipe(
+              map((id) => ({ id, name: item.name })),
+              catchError(() => {
+                this.#snackBar.error(this.#translate.instant('messages.actionFailed'));
+                return EMPTY;
+              }),
+            ),
+          3,
+        ),
+        toArray(),
+        finalize(() => this.isUploading.set(false)),
+      )
+      .subscribe((results) => {
+        const currentIds = this.newsForm.value.pdfIds || [];
 
-      this.newsForm.patchValue({
-        pdfIds: [...currentIds, ...results.map((r) => r.id)],
+        this.newsForm.patchValue({
+          pdfIds: [...currentIds, ...results.map((r) => r.id)],
+        });
+
+        this.pdfPreviews.update((prev) => [...prev, ...results]);
+        this.selectedPdfFiles.set([]);
+
+        this.#snackBar.success(this.#translate.instant('messages.actionSucceeded'));
       });
-
-      this.pdfPreviews.update((prev) => [...prev, ...results]);
-      this.selectedPdfFiles.set([]);
-
-      this.#snackBar.success(this.#translate.instant('messages.actionSucceeded'));
-    });
   }
 
   removePdf(id: string): void {
@@ -482,7 +507,10 @@ export class CreateNewsComponent implements OnInit, OnDestroy {
 
   #createTranslationsGroup(lang: Language): FormGroup {
     return this.fb.group({
-      title: ['', [Validators.required, Validators.maxLength(100), this.#whiteSpace.noWhitespaceValidator]],
+      title: [
+        '',
+        [Validators.required, Validators.maxLength(100), this.#whiteSpace.noWhitespaceValidator],
+      ],
       description: [
         '',
         [

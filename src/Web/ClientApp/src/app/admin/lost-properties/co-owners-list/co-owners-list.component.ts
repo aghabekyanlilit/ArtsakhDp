@@ -7,7 +7,7 @@ import {
   signal,
   ViewChild,
 } from '@angular/core';
-import { DatePipe, formatDate, NgClass } from '@angular/common';
+import { DatePipe, formatDate, NgClass, NgTemplateOutlet } from '@angular/common';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatTableModule } from '@angular/material/table';
 import {
@@ -27,9 +27,12 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { OrphanedPersonResponse, PaginatedListOfCoOwnerResponse } from '../../../web-api-client';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { debounceTime, distinctUntilChanged, finalize } from 'rxjs';
-import { concatMap, map, tap } from 'rxjs/operators';
+import { concatMap, map, switchMap, tap } from 'rxjs/operators';
+import { MatTooltip } from '@angular/material/tooltip';
 import { GetCoOwnersListQuery } from './co-owners-list.service';
 import { EmptyViewComponent } from '../../../shared/empty-view/empty-view.component';
+import { PageLoaderComponent } from '../../../shared/page-loader/page-loader.component';
+import { delay, of } from 'rxjs';
 import { AppConstants } from '../../../core/constants/app.constants';
 import { FilterUtils } from '../../../core/utils/filter-utils';
 
@@ -56,8 +59,11 @@ import { FilterUtils } from '../../../core/utils/filter-utils';
     ReactiveFormsModule,
     TranslatePipe,
     RouterLink,
+    MatTooltip,
     EmptyViewComponent,
     NgClass,
+    PageLoaderComponent,
+    NgTemplateOutlet,
   ],
   templateUrl: './co-owners-list.component.html',
   styleUrl: './co-owners-list.component.css',
@@ -80,6 +86,7 @@ export class CoOwnersListComponent implements OnInit {
   pageIndex = 0;
 
   ngOnInit() {
+    this.isLoading.set(true);
     this.buildFilterForm();
     this.subscribeToFilter();
 
@@ -100,18 +107,26 @@ export class CoOwnersListComponent implements OnInit {
         takeUntilDestroyed(this.destroyRef),
         map((data: any) => data.paginatedList as PaginatedListOfCoOwnerResponse),
         tap((data) => {
-          this.isLoading.set(true);
           this.dataSource.set(data.items);
 
           const queryParams = this.activatedRoute.snapshot.queryParams;
           this.patchQueryParams(Object.assign(new GetCoOwnersListQuery(), queryParams));
           this.pageIndex = data.pageNumber - 1;
           this.length = data.totalCount;
-          this.isLoading.set(false);
         }),
-        finalize(() => this.isLoading.set(false)),
+        switchMap((data) => {
+          if (this.isLoading()) {
+            return of(data).pipe(
+              delay(1000),
+              tap(() => this.isLoading.set(false)),
+            );
+          }
+          return of(data);
+        }),
       )
-      .subscribe();
+      .subscribe({
+        error: () => this.isLoading.set(false),
+      });
   }
 
   buildFilterForm() {
@@ -126,7 +141,6 @@ export class CoOwnersListComponent implements OnInit {
   }
 
   onPageChange(event: PageEvent) {
-    this.isLoading.set(true);
     this.pageIndex = event.pageIndex;
     this.pageSize = event.pageSize;
 
@@ -139,7 +153,6 @@ export class CoOwnersListComponent implements OnInit {
       },
       queryParamsHandling: 'merge',
     });
-    this.isLoading.set(false);
   }
 
   subscribeToFilter() {
@@ -170,7 +183,6 @@ export class CoOwnersListComponent implements OnInit {
             queryParams: value,
           });
         }),
-        finalize(() => this.isLoading.set(false)),
       )
       .subscribe();
   }

@@ -13,7 +13,6 @@ import {
   PersonForNotificationResponse,
   VerificationStatus,
 } from '../../web-api-client';
-import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { DatePipe, NgForOf, NgIf } from '@angular/common';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -34,12 +33,13 @@ import { MatIcon } from '@angular/material/icon';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { BreadcrumbService } from '../../shared/breadcrumb/breadcrumb.service';
 import { NotificationTranslatePipe } from '../../nav-menu/notification-bell/notification-translate.pipe';
+import { PageLoaderComponent } from '../../shared/page-loader/page-loader.component';
+import { delay } from 'rxjs';
 
 @Component({
   selector: 'app-notification-details',
   standalone: true,
   imports: [
-    MatProgressSpinner,
     NgIf,
     DatePipe,
     TranslatePipe,
@@ -48,6 +48,7 @@ import { NotificationTranslatePipe } from '../../nav-menu/notification-bell/noti
     MatIcon,
     MatPaginator,
     NotificationTranslatePipe,
+    PageLoaderComponent,
   ],
   templateUrl: './notification-details.component.html',
   styleUrl: './notification-details.component.css',
@@ -111,6 +112,7 @@ export class NotificationDetailsComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.isLoading.set(true);
     this.route.data
       .pipe(
         takeUntilDestroyed(this.destroyRef),
@@ -131,16 +133,29 @@ export class NotificationDetailsComponent implements OnInit {
           this.pageSize = queryParams['pageSize'] || 5;
           this.pageIndex = data.pageNumber - 1;
           this.length = data.totalCount;
-          this.isLoading.set(true);
         }),
-        switchMap(() =>
-          this.groupNotificationsService.getNotificationById(
-            this.route.snapshot.params['id'],
-          ),
+        switchMap((data) =>
+          this.groupNotificationsService
+            .getNotificationById(this.route.snapshot.params['id'])
+            .pipe(
+              map((res) => ({ data, res })),
+              catchError((err) => {
+                this.isLoading.set(false);
+                return throwError(() => err.errors);
+              }),
+            ),
         ),
-        tap((res) => {
+        tap(({ res }) => {
           this.notification.set(res);
-          this.isLoading.set(false);
+        }),
+        switchMap((combined) => {
+          if (this.isLoading()) {
+            return of(combined).pipe(
+              delay(1000),
+              tap(() => this.isLoading.set(false)),
+            );
+          }
+          return of(combined);
         }),
         catchError((res) => {
           this.isLoading.set(false);

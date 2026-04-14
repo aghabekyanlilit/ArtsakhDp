@@ -20,14 +20,15 @@ import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dial
 import { GroupParticipantsDialogComponent } from './group-participants-dialog/group-participants-dialog.component';
 import { GroupsService } from './groups.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { catchError, map, tap } from 'rxjs/operators';
-import { debounceTime, distinctUntilChanged, filter, finalize, of, throwError } from 'rxjs';
+import { catchError, map, switchMap, tap } from 'rxjs/operators';
+import { debounceTime, delay, distinctUntilChanged, filter, finalize, of, throwError } from 'rxjs';
 import { GetGroupsQuery } from './groups.service';
 import { EmptyViewComponent } from '../../shared/empty-view/empty-view.component';
 import { AppConstants } from '../../core/constants/app.constants';
 import { FilterUtils } from '../../core/utils/filter-utils';
 import { MatTooltip } from '@angular/material/tooltip';
 import { SnackbarService } from '../../core/services/snackbar.service';
+import { PageLoaderComponent } from '../../shared/page-loader/page-loader.component';
 
 @Component({
   selector: 'app-groups',
@@ -51,6 +52,7 @@ import { SnackbarService } from '../../core/services/snackbar.service';
     MatInputModule,
     NgClass,
     MatTooltip,
+    PageLoaderComponent,
   ],
   templateUrl: './groups.component.html',
   styleUrl: './groups.component.css',
@@ -82,19 +84,28 @@ export class GroupsComponent implements OnInit {
   ngOnInit() {
     this.buildFilterForm();
     this.subscribeToFilter();
+
+    this.isLoading.set(true);
     this.activatedRoute.data
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         map((data: any) => data.paginatedList as PaginatedListOfEmployeeGroupConversationResponse),
         tap((data) => {
-          this.isLoading.set(true);
           this.dataSource.set(data.items);
 
           const queryParams = this.activatedRoute.snapshot.queryParams;
           this.patchQueryParams(Object.assign(new GetGroupsQuery(), queryParams));
           this.pageIndex = data.pageNumber - 1;
           this.length = data.totalCount;
-          this.isLoading.set(false);
+        }),
+        switchMap((data) => {
+          if (this.isLoading()) {
+            return of(data).pipe(
+              delay(1000),
+              tap(() => this.isLoading.set(false)),
+            );
+          }
+          return of(data);
         }),
         finalize(() => this.isLoading.set(false)),
       )

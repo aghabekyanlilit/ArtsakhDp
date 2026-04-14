@@ -1,17 +1,20 @@
 import { Component, DestroyRef, inject, OnInit, signal, Input } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { MatMiniFabButton, MatButton } from '@angular/material/button';
+import { MatButton } from '@angular/material/button';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatIcon } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
 import { BuildingResponse, BuildingType, VerificationStatus } from '../../web-api-client';
 import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { map, tap } from 'rxjs/operators';
+import { tap } from 'rxjs/operators';
 import { EmptyViewComponent } from '../../shared/empty-view/empty-view.component';
 import { BuildingCardComponent } from '../../shared/lost-property-cards/building-card/building-card.component';
 import { LostPropertiesService } from '../lost-properties.service';
 import { UserStateService } from '../../core/services/user-state.service';
+import { delay, finalize } from 'rxjs';
+import { PageLoaderComponent } from '../../shared/page-loader/page-loader.component';
+import { NgTemplateOutlet } from '@angular/common';
 
 @Component({
   selector: 'app-buildings',
@@ -24,6 +27,8 @@ import { UserStateService } from '../../core/services/user-state.service';
     MatCardModule,
     EmptyViewComponent,
     BuildingCardComponent,
+    PageLoaderComponent,
+    NgTemplateOutlet,
   ],
   templateUrl: './buildings.component.html',
   styleUrl: './buildings.component.css',
@@ -42,6 +47,7 @@ export class BuildingsComponent implements OnInit {
   buildings = signal<BuildingResponse[]>([]);
   coOwnedBuildings = signal<BuildingResponse[]>([]);
   user = inject(UserStateService).user;
+  protected loading = signal(false);
 
   ngOnInit() {
     this.loadBuildings();
@@ -60,7 +66,7 @@ export class BuildingsComponent implements OnInit {
       this.user()?.verificationStatus == VerificationStatus.Approved
     );
   }
-  
+
   get isCustomer() {
     return this.user()?.roles.includes('Customer');
   }
@@ -84,12 +90,17 @@ export class BuildingsComponent implements OnInit {
   }
 
   loadBuildings() {
+    this.loading.set(true);
     this.lostPropertiesService
       .getUserBuildings(null, this.legalPersonId)
       .pipe(
         tap((res) => {
           this.buildings.set(res.filter((x) => !x.isAttached));
           this.coOwnedBuildings.set(res.filter((x) => x.isAttached));
+        }),
+        delay(1000),
+        finalize(() => {
+          this.loading.set(false);
         }),
       )
       .subscribe();

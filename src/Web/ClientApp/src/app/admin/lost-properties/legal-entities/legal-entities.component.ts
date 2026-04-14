@@ -134,7 +134,7 @@ export class LegalEntitiesComponent implements OnInit {
   @ViewChild(MatPaginator) paginator: MatPaginator;
   protected readonly VerificationStatus = VerificationStatus;
   filterForm: FormGroup;
-  isLoading = false;
+  isLoading = signal<boolean>(false);
   length = 100;
   pageSize = AppConstants.DefaultPageSize;
   pageIndex = 0;
@@ -168,7 +168,6 @@ export class LegalEntitiesComponent implements OnInit {
         takeUntilDestroyed(this.destroyRef),
         map((data: any) => data.paginatedList as PaginatedListOfLegalPersonInfoResponse),
         tap((data) => {
-          this.isLoading = true;
           const queryParams = Object.assign(
             new GetLegalEntitiesQuery(),
             this.activatedRoute.snapshot.queryParams,
@@ -183,9 +182,7 @@ export class LegalEntitiesComponent implements OnInit {
 
           this.pageIndex = data.pageNumber - 1;
           this.length = data.totalCount;
-          this.isLoading = false;
         }),
-        finalize(() => (this.isLoading = false)),
       )
       .subscribe();
   }
@@ -211,7 +208,6 @@ export class LegalEntitiesComponent implements OnInit {
   }
 
   onTabChange(event: any) {
-    this.isLoading = true;
     const status = this.statusTabs.find((x) => x.tab === event).status;
 
     this.router.navigate([], {
@@ -224,7 +220,6 @@ export class LegalEntitiesComponent implements OnInit {
   }
 
   onPageChange(event: PageEvent) {
-    this.isLoading = true;
     this.pageIndex = event.pageIndex;
     this.pageSize = event.pageSize;
 
@@ -237,7 +232,6 @@ export class LegalEntitiesComponent implements OnInit {
       },
       queryParamsHandling: 'merge',
     });
-    this.isLoading = false;
   }
 
   subscribeToFilter() {
@@ -275,7 +269,7 @@ export class LegalEntitiesComponent implements OnInit {
             queryParams: queryParams,
           });
         }),
-        finalize(() => (this.isLoading = false)),
+        finalize(() => (this.isLoading.set(false))),
       )
       .subscribe();
   }
@@ -293,7 +287,7 @@ export class LegalEntitiesComponent implements OnInit {
   }
 
   showDetails(legalEntity: LegalPersonInfoResponse) {
-    this.isLoading = true;
+    this.isLoading.set(true);
 
     this.lostProperties
       .getLegalEntityById(legalEntity.id)
@@ -305,7 +299,7 @@ export class LegalEntitiesComponent implements OnInit {
           legalEntityData.propertyData = res;
           return legalEntityData;
         }),
-        tap(() => (this.isLoading = false)),
+        tap(() => (this.isLoading.set(false))),
         switchMap((legalEntityData) =>
           this.dialog
             .open(PropertyDetailsDialogComponent, {
@@ -432,7 +426,7 @@ export class LegalEntitiesComponent implements OnInit {
   }
 
   export() {
-    this.isLoading = true;
+    this.isLoading.set(true);
     const queryParams = this.activatedRoute.snapshot.queryParams;
     let query = Object.assign(new GetLegalEntitiesQuery(), queryParams);
 
@@ -455,7 +449,7 @@ export class LegalEntitiesComponent implements OnInit {
           this.snackbar.error(this.translate.instant('messages.fileDownloadFailed'));
           return throwError(() => res);
         }),
-        finalize(() => (this.isLoading = false)),
+        finalize(() => (this.isLoading.set(false))),
       )
       .subscribe();
   }

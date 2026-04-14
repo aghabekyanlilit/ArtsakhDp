@@ -9,9 +9,9 @@ import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { AppConstants } from '../../../core/constants/app.constants';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { map, tap } from 'rxjs/operators';
-import { debounceTime, distinctUntilChanged, finalize } from 'rxjs';
-import { DatePipe, formatDate, NgClass, NgForOf } from '@angular/common';
+import { catchError, map, switchMap, tap } from 'rxjs/operators';
+import { debounceTime, delay, distinctUntilChanged, finalize, of } from 'rxjs';
+import { DatePipe, formatDate, NgClass, NgForOf, NgIf } from '@angular/common';
 import { GetUserNotificationsForUserQuery } from '../notification.service';
 import { EmptyViewComponent } from '../../../shared/empty-view/empty-view.component';
 import { MatButton, MatIconButton } from '@angular/material/button';
@@ -44,6 +44,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { CopyContentComponent } from '../../../shared/copy-content/copy-content.component';
 import { FilterUtils } from '../../../core/utils/filter-utils';
 import { MatTooltip } from '@angular/material/tooltip';
+import { PageLoaderComponent } from '../../../shared/page-loader/page-loader.component';
 
 @Component({
   selector: 'app-personal-notifications',
@@ -83,6 +84,7 @@ import { MatTooltip } from '@angular/material/tooltip';
     CopyContentComponent,
     NgClass,
     MatTooltip,
+    PageLoaderComponent,
   ],
   templateUrl: './personal-notifications.component.html',
   styleUrl: './personal-notifications.component.css',
@@ -130,6 +132,7 @@ export class PersonalNotificationsComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.isLoading.set(true);
     this.buildFilterForm();
     this.subscribeToFilter();
     this.#activatedRoute.data
@@ -137,7 +140,6 @@ export class PersonalNotificationsComponent implements OnInit {
         takeUntilDestroyed(this.#destroyRef),
         map((data: any) => data.paginatedList as PaginatedListOfPersonalNotificationResponse),
         tap((data) => {
-          this.isLoading.set(true);
           this.dataSource.set(data.items);
 
           const queryParams = this.#activatedRoute.snapshot.queryParams;
@@ -145,9 +147,20 @@ export class PersonalNotificationsComponent implements OnInit {
           this.activeFiltersCount.set(FilterUtils.getActiveFiltersCount(queryParams));
           this.pageIndex = data.pageNumber - 1;
           this.length = data.totalCount;
-          this.isLoading.set(false);
         }),
-        finalize(() => this.isLoading.set(false)),
+        switchMap((data) => {
+          if (this.isLoading()) {
+            return of(data).pipe(
+              delay(1000),
+              tap(() => this.isLoading.set(false)),
+            );
+          }
+          return of(data);
+        }),
+        catchError(() => {
+          this.isLoading.set(false);
+          return of(null);
+        }),
       )
       .subscribe();
   }

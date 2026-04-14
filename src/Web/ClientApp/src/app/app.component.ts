@@ -14,19 +14,20 @@ import { LanguageSupportService } from './core/services/language-support.service
 import { OidcSecurityService } from 'angular-auth-oidc-client';
 import { SnackbarService } from './core/services/snackbar.service';
 import { TranslateService } from '@ngx-translate/core';
+import { LoaderService } from './core/services/loader.service';
 @Component({
   selector: 'app-root',
   templateUrl: './app.component.html',
 })
 export class AppComponent implements OnInit {
   title = 'app';
-  loading = signal(false);
   private readonly router = inject(Router);
   private readonly users = inject(UserService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly languageService = inject(LanguageSupportService);
   private readonly snackbar = inject(SnackbarService);
   private readonly translate = inject(TranslateService);
+  private readonly loader = inject(LoaderService);
 
   constructor(private oidcSecurityService: OidcSecurityService) {
     window.addEventListener('storage', (event) => {
@@ -59,13 +60,13 @@ export class AppComponent implements OnInit {
         takeUntilDestroyed(this.destroyRef),
         tap((event) => {
           if (event instanceof NavigationStart) {
-            this.loading.set(true);
+            this.loader.show();
           } else if (
             event instanceof NavigationEnd ||
             event instanceof NavigationCancel ||
             event instanceof NavigationError
           ) {
-            this.loading.set(false);
+            this.loader.hide();
           }
         }),
       )
