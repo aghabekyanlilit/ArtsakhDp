@@ -1,0 +1,42 @@
+name: Test Deploy Pipeline
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.x'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Build Angular
+        run: |
+          cd src/Web/ClientApp
+          npm ci
+          npm run build -- --configuration production
+
+      - name: Publish
+        run: dotnet publish src/Web/Web.csproj -c Release -o ./publish
+
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_37648B2866CA4B36BC7670A8907B5B0C }}
+          tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_D22A214098F842AAAFE057B59EA6C960 }}
+          subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_D0519F66BC7C41DB8D902A0B411B494A }}
+
+      - name: Deploy to STAGING
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: 'artsakh-app'
+          slot-name: 'Production'   
+          package: ./publish
