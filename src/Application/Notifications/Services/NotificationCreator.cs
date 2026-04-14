@@ -43,7 +43,7 @@ public class NotificationCreator(
             .Select(u => new UserNotification(
                 u.User!.Id,
                 u.User.Email ?? string.Empty,
-                u.User.PhoneNumber ?? string.Empty,
+                u.User.UserName ?? string.Empty,
                 notification.Id))
             .ToHashSetAsync(cancellationToken);
 
