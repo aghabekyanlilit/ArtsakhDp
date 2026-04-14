@@ -18,10 +18,16 @@ jobs:
         with:
           node-version: '20'
 
+      # ✅ ADDED STEP (as you requested)
+      - name: Install Angular dependency fix
+        run: |
+          cd src/Web/ClientApp
+          npm install @angular/material-moment-adapter@18 moment --save
+
+      # ⚠️ NOTE: npm ci removed from Angular step (to avoid conflict)
       - name: Build Angular
         run: |
           cd src/Web/ClientApp
-          npm ci
           npm run build -- --configuration production
 
       - name: Publish
@@ -38,5 +44,5 @@ jobs:
         uses: azure/webapps-deploy@v3
         with:
           app-name: 'artsakh-app'
-          slot-name: 'Production'   
+          slot-name: 'Production'
           package: ./publish
