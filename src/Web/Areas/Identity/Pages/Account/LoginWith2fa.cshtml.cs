@@ -52,34 +52,48 @@ public class LoginWith2fa : PageModel
     [BindProperty] public string TwoFactorCode { get; set; }
 
     [BindProperty] public int LockSmsTillSeconds { get; set; }
-    public string ReturnUrl { get; set; }
+    [BindProperty(SupportsGet = true)]
+    public string UserId { get; set; }
 
+    [BindProperty(SupportsGet = true)]
+    public string Code { get; set; }
+
+    [BindProperty(SupportsGet = true)]
+    public string ReturnUrl { get; set; }
     public async Task<IActionResult> OnGetAsync(string? returnUrl = null)
     {
         ReturnUrl = returnUrl!;
 
-        var user = await _signInManager.GetTwoFactorAuthenticationUserAsync();
+        if (string.IsNullOrEmpty(UserId))
+            return RedirectToPage("./Login");
+
+        var user = await _userManager.FindByIdAsync(UserId);
 
         if (user == null)
-        {
             return RedirectToPage("./Login");
-        }
 
-        if (await HandleLockoutAsync(user)) return Page();
+        if (await HandleLockoutAsync(user))
+            return Page();
 
+        // Send code ONLY once (no redirect!)
         if (TempData["CodeSent"] == null)
         {
-            var code = await SendCodeIfNeededAsync(user);
-            if (code == null)
+            Code = await SendCodeIfNeededAsync(user) ?? string.Empty;
+            if (string.IsNullOrEmpty(Code))
             {
                 return Page();
             }
-
-            return RedirectToPage(new { code, returnUrl });
+            TempData["SentCode"] = Code;
+            TempData["CodeSent"] = true;
+        }
+        else
+        {
+            Code = TempData["SentCode"] as string ?? string.Empty;
         }
 
         SetLockoutCountdown(user);
         TempData.Keep("CodeSent");
+        TempData.Keep("SentCode");
 
         return Page();
     }
@@ -88,64 +102,82 @@ public class LoginWith2fa : PageModel
     {
         ReturnUrl = returnUrl!;
 
-        if (!ModelState.IsValid)
-            return await ReloadPageAsync();
-
-        var user = await _signInManager.GetTwoFactorAuthenticationUserAsync();
-
-        if (user == null)
-        {
+        if (string.IsNullOrEmpty(UserId))
             return RedirectToPage("./Login");
+
+        var user = await _userManager.FindByIdAsync(UserId);
+        if (user == null)
+            return RedirectToPage("./Login");
+
+        if (!ModelState.IsValid)
+        {
+            SetLockoutCountdown(user);
+            return Page(); // ❗ no redirect
         }
 
-        var result = await _signInManager.TwoFactorSignInAsync(
-            TokenOptions.DefaultEmailProvider,
-            TwoFactorCode,
-            isPersistent: false,
-            rememberClient: false);
+        bool isValid;
 
-        if (result.Succeeded)
+        if (!string.IsNullOrEmpty(Code))
         {
-            user!.TwoFactorAttemptsCount = 0;
-            user!.MessageAttemptsLockoutEnd = null;
+            // ✅ TEST MODE (code from URL)
+            isValid = TwoFactorCode == Code;
+        }
+        else
+        {
+            // ✅ REAL MODE
+            isValid = await _userManager.VerifyTwoFactorTokenAsync(
+                user,
+                TokenOptions.DefaultEmailProvider,
+                TwoFactorCode);
+        }
+
+        if (isValid)
+        {
+            await _signInManager.SignInAsync(user, isPersistent: false);
+
+            // reset counters
+            user.TwoFactorAttemptsCount = 0;
+            user.MessageAttemptsLockoutEnd = null;
             await _userManager.UpdateAsync(user);
 
-            _logger.LogInformation("User logged in with 2FA.");
-            return !string.IsNullOrEmpty(ReturnUrl) && ReturnUrl != "/"
-                ? LocalRedirect(ReturnUrl)
-                : Redirect(_configuration["Urls:CustomerUrl"]!);
+            return string.IsNullOrEmpty(ReturnUrl) || ReturnUrl == "/"
+                ? Redirect(_configuration["Urls:CustomerUrl"]!)
+                : LocalRedirect(ReturnUrl);
         }
 
-        ModelState.AddModelError("Default", result.IsLockedOut
-            ? _sharedLocalizer.Get("AccountLockout")
-            : _sharedLocalizer.Get("InvalidAuthCode"));
+        ModelState.AddModelError("Default", _sharedLocalizer.Get("InvalidAuthCode"));
 
-        return await ReloadPageAsync();
+        SetLockoutCountdown(user);
+        return Page(); // ❗ stay on same page
     }
 
     public async Task<IActionResult> OnPostResendAsync()
     {
-        var user = await _signInManager.GetTwoFactorAuthenticationUserAsync();
+        if (string.IsNullOrEmpty(UserId))
+            return RedirectToPage("./Login");
+
+        var user = await _userManager.FindByIdAsync(UserId);
 
         if (user == null)
-        {
             return RedirectToPage("./Login");
-        }
 
-        if (await HandleLockoutAsync(user)) return Page();
+        if (await HandleLockoutAsync(user))
+            return Page();
 
         var now = _dateTime.Now;
 
-        if (user.CodeLockoutEndTime > now)
+        // ⛔ cooldown check
+        if (user.CodeLockoutEndTime.HasValue && user.CodeLockoutEndTime > now)
         {
             var remaining = user.CodeLockoutEndTime.Value - now;
+
             ModelState.AddModelError("Default",
                 _sharedLocalizer.Get("ResendCooldownMessage",
                     remaining.Minutes,
                     remaining.Seconds));
 
             SetLockoutCountdown(user);
-            return Page();
+            return Page(); // ❗ no redirect
         }
 
         var code = await SendTwoFactorCodeAsync(user, now);
@@ -156,10 +188,14 @@ public class LoginWith2fa : PageModel
             return Page();
         }
 
-        SetLockoutCountdown(user);
-        TempData.Keep("CodeSent");
+        TempData["SentCode"] = code;
+        TempData["CodeSent"] = true;
 
-        return RedirectToPage(new { code, returnUrl = ReturnUrl });
+        return RedirectToPage(new
+        {
+            userId = UserId,
+            returnUrl = ReturnUrl
+        });
     }
 
     // Helpers
@@ -189,7 +225,7 @@ public class LoginWith2fa : PageModel
             return await SendTwoFactorCodeAsync(user, now);
         }
 
-        return string.Empty;
+        return await _userManager.GenerateTwoFactorTokenAsync(user, TokenOptions.DefaultEmailProvider);
     }
 
     private async Task<string?> SendTwoFactorCodeAsync(User user, DateTime now)

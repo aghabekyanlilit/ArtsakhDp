@@ -147,15 +147,6 @@ namespace ArtsakhApp.Web.Areas.Identity.Pages.Account
                 return Page();
             }
 
-            //var passwordValid = await _userManager.CheckPasswordAsync(user, Input.Password);
-            //if (!passwordValid)
-            //{
-            //    ModelState.AddModelError("Input.Password", _sharedLocalizer.Get(ValidationMessage.InvalidCredentials));
-            //    return Page();
-            //}
-
-
-
             var remoteIp = HttpContext.Connection.RemoteIpAddress?.ToString();
 
             if (!_employeeAccessSettings.TestMode && user.EmployeeProfile != null)
@@ -205,28 +196,12 @@ namespace ArtsakhApp.Web.Areas.Identity.Pages.Account
 
             if (result.RequiresTwoFactor)
             {
-                //if (user.CodeLockoutEndTime > _dateTime.Now)
-                //{
-                //    return RedirectToPage($"./LoginWith2fa", new { ReturnUrl = returnUrl });
-                //}
-
-                ////await _signInManager.SignInAsync(user, isPersistent: false, authenticationMethod: "TwoFactorUserId");
-                //var smsCode = await _userManager.GenerateTwoFactorTokenAsync(user, TokenOptions.DefaultEmailProvider);
-
-                //var (subject, plainText, htmlText) = TwoFactorEmailTemplate.Get(user.PreferredLanguage, smsCode);
-
-                //await _emailSenderService.SendEmailAsync(
-                //    user.Email!,
-                //    subject,
-                //    plainText,
-                //    htmlText
-                //);
-
-                //user.CodeLockoutEndTime = _dateTime.Now.AddMinutes(TwoFactorCodeSendLimitMinutes);
-                //await _userManager.UpdateAsync(user);
-
                 TempData.Remove("CodeSent");
-                return RedirectToPage($"./LoginWith2fa", new { ReturnUrl = returnUrl });
+                return RedirectToPage("./LoginWith2fa", new
+                {
+                    userId = user.Id,
+                    returnUrl
+                });
             }
 
             if (result.IsLockedOut)

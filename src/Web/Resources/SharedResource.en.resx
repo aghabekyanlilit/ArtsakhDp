@@ -245,12 +245,6 @@
   <data name="PasswordWeakStrength" xml:space="preserve">
     <value>Low password strength</value>
   </data>
-  <data name="PasswordMediumStrength" xml:space="preserve">
-    <value>Medium password strength</value>
-  </data>
-  <data name="PasswordStrongStrength" xml:space="preserve">
-    <value>High password strength</value>
-  </data>
   <data name="Required" xml:space="preserve">
     <value>Required</value>
   </data>
@@ -261,13 +255,13 @@
     <value>The username you entered is already in use.</value>
   </data>
   <data name="InvalidUsername" xml:space="preserve">
-    <value>Incorrect username</value>
+    <value>User name is invalid.</value>
   </data>
   <data name="InvalidCredentials" xml:space="preserve">
     <value>Incorrect login or password</value>
   </data>
   <data name="InvalidPasswordConfirm" xml:space="preserve">
-    <value>The passwords do not match</value>
+    <value>The new password and confirmation do not match.</value>
   </data>
   <data name="InvalidSocialCardFormat" xml:space="preserve">
     <value>The social service number must contain only 10 digits</value>
@@ -350,9 +344,6 @@
   <data name="DuplicateEmail" xml:space="preserve">
     <value>Email is already taken.</value>
   </data>
-  <data name="InvalidUserName" xml:space="preserve">
-    <value>User name is invalid.</value>
-  </data>
   <data name="InvalidEmail" xml:space="preserve">
     <value>Email is invalid.</value>
   </data>
@@ -410,11 +401,14 @@
   <data name="DeactivatedEmployeePasswordReset" xml:space="preserve">
     <value>Cannot reset password of a deactivated employee.</value>
   </data>
-  <data name="InvalidPasswordConfirm" xml:space="preserve">
-    <value>The new password and confirmation do not match.</value>
-  </data>
   <data name="CannotBeWhitespace" xml:space="preserve">
     <value>Field cannot contain only spaces</value>
+  </data>
+  <data name="PasswordMediumStrength" xml:space="preserve">
+    <value>Medium password strength</value>
+  </data>
+  <data name="PasswordStrongStrength" xml:space="preserve">
+    <value>High password strength</value>
   </data>
   <data name="EmailConfirmedSuccess" xml:space="preserve">
     <value>Email address confirmed successfully.</value>
@@ -425,4 +419,7 @@
   <data name="InvalidNameForSelectedLanguage" xml:space="preserve">
     <value>The name must contain only English letters.</value>
   </data>
-</root>
+  <data name="Code" xml:space="preserve">
+    <value>Code</value>
+  </data>
+</root>

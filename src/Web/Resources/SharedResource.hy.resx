@@ -244,12 +244,6 @@
   <data name="PasswordWeakStrength" xml:space="preserve">
     <value>Գաղտնաբառի հուսալիությունը թույլ է</value>
   </data>
-  <data name="PasswordMediumStrength" xml:space="preserve">
-    <value>Գաղտնաբառի հուսալիությունը միջին է</value>
-  </data>
-  <data name="PasswordStrongStrength" xml:space="preserve">
-    <value>Գաղտնաբառի հուսալիությունը բարձր է</value>
-  </data>
   <data name="Required" xml:space="preserve">
     <value>Դաշտը պարտադիր է</value>
   </data>
@@ -260,7 +254,7 @@
     <value>Ձեր մուտքագրած օգտանունն արդեն օգտագործվում է։</value>
   </data>
   <data name="InvalidUsername" xml:space="preserve">
-    <value>Անվավեր օգտանուն</value>
+    <value>Օգտագործողի անունը անվավեր է:</value>
   </data>
   <data name="InvalidCredentials" xml:space="preserve">
     <value>Սխալ մուտքանուն կամ գաղտնաբառ</value>
@@ -349,9 +343,6 @@
   <data name="DuplicateEmail" xml:space="preserve">
     <value>Էլեկտրոնային հասցեն արդեն զբաղված է:</value>
   </data>
-  <data name="InvalidUserName" xml:space="preserve">
-    <value>Օգտագործողի անունը անվավեր է:</value>
-  </data>
   <data name="InvalidEmail" xml:space="preserve">
     <value>Էլեկտրոնային հասցեն անվավեր է:</value>
   </data>
@@ -409,6 +400,12 @@
   <data name="DeactivatedEmployeePasswordReset" xml:space="preserve">
     <value>Այս օգտատիրոջ գաղտնաբառի վերականգնումը հնարավոր չէ, քանի որ նա ապաակտիվացված է:</value>
   </data>
+  <data name="PasswordMediumStrength" xml:space="preserve">
+    <value>Գաղտնաբառի հուսալիությունը միջին է</value>
+  </data>
+  <data name="PasswordStrongStrength" xml:space="preserve">
+    <value>Գաղտնաբառի հուսալիությունը բարձր է</value>
+  </data>
   <data name="EmailConfirmedSuccess" xml:space="preserve">
     <value>Էլ. հասցեն հաջողությամբ հաստատվել է:</value>
   </data>
@@ -417,5 +414,8 @@
   </data>
   <data name="InvalidNameForSelectedLanguage" xml:space="preserve">
     <value>Անունը պետք է պարունակի միայն հայերեն տառեր:</value>
+  </data>
+  <data name="Code" xml:space="preserve">
+    <value>Կոդ</value>
   </data>
 </root>

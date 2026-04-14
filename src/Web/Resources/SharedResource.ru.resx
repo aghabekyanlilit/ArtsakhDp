@@ -243,12 +243,6 @@
   <data name="PasswordWeakStrength" xml:space="preserve">
     <value>Низкая надёжность пароля</value>
   </data>
-  <data name="PasswordMediumStrength" xml:space="preserve">
-    <value>Средняя надёжность пароля</value>
-  </data>
-  <data name="PasswordStrongStrength" xml:space="preserve">
-    <value>Высокая надёжность пароля</value>
-  </data>
   <data name="Required" xml:space="preserve">
     <value>Обязательное поле</value>
   </data>
@@ -259,16 +253,13 @@
     <value>Введённое имя пользователя уже используется</value>
   </data>
   <data name="InvalidUsername" xml:space="preserve">
-    <value>Неверное имя пользователя</value>
+    <value>Некорректное имя пользователя.</value>
   </data>
   <data name="InvalidCredentials" xml:space="preserve">
     <value>Неверный логин или пароль</value>
   </data>
   <data name="InvalidPasswordConfirm" xml:space="preserve">
     <value>Новый пароль и подтверждение не совпадают.</value>
-  </data>
-  <data name="CannotBeWhitespace" xml:space="preserve">
-    <value>Поле не может содержать только пробелы</value>
   </data>
   <data name="InvalidSocialCardFormat" xml:space="preserve">
     <value>Номерной знак общественных услуг должен содержать только 10 цифр</value>
@@ -351,9 +342,6 @@
   <data name="DuplicateEmail" xml:space="preserve">
     <value>Электронная почта уже занята.</value>
   </data>
-  <data name="InvalidUserName" xml:space="preserve">
-    <value>Некорректное имя пользователя.</value>
-  </data>
   <data name="InvalidEmail" xml:space="preserve">
     <value>Некорректный адрес электронной почты.</value>
   </data>
@@ -411,6 +399,15 @@
   <data name="DeactivatedEmployeePasswordReset" xml:space="preserve">
     <value>Невозможно сбросить пароль деактивированного сотрудника.</value>
   </data>
+  <data name="CannotBeWhitespace" xml:space="preserve">
+    <value>Поле не может содержать только пробелы</value>
+  </data>
+  <data name="PasswordMediumStrength" xml:space="preserve">
+    <value>Средняя надёжность пароля</value>
+  </data>
+  <data name="PasswordStrongStrength" xml:space="preserve">
+    <value>Высокая надёжность пароля</value>
+  </data>
   <data name="EmailConfirmedSuccess" xml:space="preserve">
     <value>Электронная почта успешно подтверждена.</value>
   </data>
@@ -419,5 +416,8 @@
   </data>
   <data name="InvalidNameForSelectedLanguage" xml:space="preserve">
     <value>Имя должно содержать только русские буквы.</value>
+  </data>
+  <data name="Code" xml:space="preserve">
+    <value>Код</value>
   </data>
 </root>

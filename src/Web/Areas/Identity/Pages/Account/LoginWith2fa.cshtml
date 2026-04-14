@@ -24,6 +24,17 @@
                 <span asp-validation-for="TwoFactorCode" class="error-message"></span>
             </div>
 
+            <input type="hidden" asp-for="UserId" />
+            <input type="hidden" asp-for="ReturnUrl" />
+            <input type="hidden" asp-for="Code" />
+
+            @if (!string.IsNullOrEmpty(Model.Code))
+            {
+                <div class="test-code">
+                    @Localizer.Get("Code"): <span>@Model.Code</span>
+                </div>
+            }
+
             @if (ViewData.ModelState["Default"]?.Errors.Count > 0)
             {
                 <div style="color: #dc3545;">
@@ -39,6 +50,9 @@
         <!-- Resend form - must be separate -->
         <div class="flex-center">
             <form method="post" asp-page-handler="Resend" id="resendForm">
+                <input type="hidden" asp-for="UserId" />
+                <input type="hidden" asp-for="ReturnUrl" />
+                <input type="hidden" asp-for="Code" />
                 <button id="resendCodeBtn"
                         type="submit"
                         class="text-button"

@@ -253,13 +253,13 @@
     <value />
   </data>
   <data name="InvalidUsername" xml:space="preserve">
-    <value>Incorrect username</value>
+    <value />
   </data>
   <data name="InvalidCredentials" xml:space="preserve">
     <value>Incorrect login or password</value>
   </data>
   <data name="InvalidPasswordConfirm" xml:space="preserve">
-    <value />
+    <value>The new password and confirmation do not match.</value>
   </data>
   <data name="InvalidSocialCardFormat" xml:space="preserve">
     <value />
@@ -342,9 +342,6 @@
   <data name="DuplicateEmail" xml:space="preserve">
     <value />
   </data>
-  <data name="InvalidUserName" xml:space="preserve">
-    <value />
-  </data>
   <data name="InvalidEmail" xml:space="preserve">
     <value />
   </data>
@@ -402,10 +399,10 @@
   <data name="DeactivatedEmployeePasswordReset" xml:space="preserve">
     <value>Cannot reset password of a deactivated employee.</value>
   </data>
-  <data name="InvalidPasswordConfirm" xml:space="preserve">
-    <value>The new password and confirmation do not match.</value>
-  </data>
   <data name="CannotBeWhitespace" xml:space="preserve">
     <value>Դաշտը չի կարող պարունակել միայն բացատներ</value>
+  </data>
+  <data name="Code" xml:space="preserve">
+    <value />
   </data>
 </root>
