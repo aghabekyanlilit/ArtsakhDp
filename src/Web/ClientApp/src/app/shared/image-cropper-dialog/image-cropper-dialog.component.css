@@ -25,3 +25,8 @@ mat-dialog-content {
     max-height: 60vh;
   }
 }
+
+img {
+  max-width: 500px!important;
+  max-height: 500px!important;
+}

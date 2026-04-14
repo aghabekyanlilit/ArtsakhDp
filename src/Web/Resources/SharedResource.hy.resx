@@ -415,6 +415,9 @@
   <data name="InvalidNameForSelectedLanguage" xml:space="preserve">
     <value>Անունը պետք է պարունակի միայն հայերեն տառեր:</value>
   </data>
+  <data name="CannotBeWhitespace" xml:space="preserve">
+    <value>Դաշտը չի կարող պարունակել միայն բացատներ</value>
+  </data>
   <data name="Code" xml:space="preserve">
     <value>Կոդ</value>
   </data>

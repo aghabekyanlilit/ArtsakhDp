@@ -1,36 +1,72 @@
-<span matDialogTitle>
+<span class="mat-headline-medium m-0" matDialogTitle>
   {{ 'account.changePasswordTitle' | translate }}
 </span>
 <form [formGroup]="formGroup" (ngSubmit)="onSubmit()" *ngIf="formGroup">
   <mat-dialog-content class="flex-column gap-20">
     <div class="mat-body-large">{{ 'account.verificationInfo' | translate }}</div>
-    <div class="flex-column gap-16">
-      <mat-form-field appearance="outline" class="w-100">
+    <div class="flex-column gap-10">
+      <mat-form-field appearance="outline" class="w-100 m-0">
         <mat-label>{{ 'account.verificationCode' | translate }}</mat-label>
         <input matInput formControlName="code" />
+        <mat-error *ngIf="formGroup.get('code')?.hasError('required')">
+          {{ 'validationMessages.required' | translate }}
+        </mat-error>
+        <mat-error
+          *ngIf="
+            !formGroup.get('code')?.hasError('required') &&
+            formGroup.get('code')?.hasError('whitespace')
+          "
+        >
+          {{ 'validationMessages.whitespace' | translate }}
+        </mat-error>
+        <mat-error
+          *ngIf="
+            !formGroup.get('code')?.hasError('required') &&
+            !formGroup.get('code')?.hasError('whitespace') &&
+            formGroup.get('code')?.hasError('pattern')
+          "
+        >
+          {{ 'validationMessages.digitsOnly' | translate }}
+        </mat-error>
+        <mat-error
+          *ngIf="
+            !formGroup.get('code')?.hasError('required') &&
+            !formGroup.get('code')?.hasError('whitespace') &&
+            !formGroup.get('code')?.hasError('pattern') &&
+            (formGroup.get('code')?.hasError('minlength') ||
+              formGroup.get('code')?.hasError('maxlength'))
+          "
+        >
+          {{ 'validationMessages.length' | translate: { length: 6 } }}
+        </mat-error>
       </mat-form-field>
-      <div *ngIf="code" class="mat-body-medium">
-        {{ 'account.verificationCode' | translate }}: {{ code }}
+      <div class="padding-left-10">
+        <div *ngIf="code" class="mat-body-medium">
+          {{ 'account.verificationCode' | translate }}: {{ code }}
+        </div>
+        <div *ngIf="timer > 0" class="timer-text mat-body-medium">
+          {{ 'account.validCodePrefix' | translate }} {{ formattedTimer }}
+        </div>
       </div>
-      <div class="flex-column align-center gap-4">
-        <div class="mat-body-small">{{ 'account.didntGetCode' | translate }}</div>
+      <div class="mt-8">
         <button
           mat-button
           color="primary"
           type="button"
           (click)="resend()"
-          [disabled]="resendDisabled || isLoading"
+          [disabled]="timer > 0 || isLoading"
         >
           {{ 'account.resend' | translate }}
-          <span *ngIf="remainingTime">({{ remainingTime }})</span>
         </button>
       </div>
     </div>
   </mat-dialog-content>
-  <mat-dialog-actions>
-    <button mat-button (click)="onNoClick()">{{ 'cancel' | translate }}</button>
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" (click)="onNoClick()" [disabled]="isLoading">
+      {{ 'cancel' | translate }}
+    </button>
     <button mat-flat-button class="bg-gradient" type="submit" [disabled]="isLoading">
-      {{ 'save' | translate }}
+      {{ 'confirm' | translate }}
     </button>
   </mat-dialog-actions>
 </form>

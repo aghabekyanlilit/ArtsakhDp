@@ -26,11 +26,37 @@ export interface ImageCropperDialogData {
 export class ImageCropperDialogComponent {
   croppedImage: Blob | null = null;
   loading = true;
+  format: 'png' | 'jpeg' | 'webp' | 'bmp' | 'ico' = 'png';
 
   constructor(
     public dialogRef: MatDialogRef<ImageCropperDialogComponent>,
     @Inject(MAT_DIALOG_DATA) public data: ImageCropperDialogData
-  ) {}
+  ) {
+    this.detectFormat();
+  }
+
+  private detectFormat() {
+    let fileName = '';
+    if (this.data.imageFile) {
+      fileName = this.data.imageFile.name;
+    } else if (this.data.imageChangedEvent) {
+      const input = this.data.imageChangedEvent.target as HTMLInputElement;
+      if (input.files && input.files[0]) {
+        fileName = input.files[0].name;
+      }
+    }
+
+    if (fileName) {
+      const extension = fileName.split('.').pop()?.toLowerCase();
+      if (extension === 'jpg' || extension === 'jpeg') {
+        this.format = 'jpeg';
+      } else if (extension === 'webp') {
+        this.format = 'webp';
+      } else if (extension === 'png') {
+        this.format = 'png';
+      }
+    }
+  }
 
   imageCropped(event: ImageCroppedEvent) {
     if (event.blob) {

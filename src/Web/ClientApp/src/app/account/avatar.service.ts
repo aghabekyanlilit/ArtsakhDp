@@ -24,6 +24,8 @@ export class AvatarService {
 
   uploadProfilePhoto(event: any): void {
     if (event.target.files && event.target.files[0]) {
+      if (!this.#validateFile(event.target.files[0])) return;
+
       const dialogRef = this.#dialog.open(ImageCropperDialogComponent, {
         data: { imageChangedEvent: event },
         maxWidth: '95vw',
@@ -32,8 +34,9 @@ export class AvatarService {
 
       dialogRef.afterClosed().subscribe((croppedBlob: Blob) => {
         if (croppedBlob) {
+          const extension = croppedBlob.type.split('/')[1] || 'png';
           const formData = new FormData();
-          formData.append('file', croppedBlob, 'profile-photo.png');
+          formData.append('file', croppedBlob, `profile-photo.${extension}`);
 
           this.#http.post<FileMetadataResponse>('/api/ProfilePhoto', formData).pipe(
             takeUntil(this._onDestroy),
@@ -53,6 +56,8 @@ export class AvatarService {
 
   changeProfilePhoto(event: any): void {
     if (event.target.files && event.target.files[0]) {
+      if (!this.#validateFile(event.target.files[0])) return;
+
       const dialogRef = this.#dialog.open(ImageCropperDialogComponent, {
         data: { imageChangedEvent: event },
         maxWidth: '95vw',
@@ -61,8 +66,9 @@ export class AvatarService {
 
       dialogRef.afterClosed().subscribe((croppedBlob: Blob) => {
         if (croppedBlob) {
+          const extension = croppedBlob.type.split('/')[1] || 'png';
           const formData = new FormData();
-          formData.append('file', croppedBlob, 'profile-photo.png');
+          formData.append('file', croppedBlob, `profile-photo.${extension}`);
 
           this.#http.put<FileMetadataResponse>('/api/ProfilePhoto', formData).pipe(
             takeUntil(this._onDestroy),
@@ -78,6 +84,38 @@ export class AvatarService {
         }
       });
     }
+  }
+
+  deleteProfilePhoto(): void {
+    this.#http.delete('/api/ProfilePhoto').pipe(
+      takeUntil(this._onDestroy),
+      tap(() => {
+        this.imageUrl.set(null);
+        this.#snackbar.success(this.#translate.instant('messages.actionSucceeded'));
+      }),
+      catchError(err => {
+        this.#snackbar.error(this.#translate.instant('messages.actionFailed'));
+        return EMPTY;
+      })
+    ).subscribe();
+  }
+
+  #validateFile(file: File): boolean {
+    const allowedExtensions = ['jpg', 'jpeg', 'png', 'webp'];
+    const maxSizeMB = 5;
+    const extension = file.name.split('.').pop()?.toLowerCase() || '';
+
+    if (!allowedExtensions.includes(extension)) {
+      this.#snackbar.error(this.#translate.instant('messages.unsupportedFileFormat'));
+      return false;
+    }
+
+    if (file.size > maxSizeMB * 1024 * 1024) {
+      this.#snackbar.error(this.#translate.instant('messages.fileTooLarge'));
+      return false;
+    }
+
+    return true;
   }
 
   loadProfilePhoto() {

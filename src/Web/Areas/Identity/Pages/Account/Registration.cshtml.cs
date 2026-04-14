@@ -26,6 +26,8 @@ public class RegistrationModel
         ErrorMessageResourceName = ValidationMessage.Required)]
     [MaxLength(50, ErrorMessageResourceType = typeof(SharedResource),
         ErrorMessageResourceName = ValidationMessage.MaxLength50)]
+    [RegularExpression(@"^(?!\s*$).+", ErrorMessageResourceType = typeof(SharedResource),
+        ErrorMessageResourceName = ValidationMessage.CannotBeWhitespace)]
     /*[RegularExpression(@"^[Ա-Ֆա-ֆև \-]*$", ErrorMessage = ValidationMessage.ArmLetters)]*/
     public string FirstName { set; get; }
 
@@ -33,6 +35,8 @@ public class RegistrationModel
         ErrorMessageResourceName = ValidationMessage.Required)]
     [MaxLength(50, ErrorMessageResourceType = typeof(SharedResource),
         ErrorMessageResourceName = ValidationMessage.MaxLength50)]
+    [RegularExpression(@"^(?!\s*$).+", ErrorMessageResourceType = typeof(SharedResource),
+        ErrorMessageResourceName = ValidationMessage.CannotBeWhitespace)]
     /*[RegularExpression(@"^[Ա-Ֆա-ֆև \-]*$", ErrorMessage = ValidationMessage.ArmLetters)]*/
     public string LastName { set; get; }
 
@@ -40,6 +44,8 @@ public class RegistrationModel
         ErrorMessageResourceName = ValidationMessage.Required)]
     [MaxLength(50, ErrorMessageResourceType = typeof(SharedResource),
         ErrorMessageResourceName = ValidationMessage.MaxLength50)]
+    [RegularExpression(@"^(?!\s*$).+", ErrorMessageResourceType = typeof(SharedResource),
+        ErrorMessageResourceName = ValidationMessage.CannotBeWhitespace)]
     /*[RegularExpression(@"^[Ա-Ֆա-ֆև \-]*$", ErrorMessage = ValidationMessage.ArmLetters)]*/
     public string MiddleName { set; get; }
 

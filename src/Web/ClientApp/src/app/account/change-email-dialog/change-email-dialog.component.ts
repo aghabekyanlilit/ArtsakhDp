@@ -25,7 +25,6 @@ import { VerifyEmailComponent } from './verify-email/verify-email.component';
 import { OidcSecurityService } from 'angular-auth-oidc-client';
 import { ValidationPatterns } from '../../core/constants/validation-patterns';
 
-
 @Component({
   selector: 'app-change-contact-info-dialog',
   standalone: true,
@@ -58,12 +57,15 @@ export class ChangeEmailDialogComponent implements OnInit {
 
   ngOnInit(): void {
     this.buildForm();
-    this.formGroup.get('email')?.valueChanges.pipe(takeUntil(this._onDestroy)).subscribe(() => {
-      if (this.formGroup.get('email')?.hasError('serverError')) {
-        this.formGroup.get('email')?.setErrors(null);
-        this.formGroup.get('email')?.updateValueAndValidity({ emitEvent: false });
-      }
-    });
+    this.formGroup
+      .get('email')
+      ?.valueChanges.pipe(takeUntil(this._onDestroy))
+      .subscribe(() => {
+        if (this.formGroup.get('email')?.hasError('serverError')) {
+          this.formGroup.get('email')?.setErrors(null);
+          this.formGroup.get('email')?.updateValueAndValidity({ emitEvent: false });
+        }
+      });
   }
 
   buildForm(): any {
@@ -73,12 +75,11 @@ export class ChangeEmailDialogComponent implements OnInit {
         [
           Validators.required,
           Validators.maxLength(254),
-          Validators.pattern(ValidationPatterns.EMAIl),
+          Validators.pattern(ValidationPatterns.EMAIL),
         ],
       ],
     });
   }
-
 
   onSubmit() {
     if (this.formGroup.invalid) {
@@ -108,7 +109,7 @@ export class ChangeEmailDialogComponent implements OnInit {
               data: {
                 requestEmailChangeVerificationCommand: command,
                 newEmail: command.newEmail,
-                code: res.value?.code
+                code: res.value?.code,
               },
               disableClose: true,
             });
@@ -117,7 +118,10 @@ export class ChangeEmailDialogComponent implements OnInit {
         catchError((err) => {
           this.isLoading = false;
           const errorData = err.error || err;
-          this.#serverErrorHandler.handleServerError(errorData.metadata || errorData.errors, this.formGroup);
+          this.#serverErrorHandler.handleServerError(
+            errorData.metadata || errorData.errors,
+            this.formGroup,
+          );
           const errorCode = errorData.code || 'UNKNOWN_ERROR';
           this.#snackbar.error(this.#translate.instant('serverErrors.' + errorCode));
           return EMPTY;
