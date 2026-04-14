@@ -8,6 +8,7 @@ using ArtsakhApp.Infrastructure.Middleware;
 using ArtsakhApp.Web;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Localization;
+using Microsoft.Extensions.FileProviders;
 using OfficeOpenXml;
 using OpenIddict.Validation.AspNetCore;
 using Serilog;
@@ -23,29 +24,25 @@ Log.Logger = new LoggerConfiguration()
 builder.Services.AddLogging(loggingBuilder =>
     loggingBuilder.AddSerilog(dispose: true));
 
-
 var configuration = builder.BuildConfiguration();
 
 builder.AddApplicationServices(configuration);
 builder.AddInfrastructureServices(configuration);
 builder.AddWebServices(configuration);
-
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAll", policy =>
     {
-        policy.SetIsOriginAllowed(origin => origin.StartsWith("https://localhost"))
-              .AllowAnyHeader()
-              .AllowAnyMethod()
-              .AllowCredentials();
+        policy.AllowAnyHeader()
+            .AllowAnyMethod()
+            .AllowCredentials()
+            .SetIsOriginAllowed(_ => true);
     });
 });
 
 ExcelPackage.License.SetNonCommercialOrganization("ArtsakhAppProject");
 
 var app = builder.Build();
-
-app.UseCors("AllowAll");
 
 if (!app.Environment.IsDevelopment())
 {
@@ -58,9 +55,6 @@ if (!app.Environment.IsDevelopment())
     });
 
 }
-
-app.UseHealthChecks("/health");
-app.UseHttpsRedirection();
 
 var supportedCultures = new[] { "en", "ru", "hy" };
 
@@ -77,17 +71,32 @@ app.UseRequestLocalization(new RequestLocalizationOptions
     }
 });
 
-var options = new DefaultFilesOptions();
-options.DefaultFileNames.Clear();
-options.DefaultFileNames.Add("index.html");
-app.UseDefaultFiles(options);
+app.UseHealthChecks("/health");
+app.UseHttpsRedirection();
 
-app.UseStaticFiles(new StaticFileOptions
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
+if (app.Environment.IsProduction())
 {
-    FileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(
-        Path.Combine(builder.Environment.ContentRootPath, "wwwroot")),
-    RequestPath = ""
-});
+    var browserPath = Path.Combine(app.Environment.WebRootPath!, "browser");
+
+    app.UseDefaultFiles(new DefaultFilesOptions
+    {
+        FileProvider = new PhysicalFileProvider(browserPath),
+        DefaultFileNames = { "index.html" }
+    });
+
+    app.UseStaticFiles(new StaticFileOptions
+    {
+        FileProvider = new PhysicalFileProvider(browserPath),
+        RequestPath = ""
+    });
+}
+
+
+app.UseRouting();
+app.UseCors("AllowAll");
 
 app.UseSwaggerUi(settings =>
 {
@@ -95,19 +104,19 @@ app.UseSwaggerUi(settings =>
     settings.DocumentPath = "/api/specification.json";
 });
 
-
 app.UseExceptionHandler(options => { });
 
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.UseEmployeeIpRestriction();
+app.UseOpenApi(); // serves /swagger/v1/swagger.json (runtime)
+//app.UseEmployeeIpRestriction();
 
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller}/{action=Index}/{id?}");
 
-app.MapFallbackToFile("index.html");
+app.MapFallbackToFile(app.Environment.IsProduction() ? "browser/index.html" : "index.html");
 
 await app.InitialiseDatabaseAsync();
 

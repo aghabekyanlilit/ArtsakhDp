@@ -78,10 +78,10 @@ public class EmployeeIpRestrictionMiddleware
     }
 }
 
-public static class EmployeeIpRestrictionMiddlewareExtensions
-{
-    public static IApplicationBuilder UseEmployeeIpRestriction(this IApplicationBuilder builder)
-    {
-        return builder.UseMiddleware<EmployeeIpRestrictionMiddleware>();
-    }
-}
+//public static class EmployeeIpRestrictionMiddlewareExtensions
+//{
+//    public static IApplicationBuilder UseEmployeeIpRestriction(this IApplicationBuilder builder)
+//    {
+//        return builder.UseMiddleware<EmployeeIpRestrictionMiddleware>();
+//    }
+//}
