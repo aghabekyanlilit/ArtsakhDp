@@ -24,7 +24,7 @@ import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, filter, map, switchMap, tap } from 'rxjs/operators';
-import { concatMap, debounceTime, distinctUntilChanged, finalize, throwError } from 'rxjs';
+import { concatMap, debounceTime, distinctUntilChanged, finalize, of, throwError } from 'rxjs';
 import { AddressFormComponent } from '../../../shared/address-form/address-form.component';
 import { MatOption } from '@angular/material/autocomplete';
 import { MatSelect } from '@angular/material/select';
@@ -41,6 +41,7 @@ import { getActionType } from '../change-status/getActionType';
 import { LoaderComponent } from '../../../shared/loader/loader.component';
 import { MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { SnackbarService } from '../../../core/services/snackbar.service';
+import { MatTooltip } from '@angular/material/tooltip';
 import { VerificationStatusComponent } from '../../../shared/verification-status/verification-status.component';
 import { EmptyViewComponent } from '../../../shared/empty-view/empty-view.component';
 import { AppConstants } from '../../../core/constants/app.constants';
@@ -83,6 +84,7 @@ import { UserStateService } from '../../../core/services/user-state.service';
     VerificationStatusComponent,
     EmptyViewComponent,
     NgClass,
+    MatTooltip,
   ],
   templateUrl: './buildings.component.html',
   styleUrl: './buildings.component.css',
@@ -116,7 +118,7 @@ export class BuildingsComponent implements OnInit {
   protected readonly ActionType = ActionType;
   protected readonly InformationType = InformationType;
   filterForm: FormGroup;
-  isLoading = false;
+  isLoading = signal<boolean>(false);
   length = 100;
   pageSize = AppConstants.DefaultPageSize;
   pageIndex = 0;
@@ -150,7 +152,6 @@ export class BuildingsComponent implements OnInit {
         takeUntilDestroyed(this.destroyRef),
         map((data: any) => data.paginatedList as PaginatedListOfBuildingInfoResponse),
         tap((data) => {
-          this.isLoading = true;
           const queryParams = Object.assign(
             new GetBuildingsQuery(),
             this.activatedRoute.snapshot.queryParams,
@@ -165,15 +166,14 @@ export class BuildingsComponent implements OnInit {
 
           this.pageIndex = data.pageNumber - 1;
           this.length = data.totalCount;
-          this.isLoading = false;
         }),
-        finalize(() => (this.isLoading = false)),
       )
-      .subscribe();
+      .subscribe({
+        error: () => this.isLoading.set(false),
+      });
   }
 
   onTabChange(event: any) {
-    this.isLoading = true;
     const status = this.statusTabs.find((x) => x.tab === event).status;
 
     this.router.navigate([], {
@@ -186,7 +186,6 @@ export class BuildingsComponent implements OnInit {
   }
 
   onPageChange(event: PageEvent) {
-    this.isLoading = true;
     this.pageIndex = event.pageIndex;
     this.pageSize = event.pageSize;
 
@@ -199,7 +198,6 @@ export class BuildingsComponent implements OnInit {
       },
       queryParamsHandling: 'merge',
     });
-    this.isLoading = false;
   }
 
   buildFilterForm() {
@@ -237,7 +235,6 @@ export class BuildingsComponent implements OnInit {
             queryParams: queryParams,
           });
         }),
-        finalize(() => (this.isLoading = false)),
       )
       .subscribe();
   }
@@ -255,7 +252,7 @@ export class BuildingsComponent implements OnInit {
   }
 
   showDetails(building: BuildingInfoResponse) {
-    this.isLoading = true;
+    this.isLoading.set(true);
 
     this.lostProperties
       .getBuildingById(building.id)
@@ -267,7 +264,7 @@ export class BuildingsComponent implements OnInit {
           buildingData.propertyData = res;
           return buildingData;
         }),
-        tap(() => (this.isLoading = false)),
+        tap(() => this.isLoading.set(false)),
         switchMap((buildingData) =>
           this.dialog
             .open(PropertyDetailsDialogComponent, {
@@ -378,7 +375,7 @@ export class BuildingsComponent implements OnInit {
   }
 
   exportBuildings() {
-    this.isLoading = true;
+    this.isLoading.set(true);
     const queryParams = this.activatedRoute.snapshot.queryParams;
     let query = Object.assign(new GetBuildingsQuery(), queryParams);
 
@@ -401,7 +398,7 @@ export class BuildingsComponent implements OnInit {
           this.snackbar.error(this.translate.instant('messages.fileDownloadFailed'));
           return throwError(() => res);
         }),
-        finalize(() => (this.isLoading = false)),
+        finalize(() => this.isLoading.set(false)),
       )
       .subscribe();
   }

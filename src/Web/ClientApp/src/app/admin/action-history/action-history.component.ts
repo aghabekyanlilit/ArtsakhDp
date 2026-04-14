@@ -1,5 +1,5 @@
 import { Component, DestroyRef, inject, OnInit, signal, ViewChild } from '@angular/core';
-import { DatePipe, formatDate, NgClass, NgForOf } from '@angular/common';
+import { DatePipe, formatDate, NgClass, NgForOf, NgTemplateOutlet } from '@angular/common';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatTableModule } from '@angular/material/table';
 import {
@@ -28,14 +28,15 @@ import {
   PaginatedListOfActionHistoryResponse,
 } from '../../web-api-client';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { map, tap } from 'rxjs/operators';
-import { debounceTime, distinctUntilChanged, finalize } from 'rxjs';
+import { map, switchMap, tap } from 'rxjs/operators';
+import { debounceTime, delay, distinctUntilChanged, finalize, of } from 'rxjs';
 import { GetActionHistoryQuery } from './action-history.service';
 import { EmptyViewComponent } from '../../shared/empty-view/empty-view.component';
 import { AppConstants } from '../../core/constants/app.constants';
 import { CopyContentComponent } from '../../shared/copy-content/copy-content.component';
 import { LanguageSupportService } from '../../core/services/language-support.service';
 import { FilterUtils } from '../../core/utils/filter-utils';
+import { PageLoaderComponent } from '../../shared/page-loader/page-loader.component';
 
 @Component({
   selector: 'app-action-history',
@@ -67,18 +68,15 @@ import { FilterUtils } from '../../core/utils/filter-utils';
     MatInputModule,
     CopyContentComponent,
     NgClass,
+    PageLoaderComponent,
+    NgTemplateOutlet,
   ],
   templateUrl: './action-history.component.html',
   styleUrl: './action-history.component.css',
-  providers: [
-    DatePipe,
-  ],
+  providers: [DatePipe],
 })
 export class ActionHistoryComponent implements OnInit {
-  constructor(
-    private _languageService: LanguageSupportService,
-  ) {
-  }
+  constructor(private _languageService: LanguageSupportService) {}
   private destroyRef = inject(DestroyRef);
   private activatedRoute = inject(ActivatedRoute);
   private router = inject(Router);
@@ -104,6 +102,7 @@ export class ActionHistoryComponent implements OnInit {
   eventTypes = Object.keys(HistoryEventType).filter((key) => !isNaN(Number(key)));
 
   ngOnInit() {
+    this.isLoading.set(true);
     this.buildFilterForm();
     this.subscribeToFilter();
     this.activatedRoute.data
@@ -111,18 +110,26 @@ export class ActionHistoryComponent implements OnInit {
         takeUntilDestroyed(this.destroyRef),
         map((data: any) => data.paginatedList as PaginatedListOfActionHistoryResponse),
         tap((data) => {
-          this.isLoading.set(true);
           this.dataSource.set(data.items);
 
           const queryParams = this.activatedRoute.snapshot.queryParams;
           this.patchQueryParams(Object.assign(new GetActionHistoryQuery(), queryParams));
           this.pageIndex = data.pageNumber - 1;
           this.length = data.totalCount;
-          this.isLoading.set(false);
         }),
-        finalize(() => this.isLoading.set(false)),
+        switchMap((data) => {
+          if (this.isLoading()) {
+            return of(data).pipe(
+              delay(1000),
+              tap(() => this.isLoading.set(false)),
+            );
+          }
+          return of(data);
+        }),
       )
-      .subscribe();
+      .subscribe({
+        error: () => this.isLoading.set(false),
+      });
   }
 
   buildFilterForm() {
@@ -139,7 +146,6 @@ export class ActionHistoryComponent implements OnInit {
   }
 
   onPageChange(event: PageEvent) {
-    this.isLoading.set(true);
     this.pageIndex = event.pageIndex;
     this.pageSize = event.pageSize;
 
@@ -151,7 +157,6 @@ export class ActionHistoryComponent implements OnInit {
       },
       queryParamsHandling: 'merge',
     });
-    this.isLoading.set(false);
   }
 
   subscribeToFilter() {
@@ -187,7 +192,6 @@ export class ActionHistoryComponent implements OnInit {
 
           if (isSame) return;
 
-          this.isLoading.set(true);
           this.router.navigate([], {
             relativeTo: this.activatedRoute,
             queryParams: {

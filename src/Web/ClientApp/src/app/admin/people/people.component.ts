@@ -16,7 +16,8 @@ import { DatePipe, formatDate, NgClass, NgForOf, NgIf, NgTemplateOutlet } from '
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
-import { concatMap, debounceTime, filter, finalize, Subject, takeUntil, throwError } from 'rxjs';
+import { concatMap, debounceTime, delay, filter, finalize, of, Subject, takeUntil, throwError } from 'rxjs';
+import { PageLoaderComponent } from '../../shared/page-loader/page-loader.component';
 import {
   DisableUserCommand,
   IdentityDocumentType,
@@ -102,6 +103,8 @@ export interface StatusTab {
     MatDateRangePicker,
     MatStartDate,
     MatEndDate,
+    PageLoaderComponent,
+    NgTemplateOutlet,
   ],
   templateUrl: './people.component.html',
   styleUrl: './people.component.css',
@@ -183,7 +186,6 @@ export class PeopleComponent implements OnInit {
   pageEvent: PageEvent;
 
   handlePageEvent(e: PageEvent) {
-    this.isLoading.set(true);
     this.pageEvent = e;
     this.length = e.length;
     this.pageSize = e.pageSize;
@@ -198,22 +200,19 @@ export class PeopleComponent implements OnInit {
       },
       queryParamsHandling: 'merge', // merge with existing query params
     });
-    this.isLoading.set(false);
   }
 
   onTabChange(event: any) {
-    this.isLoading.set(true);
     const status = this.statusTabs.find((x) => x.tab === event).status;
 
     this.#router.navigate(['admin/people'], {
       queryParams: { status },
       queryParamsHandling: 'merge',
     });
-
-    this.isLoading.set(false);
   }
 
   ngOnInit() {
+    this.isLoading.set(true);
     this.columnDefinitions = this.#tableSettings.applyColumnVisibility(
       'admin-people',
       this.columnDefinitions,
@@ -239,8 +238,19 @@ export class PeopleComponent implements OnInit {
           this.pageIndex = data.pageNumber - 1;
           this.length = data.totalCount;
         }),
+        switchMap((data) => {
+          if (this.isLoading()) {
+            return of(data).pipe(
+              delay(1000),
+              tap(() => this.isLoading.set(false)),
+            );
+          }
+          return of(data);
+        }),
       )
-      .subscribe();
+      .subscribe({
+        error: () => this.isLoading.set(false),
+      });
   }
 
   checkQueryParams(query: any) {
@@ -311,7 +321,6 @@ export class PeopleComponent implements OnInit {
           });
 
           if (isSame) return;
-          this.isLoading.set(true);
           delete queryParams.address;
 
           this.#router.navigate([], {
@@ -319,7 +328,6 @@ export class PeopleComponent implements OnInit {
             queryParams: queryParams,
             queryParamsHandling: 'merge',
           });
-          this.isLoading.set(false);
         }),
       )
       .subscribe();

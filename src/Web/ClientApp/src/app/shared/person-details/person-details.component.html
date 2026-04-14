@@ -1,4 +1,4 @@
-@if (person()) {
+@if (!loading() && person()) {
   <div class="flex-column p-20 gap-30">
     <div>
       <img
@@ -371,6 +371,6 @@
   </ng-template>
 } @else {
   <div class="spinner">
-    <app-loader></app-loader>
+    <app-page-loader></app-page-loader>
   </div>
 }

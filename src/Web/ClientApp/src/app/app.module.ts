@@ -1,17 +1,12 @@
 import { BrowserModule } from '@angular/platform-browser';
-import {
-  APP_ID,
-  APP_INITIALIZER,
-  importProvidersFrom,
-  inject,
-  NgModule,
-} from '@angular/core';
+import { APP_ID, APP_INITIALIZER, importProvidersFrom, inject, NgModule } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import {
   HTTP_INTERCEPTORS,
   HttpClient,
   provideHttpClient,
   withInterceptorsFromDi,
+  withInterceptors,
 } from '@angular/common/http';
 import { ModalModule } from 'ngx-bootstrap/modal';
 import { AppComponent } from './app.component';
@@ -38,10 +33,11 @@ import { firstValueFrom } from 'rxjs';
 import { environment } from '../environments/environment';
 import { TechnicalNoitificationPopupComponent } from './shared/technical-noitification-popup/technical-noitification-popup.component';
 import { MatButton } from '@angular/material/button';
-import { StatisticsComponent } from "./admin/statistics/statistics.component";
+import { StatisticsComponent } from './admin/statistics/statistics.component';
 import { NetworkInterceptor } from './core/interceptors/network.interceptor';
 import { MAT_DATE_LOCALE } from '@angular/material/core';
 import { provideMomentDateAdapter } from '@angular/material-moment-adapter';
+import { PageLoaderComponent } from './shared/page-loader/page-loader.component';
 
 registerLocaleData(localeHy, 'hy-AM');
 
@@ -55,9 +51,7 @@ export function createTranslateLoader(http: HttpClient) {
   return new TranslateHttpLoader(http, './assets/i18n/', '.json');
 }
 
-export function initializeLanguageService(
-  languageService: LanguageSupportService,
-): () => void {
+export function initializeLanguageService(languageService: LanguageSupportService): () => void {
   return () => languageService.initLanguage();
 }
 
@@ -98,6 +92,7 @@ export function initializeLanguageService(
     TechnicalNoitificationPopupComponent,
     MatButton,
     StatisticsComponent,
+    PageLoaderComponent,
   ],
   providers: [
     AppInitializeService,
@@ -136,4 +131,4 @@ export function initializeLanguageService(
     ),
   ],
 })
-export class AppModule { }
+export class AppModule {}

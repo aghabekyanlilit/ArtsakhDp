@@ -1,51 +1,81 @@
-<div class="main-container">
-  <div class="flex-row-between">
-    @if (!legalPersonId) {
-      <div class="mat-headline-large m-0">{{ 'lostProperties.landPlots' | translate }}</div>
-    }
-    @if (landPlots().length > 0 && (isAdmin || isCustomer)) {
-    <span [matTooltip]="(!isApprovedCustomer && !isAdmin) ? ('lostProperties.notApprovedTooltip' | translate) : ''">
-      <button mat-stroked-button (click)="addLandPlot()"
-              [disabled]="!isApprovedCustomer && !isAdmin">
-        {{ 'lostProperties.addLandPlot' | translate }}
-        <mat-icon class="material-icons-outlined">add</mat-icon>
-      </button>
-    </span>
-    }
-  </div>
-  <div class="flex-column gap-30">
-    @if (landPlots().length > 0) {
-      @for (land of landPlots(); track land.id) {
-        <app-land-card [land]="land" class="w-100"
-                       [edit]="(isAdmin || isCustomer) && (land.verificationStatus == VerificationStatus.Pending
-                          || land.verificationStatus == VerificationStatus.Approved)"
-                       [isApprovedCustomer]="isApprovedCustomer"
-                       [isAdmin]="isAdmin">
-        </app-land-card>
-      }
-    } @else {
-      <app-empty-view
-        [withButton]="isAdmin || isCustomer"
-        [isDisabled]="!isApprovedCustomer && !isAdmin"
-        [tooltipText]="(!isApprovedCustomer && !isAdmin) ? ('lostProperties.notApprovedTooltip' | translate) : ''"
-        [imageUrl]="'assets/images/lands.svg'"
-        [text]="'lostProperties.noLandPlotsYet'"
-        [buttonText]="'lostProperties.addLandPlot'"
-        [buttonIcon]="'add'"
-        (buttonClick)="addLandPlot()">
-      </app-empty-view>
-    }
+@if (loading()) {
+  <app-page-loader></app-page-loader>
+} @else {
+  <ng-container *ngTemplateOutlet="landsTemplate"></ng-container>
+}
 
-    @if(this.coOwnedLandPlots().length > 0){
-      <div class="mat-headline-large">{{ 'lostProperties.attachedAsCoOwner' | translate }}</div>
-      @for (land of coOwnedLandPlots(); track land.id) {
-        <app-land-card [land]="land" class="w-100"
-                       [edit]="(isAdmin || isCustomer) && (land.verificationStatus == VerificationStatus.Pending
-                          || land.verificationStatus == VerificationStatus.Approved)"
-                       [isApprovedCustomer]="isApprovedCustomer"
-                       [isAdmin]="isAdmin">
-        </app-land-card>
+<ng-template #landsTemplate>
+  <div class="main-container">
+    <div class="flex-row-between">
+      @if (!legalPersonId) {
+        <div class="mat-headline-large m-0">{{ 'lostProperties.landPlots' | translate }}</div>
       }
-    }
+      @if (landPlots().length > 0 && (isAdmin || isCustomer)) {
+        <span
+          [matTooltip]="
+            !isApprovedCustomer && !isAdmin ? ('lostProperties.notApprovedTooltip' | translate) : ''
+          "
+        >
+          <button
+            mat-stroked-button
+            (click)="addLandPlot()"
+            [disabled]="!isApprovedCustomer && !isAdmin"
+          >
+            {{ 'lostProperties.addLandPlot' | translate }}
+            <mat-icon class="material-icons-outlined">add</mat-icon>
+          </button>
+        </span>
+      }
+    </div>
+    <div class="flex-column gap-30">
+      @if (landPlots().length > 0) {
+        @for (land of landPlots(); track land.id) {
+          <app-land-card
+            [land]="land"
+            class="w-100"
+            [edit]="
+              (isAdmin || isCustomer) &&
+              (land.verificationStatus == VerificationStatus.Pending ||
+                land.verificationStatus == VerificationStatus.Approved)
+            "
+            [isApprovedCustomer]="isApprovedCustomer"
+            [isAdmin]="isAdmin"
+          >
+          </app-land-card>
+        }
+      } @else {
+        <app-empty-view
+          [withButton]="isAdmin || isCustomer"
+          [isDisabled]="!isApprovedCustomer && !isAdmin"
+          [tooltipText]="
+            !isApprovedCustomer && !isAdmin ? ('lostProperties.notApprovedTooltip' | translate) : ''
+          "
+          [imageUrl]="'assets/images/lands.svg'"
+          [text]="'lostProperties.noLandPlotsYet'"
+          [buttonText]="'lostProperties.addLandPlot'"
+          [buttonIcon]="'add'"
+          (buttonClick)="addLandPlot()"
+        >
+        </app-empty-view>
+      }
+
+      @if (this.coOwnedLandPlots().length > 0) {
+        <div class="mat-headline-large">{{ 'lostProperties.attachedAsCoOwner' | translate }}</div>
+        @for (land of coOwnedLandPlots(); track land.id) {
+          <app-land-card
+            [land]="land"
+            class="w-100"
+            [edit]="
+              (isAdmin || isCustomer) &&
+              (land.verificationStatus == VerificationStatus.Pending ||
+                land.verificationStatus == VerificationStatus.Approved)
+            "
+            [isApprovedCustomer]="isApprovedCustomer"
+            [isAdmin]="isAdmin"
+          >
+          </app-land-card>
+        }
+      }
+    </div>
   </div>
-</div>
+</ng-template>

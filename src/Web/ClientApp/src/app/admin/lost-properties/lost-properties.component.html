@@ -1,12 +1,20 @@
-<nav mat-tab-nav-bar [tabPanel]="tabPanel" class="l-p-tabs">
-  @for (link of links; track link) {
-    <a mat-tab-link [routerLink]="link.name" routerLinkActive #propertyTypes="routerLinkActive"
-       [active]="propertyTypes.isActive">
-      <mat-icon class="material-icons-outlined">{{link.icon}}</mat-icon>
-      {{ 'lostProperties.' + link.name | translate }}
-    </a>
-  }
-</nav>
-<mat-tab-nav-panel #tabPanel>
-  <router-outlet></router-outlet>
-</mat-tab-nav-panel>
+@if (isLoading()) {
+  <app-page-loader></app-page-loader>
+} @else {
+  <ng-container *ngTemplateOutlet="lostPropertiesTemplate"></ng-container>
+}
+
+<ng-template #lostPropertiesTemplate>
+  <nav mat-tab-nav-bar [tabPanel]="tabPanel" class="l-p-tabs">
+    @for (link of links; track link) {
+      <a mat-tab-link [routerLink]="link.name" routerLinkActive #propertyTypes="routerLinkActive"
+         [active]="propertyTypes.isActive">
+        <mat-icon class="material-icons-outlined">{{link.icon}}</mat-icon>
+        {{ 'lostProperties.' + link.name | translate }}
+      </a>
+    }
+  </nav>
+  <mat-tab-nav-panel #tabPanel>
+    <router-outlet></router-outlet>
+  </mat-tab-nav-panel>
+</ng-template>

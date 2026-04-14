@@ -1,8 +1,6 @@
 <div class="news-container">
   @if (isLoading()) {
-    <div class="loading-overlay">
-      <mat-spinner diameter="50"></mat-spinner>
-    </div>
+    <app-page-loader></app-page-loader>
   } @else {
     <div class="header">
       <h4>

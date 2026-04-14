@@ -11,9 +11,10 @@ import {
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { catchError, map, tap } from 'rxjs/operators';
-import { concatMap, debounceTime, distinctUntilChanged, finalize, throwError } from 'rxjs';
+import { catchError, map, switchMap, tap } from 'rxjs/operators';
+import { concatMap, debounceTime, delay, distinctUntilChanged, finalize, of, throwError } from 'rxjs';
 import { FamilyService, GetFamilyHeadsQuery } from './family.service';
+import { PageLoaderComponent } from '../../shared/page-loader/page-loader.component';
 import { AddressFormComponent } from '../../shared/address-form/address-form.component';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatDrawer, MatDrawerContainer } from '@angular/material/sidenav';
@@ -22,7 +23,7 @@ import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
 import { MatOption } from '@angular/material/autocomplete';
 import { MatSelect } from '@angular/material/select';
-import { DatePipe, NgClass, NgForOf, NgIf } from '@angular/common';
+import { DatePipe, NgClass, NgForOf, NgIf, NgTemplateOutlet } from '@angular/common';
 import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MatTooltip } from '@angular/material/tooltip';
@@ -76,6 +77,8 @@ import { FilterUtils } from '../../core/utils/filter-utils';
     LoaderComponent,
     EmptyViewComponent,
     NgClass,
+    PageLoaderComponent,
+    NgTemplateOutlet,
   ],
   templateUrl: './family.component.html',
   styleUrl: './family.component.css',
@@ -114,6 +117,7 @@ export class FamilyComponent implements OnInit {
   pageIndex = 0;
 
   ngOnInit() {
+    this.isLoading.set(true);
     this.buildFilterForm();
     this.subscribeToFilter();
 
@@ -134,7 +138,6 @@ export class FamilyComponent implements OnInit {
         takeUntilDestroyed(this.destroyRef),
         map((data: any) => data.paginatedList as PaginatedListOfFamilyHeadResponse),
         tap((data) => {
-          this.isLoading.set(true);
           const queryParams = Object.assign(
             new GetFamilyHeadsQuery(),
             this.activatedRoute.snapshot.queryParams,
@@ -149,11 +152,20 @@ export class FamilyComponent implements OnInit {
 
           this.pageIndex = data.pageNumber - 1;
           this.length = data.totalCount;
-          this.isLoading.set(false);
         }),
-        finalize(() => this.isLoading.set(false)),
+        switchMap((data) => {
+          if (this.isLoading()) {
+            return of(data).pipe(
+              delay(1000),
+              tap(() => this.isLoading.set(false)),
+            );
+          }
+          return of(data);
+        }),
       )
-      .subscribe();
+      .subscribe({
+        error: () => this.isLoading.set(false),
+      });
   }
 
   buildFilterForm() {
@@ -191,10 +203,7 @@ export class FamilyComponent implements OnInit {
           const current = this.getCleanParams(this.activatedRoute.snapshot.queryParams);
           if (JSON.stringify(queryParams) === JSON.stringify(current)) return;
 
-          this.isLoading.set(true);
-          this.router
-            .navigate([], { relativeTo: this.activatedRoute, queryParams })
-            .then((nav) => !nav && this.isLoading.set(false));
+          this.router.navigate([], { relativeTo: this.activatedRoute, queryParams });
         }),
       )
       .subscribe();
@@ -217,7 +226,6 @@ export class FamilyComponent implements OnInit {
     this.filterForm.reset();
   }
   onPageChange(event: PageEvent) {
-    this.isLoading.set(true);
     this.pageIndex = event.pageIndex;
     this.pageSize = event.pageSize;
 
@@ -230,7 +238,6 @@ export class FamilyComponent implements OnInit {
       },
       queryParamsHandling: 'merge',
     });
-    this.isLoading.set(false);
   }
 
   checkQueryParams(query: GetFamilyHeadsQuery) {
