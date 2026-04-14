@@ -1,42 +1,64 @@
-name: Test Deploy Pipeline
+name: Manual Build and Deploy ASP.Net Core app to Azure Web App - artsakh-app
 
 on:
   workflow_dispatch:
 
 jobs:
-  test-deploy:
+  build-and-deploy:
     runs-on: ubuntu-latest
+
+    permissions:
+      id-token: write
+      contents: read
 
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-dotnet@v4
+      - name: Set up .NET Core
+        uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '9.x'
 
-      - uses: actions/setup-node@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: '20'
 
+      # Angular dependency fix (keep your logic)
+      - name: Install missing Angular dependencies
+        run: |
+          cd src/Web/ClientApp
+          npm install @angular/material-moment-adapter@18 moment --save
+
+      # Build Angular
       - name: Build Angular
         run: |
           cd src/Web/ClientApp
-          npm ci
           npm run build -- --configuration production
 
-      - name: Publish
-        run: dotnet publish src/Web/Web.csproj -c Release -o ./publish
+      # Build backend
+      - name: Clean
+        run: dotnet clean --configuration Release
 
-      - name: Azure Login
+      - name: Build with dotnet
+        run: dotnet build --configuration Release --no-incremental
+
+      # Publish directly (NO ARTIFACTS)
+      - name: Publish
+        run: dotnet publish src/Web/Web.csproj -c Release -o ./publish-folder --runtime linux-x64 --self-contained false
+
+      # Azure Login
+      - name: Login to Azure
         uses: azure/login@v2
         with:
           client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_37648B2866CA4B36BC7670A8907B5B0C }}
           tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_D22A214098F842AAAFE057B59EA6C960 }}
           subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_D0519F66BC7C41DB8D902A0B411B494A }}
 
-      - name: Deploy to STAGING
+      # Deploy directly (NO DOWNLOAD STEP)
+      - name: Deploy to Azure Web App
         uses: azure/webapps-deploy@v3
         with:
           app-name: 'artsakh-app'
-          slot-name: 'Production'   
-          package: ./publish
+          slot-name: 'Production'
+          package: ./publish-folder
