@@ -7,6 +7,10 @@ jobs:
   test-deploy:
     runs-on: ubuntu-latest
 
+    permissions:
+      id-token: write
+      contents: read
+
     steps:
       - uses: actions/checkout@v4
 
@@ -18,21 +22,23 @@ jobs:
         with:
           node-version: '20'
 
-      # ✅ ADDED STEP (as you requested)
+      # Angular dependency fix (temporary workaround)
       - name: Install Angular dependency fix
         run: |
           cd src/Web/ClientApp
           npm install @angular/material-moment-adapter@18 moment --save
 
-      # ⚠️ NOTE: npm ci removed from Angular step (to avoid conflict)
+      # Build Angular
       - name: Build Angular
         run: |
           cd src/Web/ClientApp
           npm run build -- --configuration production
 
+      # Publish backend
       - name: Publish
         run: dotnet publish src/Web/Web.csproj -c Release -o ./publish
 
+      # Azure Login (OIDC)
       - name: Azure Login
         uses: azure/login@v2
         with:
@@ -40,6 +46,7 @@ jobs:
           tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_D22A214098F842AAAFE057B59EA6C960 }}
           subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_D0519F66BC7C41DB8D902A0B411B494A }}
 
+      # Deploy
       - name: Deploy to STAGING
         uses: azure/webapps-deploy@v3
         with:
