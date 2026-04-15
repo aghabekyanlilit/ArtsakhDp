@@ -6,6 +6,7 @@
   "edit": "Edit",
   "details": "Details",
   "delete": "Delete",
+  "deleteProfilePhotoMessage": "Are you sure you want to delete profile photo?",
   "cancel": "Cancel",
   "confirm": "Confirm",
   "continue": "Continue",

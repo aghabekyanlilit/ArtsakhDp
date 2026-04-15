@@ -41,7 +41,10 @@
 }
 
 ngx-intl-tel-input input::placeholder {
-  color: var(--mdc-outlined-text-field-label-text-color, var(--mat-app-on-surface-variant))!important;
+  color: var(
+    --mdc-outlined-text-field-label-text-color,
+    var(--mat-app-on-surface-variant)
+  ) !important;
 }
 
 ngx-intl-tel-input input {
@@ -53,7 +56,9 @@ ngx-intl-tel-input input {
   border-width: var(--mdc-outlined-text-field-outline-width);
   border-color: var(--mdc-outlined-text-field-outline-color, var(--mat-app-outline));
   border-radius: 4px;
-  font: 400 1rem / 1.5rem Roboto, sans-serif;
+  font:
+    400 1rem / 1.5rem Roboto,
+    sans-serif;
   background-color: transparent;
 }
 
@@ -112,9 +117,48 @@ ngx-intl-tel-input input[disabled] {
   color: var(--mdc-outlined-text-field-focus-outline-color);
 }
 
-.error {
+.mat-error {
   position: absolute;
   top: 56px;
   padding: 0 16px;
 }
 
+/* GLOBAL STYLES.CSS */
+
+/* GLOBAL STYLES.CSS */
+
+/* 1. Remove the invisible walls of the INNER dialog content */
+.mat-mdc-dialog-content,
+.mat-dialog-content {
+  overflow: visible !important;
+  z-index: 2 !important;
+}
+
+/* 2. NEW: Remove the invisible walls of the OUTER dialog shell */
+.mat-mdc-dialog-container .mdc-dialog__surface,
+.mat-mdc-dialog-container .mat-mdc-dialog-surface,
+.mat-dialog-container {
+  overflow: visible !important;
+  contain: none !important; /* Prevents modern CSS containment from trapping the shadow/dropdown */
+}
+
+/* 3. Push actions to the bottom layer */
+.mat-mdc-dialog-actions,
+.mat-dialog-actions {
+  z-index: 1 !important;
+}
+
+/* 4. Give the dropdown a massive z-index and force absolute positioning */
+.iti .iti__country-list {
+  z-index: 10000 !important;
+  position: absolute !important;
+  box-shadow:
+    0px 5px 5px -3px rgba(0, 0, 0, 0.2),
+    0px 8px 10px 1px rgba(0, 0, 0, 0.14),
+    0px 3px 14px 2px rgba(0, 0, 0, 0.12) !important;
+  background-color: white;
+}
+
+.dropdown-menu.show[_ngcontent-ng-cli-universal-c2444536406] {
+  width: 300px !important;
+}

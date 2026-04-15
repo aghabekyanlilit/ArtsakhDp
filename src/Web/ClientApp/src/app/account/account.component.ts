@@ -44,9 +44,7 @@ export class AccountComponent implements OnInit {
 
   readonly imageUrl = this.#avatar.imageUrl;
 
-  private user$ = computed(() =>
-    this.#userService.loadUser(),
-  );
+  private user$ = computed(() => this.#userService.loadUser());
   user = toSignal(this.user$(), { initialValue: null });
 
   isSuperAdmin = computed(() => {
@@ -136,7 +134,7 @@ export class AccountComponent implements OnInit {
   deleteProfilePhoto(): void {
     const dialogRef = this.#dialog.open(ConfirmDialogComponent, {
       data: {
-        message: this.#translate.instant('supportChat.confirmDeleteGroupPhoto'), // Using existing generic delete photo confirmation for now if specific one doesn't exist
+        message: this.#translate.instant('deleteProfilePhotoMessage'),
       },
     });
 
