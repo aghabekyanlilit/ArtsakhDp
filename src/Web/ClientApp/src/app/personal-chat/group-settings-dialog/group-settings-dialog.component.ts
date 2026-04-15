@@ -37,6 +37,7 @@ import { LoaderComponent } from '../../shared/loader/loader.component';
 import { SnackbarService } from '../../core/services/snackbar.service';
 import { WhiteSpaceValidatorService } from '../../core/services/white-space-validator.service';
 import { ImageCropperDialogComponent } from '../../shared/image-cropper-dialog/image-cropper-dialog.component';
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
 
 @Component({
   selector: 'app-group-settings-dialog',
@@ -53,6 +54,7 @@ import { ImageCropperDialogComponent } from '../../shared/image-cropper-dialog/i
     ReactiveFormsModule,
     TranslateModule,
     LoaderComponent,
+    MatProgressSpinner,
   ],
   templateUrl: './group-settings-dialog.component.html',
   styleUrl: './group-settings-dialog.component.css',
@@ -76,7 +78,7 @@ export class GroupSettingsDialogComponent implements OnInit {
 
   viewMode = signal<'details' | 'search'>('details');
   loading = signal<boolean>(false);
-  membersLoading = signal<boolean>(true);
+  membersLoading = signal<boolean>(false);
 
   conversationId = this.data.conversation.id!;
   members = signal<GroupParticipantResponse[]>([]);
