@@ -1,3 +1,4 @@
+using System.Linq;
 using ArtsakhApp.Application._Common.Interfaces;
 using ArtsakhApp.Application.DbContexts;
 using ArtsakhApp.Domain.Enums;
@@ -53,12 +54,70 @@ public class FileCleanupBackgroundService(
             return;
 
         logger.LogInformation("Found {Count} files to clean up.", filesToCleanup.Count);
+        var fileIds = filesToCleanup.Select(x => x.Id).ToList();
 
-        foreach (var file in filesToCleanup)
+        var referencedIds = new HashSet<Guid>();
+
+        referencedIds.UnionWith(await context.PersonFiles
+            .Where(x => fileIds.Contains(x.FileMetadataId))
+            .Select(x => x.FileMetadataId)
+            .ToListAsync(ct));
+
+        referencedIds.UnionWith(await context.BuildingFiles
+            .Where(x => fileIds.Contains(x.FileMetadataId))
+            .Select(x => x.FileMetadataId)
+            .ToListAsync(ct));
+
+        referencedIds.UnionWith(await context.LandFiles
+            .Where(x => fileIds.Contains(x.FileMetadataId))
+            .Select(x => x.FileMetadataId)
+            .ToListAsync(ct));
+
+        referencedIds.UnionWith(await context.MovablePropertyFiles
+            .Where(x => fileIds.Contains(x.FileMetadataId))
+            .Select(x => x.FileMetadataId)
+            .ToListAsync(ct));
+
+        referencedIds.UnionWith(await context.LegalPersonFiles
+            .Where(x => fileIds.Contains(x.FileMetadataId))
+            .Select(x => x.FileMetadataId)
+            .ToListAsync(ct));
+
+        referencedIds.UnionWith(await context.NewsAdditionalImages
+            .Where(x => fileIds.Contains(x.FileMetadataId))
+            .Select(x => x.FileMetadataId)
+            .ToListAsync(ct));
+
+        referencedIds.UnionWith(await context.NewsPdfs
+            .Where(x => fileIds.Contains(x.FileMetadataId))
+            .Select(x => x.FileMetadataId)
+            .ToListAsync(ct));
+
+        referencedIds.UnionWith(await context.NewsVersions
+            .Where(x => x.MainImageId.HasValue && fileIds.Contains(x.MainImageId.Value))
+            .Select(x => x.MainImageId!.Value)
+            .ToListAsync(ct));
+
+        referencedIds.UnionWith(await context.Users
+            .Where(x => x.ProfilePhotoId.HasValue && fileIds.Contains(x.ProfilePhotoId.Value))
+            .Select(x => x.ProfilePhotoId!.Value)
+            .ToListAsync(ct));
+
+        referencedIds.UnionWith(await context.Conversations
+            .Where(x => x.GroupPhotoId.HasValue && fileIds.Contains(x.GroupPhotoId.Value))
+            .Select(x => x.GroupPhotoId!.Value)
+            .ToListAsync(ct));
+
+        var filesToDelete = filesToCleanup
+            .Where(f => !referencedIds.Contains(f.Id))
+            .ToList();
+
+        foreach (var file in filesToDelete)
         {
             try
             {
                 await fileStorageService.DeleteFileAsync(file.Path);
+                context.FileMetadataEntries.Remove(file);
             }
             catch (Exception ex)
             {
@@ -66,7 +125,6 @@ public class FileCleanupBackgroundService(
                 continue;
             }
 
-            context.FileMetadataEntries.Remove(file);
         }
 
         await context.SaveChangesAsync(ct);

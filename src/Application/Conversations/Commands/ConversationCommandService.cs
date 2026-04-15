@@ -341,6 +341,7 @@ public partial class ConversationCommandService(
         {
             var metaCmd = fileMetadataService.PrepareFileMetadataEntriesRequests(new List<IFormFile> { command.GroupPhoto }).First();
             groupPhotoId = await fileMetadataService.CreateFileMetadataEntryAsync(metaCmd, ct);
+            await fileMetadataService.ConfirmFileMetadataEntryAsync(groupPhotoId.Value, ct);
         }
 
         var conversation = new Conversation
@@ -549,6 +550,7 @@ public partial class ConversationCommandService(
 
             var metaCmd = fileMetadataService.PrepareFileMetadataEntriesRequests(new List<IFormFile> { command.GroupPhoto }).First();
             var groupPhotoId = await fileMetadataService.CreateFileMetadataEntryAsync(metaCmd, ct);
+            await fileMetadataService.ConfirmFileMetadataEntryAsync(groupPhotoId, ct);
             conversation.GroupPhotoId = groupPhotoId;
 
             var systemMessage = new ChatMessage

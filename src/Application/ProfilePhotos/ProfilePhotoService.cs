@@ -35,6 +35,7 @@ public class ProfilePhotoService(
     {
         var userId = currentUserService.Id ?? throw new InvalidOperationException("UserId is missing.");
         var fileId = await fileMetadataService.CreateFileMetadataEntryAsync(request, cancellationToken);
+        await fileMetadataService.ConfirmFileMetadataEntryAsync(fileId, cancellationToken);
 
         var file = await context.FileMetadataEntries.FindAsync(new object[] { fileId }, cancellationToken)
             ?? throw new InvalidOperationException("File metadata entry not found.");
@@ -70,6 +71,7 @@ public class ProfilePhotoService(
         }
 
         var fileId = await fileMetadataService.CreateFileMetadataEntryAsync(request, cancellationToken);
+        await fileMetadataService.ConfirmFileMetadataEntryAsync(fileId, cancellationToken);
         user.ProfilePhotoId = fileId;
 
         await context.SaveChangesAsync(cancellationToken);
