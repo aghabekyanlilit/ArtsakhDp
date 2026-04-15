@@ -31,7 +31,7 @@ import { MatIcon } from '@angular/material/icon';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { Editor, NgxEditorModule } from 'ngx-editor';
 import { GetReceiversQuery, GroupNotificationsService } from '../group-notifications.service';
-import { filter, finalize } from 'rxjs';
+import { delay, filter, finalize } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { map, tap } from 'rxjs/operators';
 import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
@@ -58,6 +58,7 @@ import { VerificationStatusComponent } from '../../shared/verification-status/ve
 import { WhiteSpaceValidatorService } from '../../core/services/white-space-validator.service';
 import { AppConstants } from '../../core/constants/app.constants';
 import { EmptyViewComponent } from '../../shared/empty-view/empty-view.component';
+import { PageLoaderComponent } from '../../shared/page-loader/page-loader.component';
 
 export class Addresses {
   residential: AddressName;
@@ -95,6 +96,7 @@ export class Addresses {
     VerificationStatusComponent,
     MatIconButton,
     EmptyViewComponent,
+    PageLoaderComponent,
   ],
   templateUrl: './create-notification.component.html',
   styleUrl: './create-notification.component.css',
@@ -193,10 +195,12 @@ export class CreateNotificationComponent implements OnInit, OnDestroy {
               }
             });
           }
-
-          this.isLoading = false;
         }),
-        finalize(() => (this.isLoading = false)),
+        delay(1000),
+        tap(() => {
+          this.isLoading = false;
+          this.cdr.detectChanges();
+        }),
       )
       .subscribe();
   }
@@ -345,7 +349,6 @@ export class CreateNotificationComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.isLoading = true;
     const dialogRef = this.dialog.open(ConfirmDialogComponent);
     dialogRef.componentInstance.message = this.translate.instant(Messages.CONFIRM_SUBMIT);
 
@@ -354,6 +357,9 @@ export class CreateNotificationComponent implements OnInit, OnDestroy {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((result) => {
         if (result) {
+          this.isLoading = true;
+          this.cdr.detectChanges();
+
           let command = new CreateNotificationByFilterCommand();
           command.sendingTypes = [];
           command.query = new GetPeopleForNotificationQuery();
@@ -368,18 +374,31 @@ export class CreateNotificationComponent implements OnInit, OnDestroy {
 
           this.groupNotificationsService
             .createNotification(command)
-            .pipe(
-              takeUntilDestroyed(this.destroyRef),
-              tap(() => this.router.navigate(['admin/group-notifications'])),
-              finalize(() => {
-                this.isLoading = false;
-                this.cdr.detectChanges();
-              }),
-            )
-            .subscribe();
-        } else {
-          this.isLoading = false;
-          this.cdr.detectChanges();
+            .pipe(delay(1000), takeUntilDestroyed(this.destroyRef))
+            .subscribe({
+              next: () => {
+                this.router
+                  .navigate(['admin/group-notifications'])
+                  .then((navigated) => {
+                    if (!navigated) {
+                      this.isLoading = false;
+                      this.cdr.detectChanges();
+                    }
+                  })
+                  .catch(() => {
+                    this.isLoading = false;
+                    this.cdr.detectChanges();
+                  });
+              },
+              error: () => {
+                setTimeout(() => {
+                  try {
+                    this.isLoading = false;
+                    this.cdr.detectChanges();
+                  } catch (e) {}
+                }, 1000);
+              },
+            });
         }
       });
   }
