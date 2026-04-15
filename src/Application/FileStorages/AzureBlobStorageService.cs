@@ -49,18 +49,11 @@ public class AzureBlobStorageService : IFileStorageService
 
     public async Task<MemoryStream> Download(string path)
     {
-        _logger.LogWarning("Blob Download START. Container: {Container}, Path: {Path}",
-            _containerName, path);
-
         var blobServiceClient = new BlobServiceClient(_connectionString);
         var containerClient = blobServiceClient.GetBlobContainerClient(_containerName);
         var blobClient = containerClient.GetBlobClient(path);
 
-        _logger.LogWarning("BlobClient created. Uri: {Uri}", blobClient.Uri);
-
         var exists = await blobClient.ExistsAsync();
-
-        _logger.LogWarning("Blob exists check: {Exists}", exists.Value);
 
         if (!exists.Value)
         {
@@ -70,15 +63,9 @@ public class AzureBlobStorageService : IFileStorageService
 
         BlobDownloadInfo blobDownloadInfo = await blobClient.DownloadAsync();
 
-        _logger.LogWarning("Blob download started. ContentType: {ContentType}",
-         blobDownloadInfo.ContentType);
-
         MemoryStream memoryStream = new MemoryStream();
         await blobDownloadInfo.Content.CopyToAsync(memoryStream);
         memoryStream.Position = 0;
-
-        _logger.LogWarning("Blob download finished successfully. Size: {Size} bytes",
-        memoryStream.Length);
 
         return memoryStream;
     }

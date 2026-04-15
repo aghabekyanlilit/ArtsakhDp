@@ -164,7 +164,7 @@ export class PersonDetailsComponent implements OnInit {
           }),
         )
         .subscribe();
-    });
+    }, { allowSignalWrites: true });
   }
 
   protected readonly Gender = Gender;
