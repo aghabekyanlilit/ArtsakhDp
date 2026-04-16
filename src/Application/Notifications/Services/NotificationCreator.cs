@@ -13,21 +13,21 @@ using ArtsakhApp.Application.SmsSender;
 using ArtsakhApp.Domain.Entities.Chatting;
 using ArtsakhApp.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace ArtsakhApp.Application.Notifications.Services;
 
 public class NotificationCreator(
     IApplicationDbContext context,
-    IEmailSenderService emailSenderService,
-    ISmsSenderService smsSenderService,
     IPersonQueryService personQueryService,
     IActionHistoryService actionHistoryService,
     INotificationHub notificationHub,
-    ICurrentUserService currentUserService)
+    ICurrentUserService currentUserService,
+    IServiceScopeFactory serviceScopeFactory,
+    ILogger<NotificationCreator> logger)
     : INotificationCreator
 {
-    private const int BatchSize = 300;
-
     public async Task<Guid> CreateByFilterAsync(CreateNotificationByFilterCommand request,
         CancellationToken cancellationToken)
     {
@@ -72,7 +72,7 @@ public class NotificationCreator(
         await context.Notifications.AddAsync(notification, cancellationToken);
         await context.SaveChangesAsync(cancellationToken);
 
-        await SendBatchNotifications(notification, cancellationToken);
+        EnqueueNotificationSend(notification.Id);
 
         await actionHistoryService.CreateAsync(
                entityId: notification.Id,
@@ -103,7 +103,7 @@ public class NotificationCreator(
         await context.Notifications.AddAsync(notification, cancellationToken);
         await context.SaveChangesAsync(cancellationToken);
 
-        await SendBatchNotifications(notification, cancellationToken);
+        EnqueueNotificationSend(notification.Id);
 
         await actionHistoryService.CreateAsync(
             entityId: notification.Id,
@@ -135,77 +135,21 @@ public class NotificationCreator(
         };
     }
 
-    private async Task SendBatchNotifications(Notification notification, CancellationToken cancellationToken)
+    private void EnqueueNotificationSend(Guid notificationId)
     {
-        var batches = notification.UserNotifications.Chunk(BatchSize);
-
-        foreach (var batch in batches)
+        _ = Task.Run(async () =>
         {
-            var notificationDto = new NotificationDto(
-                Id: notification.Id,
-                Title: notification.Title,
-                Body: notification.Body,
-                CreatedAt: notification.Created,
-                StartDate: notification.StartDate,
-                EndDate: notification.EndDate,
-                Category: notification.Category,
-                Params: notification.Params
-            );
-
-            // 1. InApp
-            if (notification.SendingTypes.Contains(NotificationSendingType.InApp.ToString()))
+            try
             {
-                var userIds = batch.Select(u => u.UserId).ToList();
-                await notificationHub.SendNotificationsAsync(userIds, notificationDto);
-
-                foreach (var userNotification in batch)
-                    userNotification.State = SendingState.Sent;
+                await using var scope = serviceScopeFactory.CreateAsyncScope();
+                var sender = scope.ServiceProvider.GetRequiredService<INotificationSendService>();
+                await sender.SendBatchNotificationsAsync(notificationId, CancellationToken.None);
             }
-
-            // 2 & 3. Email and SMS (Localized per user)
-            var userIdsInBatch = batch.Select(u => u.UserId).ToList();
-            var usersInBatch = await context.Users
-                .AsNoTracking()
-                .Where(u => userIdsInBatch.Contains(u.Id))
-                .ToDictionaryAsync(u => u.Id, u => u.PreferredLanguage, cancellationToken);
-
-            foreach (var userNotification in batch)
+            catch (Exception exception)
             {
-                var preferredLang = usersInBatch.TryGetValue(userNotification.UserId, out var lang) ? lang : Language.Hy;
-                
-                // Determine Title and Body
-                var translation = notification.Translations.FirstOrDefault(t => t.Language == preferredLang);
-                
-                var title = translation?.Title ?? NotificationTemplates.Get(preferredLang, notification.Title, notification.Params) ?? notification.Title;
-                
-                var body = translation?.Body ?? NotificationTemplates.Get(preferredLang, notification.Body ?? string.Empty, notification.Params) ?? notification.Body ?? string.Empty;
-
-                // 2. Email
-                if (notification.SendingTypes.Contains(NotificationSendingType.Email.ToString()) && !string.IsNullOrWhiteSpace(userNotification.UserEmail))
-                {
-                    var success = await emailSenderService.SendEmailsAsync(
-                        new List<string> { userNotification.UserEmail },
-                        title,
-                        title,
-                        body,
-                        cancellationToken
-                    );
-                    userNotification.State = success ? SendingState.Sent : SendingState.Failed;
-                }
-
-                // 3. SMS
-                if (notification.SendingTypes.Contains(NotificationSendingType.Sms.ToString()) && !string.IsNullOrWhiteSpace(userNotification.UserPhoneNumber))
-                {
-                    var smsMessage = SmsMessageTemplate.GetNotificationMessage(title, body);
-                    var smsResult = await smsSenderService.SendMessage(userNotification.UserPhoneNumber, smsMessage);
-                    // Note: If both Email and SMS are sent, the state reflects the last one. 
-                    // In real scenarios, you might want separate states per channel.
-                    userNotification.State = smsResult.Success ? SendingState.Sent : SendingState.Failed;
-                }
+                logger.LogError(exception, "Background notification send failed for notification {NotificationId}", notificationId);
             }
-
-            await context.SaveChangesAsync(cancellationToken);
-        }
+        });
     }
 
     public async Task<Guid> CreateForUserAsync(CreateNotificationForUserCommand command, CancellationToken cancellationToken)
@@ -230,7 +174,7 @@ public class NotificationCreator(
         await context.Notifications.AddAsync(notification, cancellationToken);
         await context.SaveChangesAsync(cancellationToken);
 
-        await SendBatchNotifications(notification, cancellationToken);
+        EnqueueNotificationSend(notification.Id);
 
         await actionHistoryService.CreateAsync(
             entityId: notification.Id,

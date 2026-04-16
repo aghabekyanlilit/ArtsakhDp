@@ -20,6 +20,7 @@ public static class NotificationAndVerificationServiceRegistration
     {
         // --- Notifications ---
         services.AddScoped<INotificationCreator, NotificationCreator>();
+        services.AddScoped<INotificationSendService, NotificationSendService>();
         services.AddScoped<INotificationManager, NotificationManager>();
         services.AddScoped<INotificationReader, NotificationReader>();
         services.AddScoped<IUserNotificationService, UserNotificationService>();
