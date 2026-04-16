@@ -97,8 +97,8 @@ export class BreadcrumbService {
         return breadcrumbs;
       }
 
-      const path = routeConfig.path ? routeConfig.path : '';
-      const nextUrl = `${url}/${path}`;
+      const path = route.snapshot.url.map(segment => segment.path).join('/');
+      const nextUrl = path ? `${url}/${path}` : url;
 
       const breadcrumb = {
         label: label,
