@@ -376,7 +376,7 @@
     <value>Максимальная длина — 50 символов.</value>
   </data>
   <data name="VerificationUserLocked" xml:space="preserve">
-    <value>Запрос кода подтверждения временно заблокирован из-за нескольких неудачных попыток.</value>
+    <value>Превышен лимит попыток. Запрос кода подтверждения временно заблокирован.</value>
   </data>
   <data name="VerificationResendLimit" xml:space="preserve">
     <value>Вы сможете получить новый код через некоторое время.</value>

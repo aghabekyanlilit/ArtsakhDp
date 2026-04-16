@@ -224,7 +224,7 @@ public partial class NewsService(
 
         if (command.Translations != null)
         {
-            context.NewsTranslations.RemoveRange(version.Translations);
+            context.NewsTranslations.RemoveRange(version.Translations.ToList());
 
             version.Translations = command.Translations
                 .Select(t => new NewsTranslation
