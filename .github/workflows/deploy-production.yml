@@ -1,4 +1,4 @@
-name: Manual Build and Deploy ASP.Net Core app to Azure Web App - artsakh-app
+name: Deploy ASP.Net Core app to Azure Web App - artsakh-app
 
 on:
   workflow_dispatch:
