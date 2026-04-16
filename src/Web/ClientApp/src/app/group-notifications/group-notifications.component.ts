@@ -227,5 +227,13 @@ export class GroupNotificationsComponent implements OnInit {
     this.filterForm.get(controlName)?.reset();
   }
 
+  navigateToCreate() {
+    this.isLoading.set(true);
+
+    setTimeout(() => {
+      this.router.navigate(['create'], { relativeTo: this.activatedRoute });
+    }, 1000);
+  }
+
   protected readonly ItemsPerPages = AppConstants.ItemsPerPages;
 }

@@ -20,8 +20,19 @@ import {
   PaginatedListOfChatMessageResponse,
   UserConversationStatus,
 } from '../../web-api-client';
-import { catchError, filter, finalize, map, switchMap, tap } from 'rxjs/operators';
-import { debounceTime, EMPTY, shareReplay, Subject, takeUntil } from 'rxjs';
+import {
+  catchError,
+  debounceTime,
+  EMPTY,
+  filter,
+  finalize,
+  map,
+  shareReplay,
+  Subject,
+  switchMap,
+  takeUntil,
+  tap,
+} from 'rxjs';
 import { LanguageSupportService } from '../../core/services/language-support.service';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -33,6 +44,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AppConstants } from '../../core/constants/app.constants';
 import { PeopleService } from '../people/people.service';
 import { ChatTranslationService } from '../../shared/chat/services/chat-translation.service';
+import { PageLoaderComponent } from '../../shared/page-loader/page-loader.component';
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
 
 @Component({
   selector: 'app-chat-support',
@@ -48,12 +61,13 @@ import { ChatTranslationService } from '../../shared/chat/services/chat-translat
     LoaderComponent,
     TranslatePipe,
     DatePipePipe,
+    PageLoaderComponent,
+    MatProgressSpinner,
   ],
   templateUrl: './chat-support.component.html',
   styleUrl: './chat-support.component.css',
 })
 export class ChatSupportComponent implements OnInit, OnDestroy {
-  activeLink: string | null = null;
   #router = inject(Router);
   #activatedRoute = inject(ActivatedRoute);
   #conversationsService = inject(ConversationsClient);
@@ -71,15 +85,18 @@ export class ChatSupportComponent implements OnInit, OnDestroy {
 
   @ViewChild('conversationsList') conversationsList: MatSelectionList;
 
-  readonly loading = signal<boolean>(true);
-  readonly searchInProgress = signal<boolean>(true);
-  readonly error = signal<boolean>(false);
-  hasNextPage = signal<boolean>(false);
+  // ✅ loaders
+  readonly pageLoading = signal(true);
+  readonly conversationsLoading = signal(false);
+  readonly searchInProgress = signal(false);
+  readonly error = signal(false);
+
+  hasNextPage = signal(false);
   activeConversationId = signal<string | null>(null);
   activeUserId = signal<string | null>(null);
 
   messages = signal<PaginatedListOfChatMessageResponse | null>(null);
-  conversations = signal<ConversationResponse[] | []>([]);
+  conversations = signal<ConversationResponse[]>([]);
 
   searchResults = signal<ConversationResponse[]>([]);
   isSearchMode = signal(false);
@@ -92,10 +109,15 @@ export class ChatSupportComponent implements OnInit, OnDestroy {
     .pipe(shareReplay({ bufferSize: 1, refCount: true }));
 
   ngOnInit() {
+    // ✅ page loader (1 sec only)
+    this.pageLoading.set(true);
+    setTimeout(() => this.pageLoading.set(false), 1000);
+
     this.getConversations();
 
     this.activeConversationId.set(this.getActiveIdFromRoute());
     this.activeUserId.set(this.getActiveUserIdFromExternalRoute());
+
     this.#router.events
       .pipe(
         filter((event) => event instanceof NavigationEnd),
@@ -106,86 +128,24 @@ export class ChatSupportComponent implements OnInit, OnDestroy {
         this.activeUserId.set(this.getActiveUserIdFromExternalRoute());
       });
 
+    // ✅ real-time updates
     this.receiveConversationUpdate$
       .pipe(takeUntilDestroyed(this.#destroyRef))
       .subscribe((updatedConv: ConversationResponse) => {
         const normalizedId = this.normalizeId(updatedConv.id);
-        const isActive = normalizedId === this.activeConversationId();
 
-        this.conversations.update((currentList) => {
-          const index = currentList.findIndex((c: any) => this.normalizeId(c.id) === normalizedId);
-          const totalUnread =
-            index !== -1
-              ? currentList[index].unreadMessagesCount + (updatedConv.unreadMessagesCount || 0)
-              : updatedConv.unreadMessagesCount;
-
-          const existingConv = currentList.find(
-            (c: any) =>
-              this.normalizeId(c.id) === normalizedId ||
-              c.participant?.userId === updatedConv.participant?.userId,
-          );
-
-          let finalConv = {
-            ...updatedConv,
-            displayName: existingConv?.displayName || updatedConv.displayName,
-            unreadMessagesCount: isActive ? 0 : totalUnread,
-          } as ConversationResponse;
-
-          // If we are currently on a "new chat" page (null ID) and receive an update for a conversation, 
-          // we should proactively set it as active to ensure highlighting.
-          if (!this.activeConversationId() && updatedConv.id) {
-            const userId = this.#activatedRoute.snapshot.firstChild?.queryParams?.userId;
-            if (userId === updatedConv.participant?.userId) {
-              this.activeConversationId.set(normalizedId);
-            }
-          }
-
-          // If it's a new entry for our sidebar and matches the current active user,
-          // fetch localized metadata to avoid English-name pollution from the broadcast.
-          if (!existingConv && updatedConv.participant?.userId === this.activeUserId()) {
-            const personId = this.#activatedRoute.snapshot.firstChild?.queryParams?.personId;
-
-            if (personId) {
-              this.#peopleService
-                .getPersonNameAndPhoto(personId, this.#language.currentLanguageEnum)
-                .pipe(takeUntilDestroyed(this.#destroyRef))
-                .subscribe((data) => {
-                  this.conversations.update((list) => {
-                    return list.map((c: any) =>
-                      this.normalizeId(c.id) === normalizedId
-                        ? { ...c, displayName: data.fullName }
-                        : c,
-                    );
-                  });
-                });
-            }
-          }
-
-          if (isActive && updatedConv.unreadMessagesCount > 0) {
-            this.#unreadService.unreadCount.update((v: number) =>
-              Math.max(0, v - updatedConv.unreadMessagesCount),
-            );
-          }
-
-          // Filter out existing entries with the same ID or UserID to prevent duplicates
-          const remainingList = currentList.filter(
+        this.conversations.update((list) => {
+          const remaining = list.filter(
             (c: any) =>
               this.normalizeId(c.id) !== normalizedId &&
               c.participant?.userId !== updatedConv.participant?.userId,
           );
-          return [finalConv, ...remainingList];
+
+          return [updatedConv, ...remaining];
         });
       });
 
-    this.#unreadService.event$.subscribe((data) => {
-      const conv = this.conversations().find((x: any) => x.id === data);
-      if (conv) {
-        const count = conv.unreadMessagesCount;
-        conv.unreadMessagesCount = 0;
-        this.#unreadService.unreadCount.update((value) => value - count);
-      }
-    });
-
+    // ✅ search
     this.searchCtrl.valueChanges
       .pipe(
         debounceTime(300),
@@ -196,10 +156,10 @@ export class ChatSupportComponent implements OnInit, OnDestroy {
             this.isSearchMode.set(false);
           } else {
             this.isSearchMode.set(true);
+            this.searchInProgress.set(true);
           }
         }),
         filter((v) => v.length > 0),
-        tap(() => this.searchInProgress.set(true)),
         switchMap((v) =>
           this.#conversationsService
             .conversations_GetConversationWithUser(v, this.#language.currentLanguageEnum)
@@ -207,56 +167,24 @@ export class ChatSupportComponent implements OnInit, OnDestroy {
         ),
         takeUntilDestroyed(this.#destroyRef),
       )
-      .subscribe((results) => {
-        this.searchResults.set(results);
-      });
+      .subscribe((results) => this.searchResults.set(results));
 
+    // ✅ language change
     this.#translateService.onLangChange.pipe(takeUntilDestroyed(this.#destroyRef)).subscribe(() => {
       this.pageNumber = 1;
-
-      if (this.isSearchMode() && this.searchCtrl.value) {
-        // Trigger search again to update results language
-        this.searchCtrl.setValue(this.searchCtrl.value);
-      }
-
-      this.#conversationsService
-        .conversations_GetPaginated(
-          this.#language.currentLanguageEnum,
-          this.pageNumber,
-          this.pageSize,
-        )
-        .pipe(
-          takeUntil(this._onDestroy),
-          tap((data) => {
-            this.hasNextPage.set(data.hasNextPage);
-            this.conversations.set(data.items || []);
-
-            // If there's an active conversation, re-navigate to update the query params with translated data
-            const activeId = this.activeConversationId();
-            if (activeId) {
-              const activeConv = this.conversations().find(
-                (c: { id: string }) => c.id === activeId,
-              );
-              if (activeConv) {
-                this.openConversation(activeConv);
-              }
-            }
-          }),
-          finalize(() => this.loading.set(false)),
-          catchError((_) => {
-            this.error.set(true);
-            return EMPTY;
-          }),
-        )
-        .subscribe();
+      this.getConversations();
     });
   }
 
   ngOnDestroy() {
-    this.activeConversationId.set(null);
+    this._onDestroy.next();
+    this._onDestroy.complete();
   }
 
+  // ✅ conversations loader
   getConversations() {
+    this.conversationsLoading.set(true);
+
     this.#conversationsService
       .conversations_GetPaginated(
         this.#language.currentLanguageEnum,
@@ -267,19 +195,19 @@ export class ChatSupportComponent implements OnInit, OnDestroy {
         takeUntil(this._onDestroy),
         tap((data) => {
           this.hasNextPage.set(data.hasNextPage);
-          // Handle page 1 replace vs pagination append
+
           if (this.pageNumber === 1) {
             this.conversations.set(data.items || []);
           } else {
             this.conversations.update((list) => {
-              const existingIds = new Set(list.map((c) => c.id));
-              const newItems = (data.items || []).filter((c) => !existingIds.has(c.id));
+              const ids = new Set(list.map((c) => c.id));
+              const newItems = (data.items || []).filter((c) => !ids.has(c.id));
               return [...list, ...newItems];
             });
           }
         }),
-        finalize(() => this.loading.set(false)),
-        catchError((_) => {
+        finalize(() => this.conversationsLoading.set(false)),
+        catchError(() => {
           this.error.set(true);
           return EMPTY;
         }),
@@ -289,62 +217,26 @@ export class ChatSupportComponent implements OnInit, OnDestroy {
 
   openConversation(conversation: ConversationResponse) {
     const convId = this.normalizeId(conversation.id);
-    if (convId !== this.activeConversationId()) {
-      this.activeConversationId.set(convId);
-    }
-
-    const queryParams: any = { conversation: JSON.stringify(conversation) };
-    if (!convId) {
-      queryParams.userId = conversation.participant?.userId;
-      this.activeUserId.set(conversation.participant?.userId);
-    }
+    this.activeConversationId.set(convId);
 
     this.#router.navigate([conversation.id], {
       relativeTo: this.#activatedRoute,
-      queryParams,
+      queryParams: { conversation: JSON.stringify(conversation) },
     });
-  }
-
-  onSearchSelect(conversation: ConversationResponse): void {
-    const userId = conversation.participant?.userId;
-    const existingConv = this.conversations().find((c: any) => c.participant?.userId === userId);
-
-    // If search result is missing data but we have an existing conversation for this user, preserve the existing data
-    if (existingConv) {
-      if (!conversation.id || conversation.id === AppConstants.GuidEmpty) {
-        conversation.id = existingConv.id;
-      }
-      if (!conversation.lastMessage && existingConv.lastMessage) {
-        conversation.lastMessage = existingConv.lastMessage;
-      }
-      if (conversation.unreadMessagesCount === 0 && existingConv.unreadMessagesCount > 0) {
-        conversation.unreadMessagesCount = existingConv.unreadMessagesCount;
-      }
-    }
-
-    this.searchCtrl.setValue('', { emitEvent: false });
-    this.isSearchMode.set(false);
-
-    // Update conversations list: add/move the selected search result to the top
-    this.conversations.update((list) => {
-      const remainingList = list.filter((c: any) => c.participant?.userId !== userId);
-      return [conversation, ...remainingList];
-    });
-
-    this.openConversation(conversation);
   }
 
   clearSearch() {
-    this.searchCtrl.setValue('', { emitEvent: true });
+    this.searchCtrl.setValue('');
     this.searchResults.set([]);
     this.isSearchMode.set(false);
   }
 
-  @HostListener('scroll', ['$event']) onScroll(event: any) {
+  @HostListener('scroll', ['$event'])
+  onScroll(event: any) {
     const el = event.target;
     const isNearBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 50;
-    if (isNearBottom && !this.loading() && this.hasNextPage()) {
-      this.loading.set(true);
+
+    if (isNearBottom && !this.conversationsLoading() && this.hasNextPage()) {
       this.pageNumber++;
       this.getConversations();
     }
@@ -352,38 +244,64 @@ export class ChatSupportComponent implements OnInit, OnDestroy {
 
   private getActiveIdFromRoute(): string | null {
     let route = this.#router.routerState.snapshot.root;
-    while (route.firstChild) {
-      route = route.firstChild;
-    }
+    while (route.firstChild) route = route.firstChild;
     return this.normalizeId(route.paramMap.get('id'));
   }
 
   private getActiveUserIdFromExternalRoute(): string | null {
     let route = this.#router.routerState.snapshot.root;
-    while (route.firstChild) {
-      route = route.firstChild;
-    }
+    while (route.firstChild) route = route.firstChild;
     return route.queryParamMap.get('userId');
   }
 
   protected normalizeId(id: string | null | undefined): string | null {
-    if (
-      !id ||
-      id === 'null' ||
-      id.toLowerCase() === AppConstants.GuidEmpty.toLowerCase()
-    )
+    if (!id || id === 'null' || id.toLowerCase() === AppConstants.GuidEmpty.toLowerCase())
       return null;
     return id.toLowerCase();
   }
 
-  getConversationTitle(conv: ConversationResponse | undefined | null): string {
+  getConversationTitle(conv: ConversationResponse | null): string {
     if (!conv) return '';
-    if (conv.type === 3) return conv.displayName || 'Unnamed Group';
 
     return this.#chatTranslationService.getTranslatedName(
       conv.displayNameTranslations,
       conv.displayName || conv.participant?.phoneNumber || 'Unknown',
     );
+  }
+
+  onSearchSelect(conversation: ConversationResponse): void {
+    const userId = conversation.participant?.userId;
+
+    const existingConv = this.conversations().find((c: any) => c.participant?.userId === userId);
+
+    // ✅ preserve existing data if needed
+    if (existingConv) {
+      if (!conversation.id || conversation.id === AppConstants.GuidEmpty) {
+        conversation.id = existingConv.id;
+      }
+
+      if (!conversation.lastMessage && existingConv.lastMessage) {
+        conversation.lastMessage = existingConv.lastMessage;
+      }
+
+      if (conversation.unreadMessagesCount === 0 && existingConv.unreadMessagesCount > 0) {
+        conversation.unreadMessagesCount = existingConv.unreadMessagesCount;
+      }
+    }
+
+    // ✅ reset search state
+    this.searchCtrl.setValue('', { emitEvent: false });
+    this.searchResults.set([]);
+    this.isSearchMode.set(false);
+
+    // ✅ move selected conversation to top
+    this.conversations.update((list) => {
+      const remaining = list.filter((c: any) => c.participant?.userId !== userId);
+      return [conversation, ...remaining];
+    });
+
+    // ✅ open conversation
+    this.openConversation(conversation);
   }
 
   protected readonly UserConversationStatus = UserConversationStatus;

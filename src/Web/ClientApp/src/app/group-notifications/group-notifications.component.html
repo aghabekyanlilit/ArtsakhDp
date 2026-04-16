@@ -69,7 +69,7 @@
             ({{ activeFiltersCount() }})
           }
         </button>
-        <button type="button" mat-stroked-button [routerLink]="'create'">
+        <button type="button" mat-stroked-button (click)="navigateToCreate()">
           <mat-icon>add</mat-icon>
           {{ 'notifications.create' | translate }}
         </button>

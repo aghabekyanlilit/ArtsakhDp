@@ -1,15 +1,16 @@
 <div class="main">
   <div class="chat-wrapper">
-    @if (loading() && conversations().length === 0) {
+    @if (pageLoading()) {
       <div class="spinner">
-        <app-loader></app-loader>
+        <app-page-loader></app-page-loader>
       </div>
     } @else {
       <div class="chat-container">
         <div class="conversations" (scroll)="onScroll($event)">
           <div class="header flex-column gap-20">
             <div class="mat-title-large">{{ 'supportChat.title' | translate }}</div>
-            <mat-form-field class="example-form-field" appearance="outline">
+
+            <mat-form-field appearance="outline">
               <input
                 matInput
                 type="text"
@@ -18,85 +19,25 @@
                 (keydown.escape)="clearSearch()"
               />
               <mat-icon matPrefix>search</mat-icon>
+
               @if (searchCtrl.value) {
-                <mat-icon matSuffix class="cursor-pointer" (click)="clearSearch()">close</mat-icon>
+                <mat-icon matSuffix (click)="clearSearch()" class="cursor-pointer">
+                  close
+                </mat-icon>
               }
             </mat-form-field>
           </div>
-          @if (!isSearchMode()) {
-            @if (conversations()?.length !== 0) {
-              <div class="custom-list">
-                @for (item of conversations(); track item.id) {
-                  <div
-                    class="custom-list-item"
-                    [class.selected]="
-                      (normalizeId(item.id) && normalizeId(item.id) === activeConversationId()) ||
-                      (!normalizeId(item.id) &&
-                        activeConversationId() === null &&
-                        activeUserId() === item.participant?.userId)
-                    "
-                    [class.disabled]="item.participant.status !== UserConversationStatus.Active"
-                    (click)="openConversation(item)"
-                  >
-                    <div class="flex-row gap-5 user">
-                      <img
-                        class="avatar"
-                        [src]="
-                          item.participant?.profilePhoto?.copyPath
-                            ? item.participant?.profilePhoto?.copyPath
-                            : 'assets/images/default-avatar-male.svg'
-                        "
-                      />
-                      <div class="flex-column">
-                        <div class="mat-label-large name">
-                          {{ getConversationTitle(item) }}
-                          @if (item.participant.status === UserConversationStatus.Blocked) {
-                            <span class="status-indicator blocked">
-                              ({{ 'supportChat.blocked' | translate }})
-                            </span>
-                          } @else if (item.participant.status === UserConversationStatus.Merged) {
-                            <span class="status-indicator merged">
-                              ({{ 'supportChat.merged' | translate }})
-                            </span>
-                          }
-                        </div>
-                        <div class="flex-row gap-5">
-                          @if (item.lastMessage) {
-                            <div class="ellipsis mat-label-small">{{ item.lastMessage.body }}</div>
-                            <div class="mat-label-small date">
-                              {{ item.lastMessage.createdAt | datePipe }}
-                            </div>
-                          }
-                        </div>
-                      </div>
-                      @if (item.unreadMessagesCount > 0) {
-                        <div class="unseenMessagesCount mat-label-small">
-                          {{ item.unreadMessagesCount }}
-                        </div>
-                      }
-                    </div>
-                  </div>
-                }
-              </div>
-            } @else {
-              <div class="empty-container">
-                <div class="icon-container">
-                  <mat-icon class="material-icons-outlined">question_answer</mat-icon>
-                </div>
-                <div class="mat-title-medium">
-                  {{ 'supportChat.noConversationsYet' | translate }}
-                </div>
-              </div>
-            }
+
+          <!-- ✅ Conversations loader -->
+          @if (conversationsLoading()) {
+            <div class="small-spinner-wrapper">
+              <mat-spinner diameter="30"></mat-spinner>
+            </div>
           } @else {
-            @if (searchInProgress() && searchResults().length === 0) {
-              <div class="search-spinner">
-                <app-loader></app-loader>
-              </div>
-            } @else {
-              @if (searchResults()?.length !== 0) {
+            @if (!isSearchMode()) {
+              @if (conversations()?.length !== 0) {
                 <div class="custom-list">
-                  @for (item of searchResults(); track item.id) {
+                  @for (item of conversations(); track item.id) {
                     <div
                       class="custom-list-item"
                       [class.selected]="
@@ -106,7 +47,7 @@
                           activeUserId() === item.participant?.userId)
                       "
                       [class.disabled]="item.participant.status !== UserConversationStatus.Active"
-                      (click)="onSearchSelect(item)"
+                      (click)="openConversation(item)"
                     >
                       <div class="flex-row gap-5 user">
                         <img
@@ -117,6 +58,7 @@
                               : 'assets/images/default-avatar-male.svg'
                           "
                         />
+
                         <div class="flex-column">
                           <div class="mat-label-large name">
                             {{ getConversationTitle(item) }}
@@ -131,6 +73,7 @@
                               </span>
                             }
                           </div>
+
                           <div class="flex-row gap-5">
                             @if (item.lastMessage) {
                               <div class="ellipsis mat-label-small">
@@ -142,6 +85,7 @@
                             }
                           </div>
                         </div>
+
                         @if (item.unreadMessagesCount > 0) {
                           <div class="unseenMessagesCount mat-label-small">
                             {{ item.unreadMessagesCount }}
@@ -153,17 +97,51 @@
                 </div>
               } @else {
                 <div class="empty-container">
-                  <div class="icon-container">
-                    <mat-icon class="material-icons-outlined">question_answer</mat-icon>
-                  </div>
-                  <div class="mat-title-medium">
-                    {{ 'supportChat.noConversationsFound' | translate }}
-                  </div>
+                  <mat-icon>question_answer</mat-icon>
+                  <div>{{ 'supportChat.noConversationsYet' | translate }}</div>
                 </div>
+              }
+            } @else {
+              <!-- ✅ Search loader -->
+              @if (searchInProgress()) {
+                <div class="small-spinner-wrapper">
+                  <mat-spinner diameter="30"></mat-spinner>
+                </div>
+              } @else {
+                @if (searchResults()?.length !== 0) {
+                  <div class="custom-list">
+                    @for (item of searchResults(); track item.id) {
+                      <div class="custom-list-item" (click)="onSearchSelect(item)">
+                        <div class="flex-row gap-5 user">
+                          <img
+                            class="avatar"
+                            [src]="
+                              item.participant?.profilePhoto?.copyPath
+                                ? item.participant?.profilePhoto?.copyPath
+                                : 'assets/images/default-avatar-male.svg'
+                            "
+                          />
+
+                          <div class="flex-column">
+                            <div class="mat-label-large name">
+                              {{ getConversationTitle(item) }}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    }
+                  </div>
+                } @else {
+                  <div class="empty-container">
+                    <mat-icon>question_answer</mat-icon>
+                    <div>{{ 'supportChat.noConversationsFound' | translate }}</div>
+                  </div>
+                }
               }
             }
           }
         </div>
+
         <div class="conversation-container">
           <router-outlet></router-outlet>
         </div>

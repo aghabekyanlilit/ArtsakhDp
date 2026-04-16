@@ -22,7 +22,7 @@
 <div class="chat-body" #chatBody (scroll)="onScroll($event)">
   @if (isLoading() && messages().length === 0) {
     <div class="spinner" style="width: stretch">
-      <app-loader></app-loader>
+      <mat-spinner diameter="50"></mat-spinner>
     </div>
   } @else {
     @if (messages().length !== 0) {

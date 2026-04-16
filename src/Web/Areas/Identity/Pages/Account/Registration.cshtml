@@ -444,11 +444,13 @@
         form.addEventListener("submit", function(e) {
             let hasError = false;
 
+            // Reset general errors
             clearError();
             if (termsErrorSpan) {
                 termsErrorSpan.textContent = "";
             }
 
+            // 1. Validate Phone Number
             const val = phoneInput.value.trim();
             if (!val) {
                 setError(requiredMessage);
@@ -458,10 +460,26 @@
                 hasError = true;
             }
 
-            if (!validateTerms()) {
-                hasError = true;
-            }
+            // 2. Validate Required Name Fields (First, Last, Middle)
+            [firstNameInput, lastNameInput, middleNameInput].forEach(field => {
+                if (field) {
+                    const fieldValue = field.value.trim();
+                    const fieldContainer = field.closest('.form-field');
+                    const errorSpan = fieldContainer.querySelector('.error-message');
 
+                    if (!fieldValue) {
+                        // Handle Empty Case
+                        if (errorSpan) errorSpan.textContent = requiredMessage;
+                        fieldContainer.classList.add("invalid-field");
+                        hasError = true;
+                    } else if (!validateNameInput(field)) {
+                        // Handle Regex/Language Case (validateNameInput handles its own UI)
+                        hasError = true;
+                    }
+                }
+            });
+
+            // 3. Validate Birthdate
             if (birthdateInput && !birthdateInput.value) {
                 const errorSpan = birthdateInput.closest('.form-field').querySelector('.error-message');
                 if (errorSpan) errorSpan.textContent = requiredMessage;
@@ -469,6 +487,7 @@
                 hasError = true;
             }
 
+            // 4. Validate Email Format
             if (emailInput && !validateEmail(emailInput.value)) {
                 const errorSpan = emailInput.closest('.form-field').querySelector('.error-message');
                 if (errorSpan) errorSpan.textContent = '@Html.Raw(Localizer.Get("InvalidEmailFormat"))';
@@ -476,6 +495,7 @@
                 hasError = true;
             }
 
+            // 5. Validate Password Strength
             if (passwordInput && !isStrongPassword(passwordInput.value)) {
                 const errorSpan = passwordInput.closest('.form-field').querySelector('.error-message');
                 if (errorSpan) errorSpan.textContent = '@Html.Raw(Localizer.Get("PasswordWeakStrength"))';
@@ -483,6 +503,7 @@
                 hasError = true;
             }
 
+            // 6. Validate Password Confirmation
             if (confirmPasswordInput && passwordInput && confirmPasswordInput.value !== passwordInput.value) {
                 const errorSpan = confirmPasswordInput.closest('.form-field').querySelector('.error-message');
                 if (errorSpan) errorSpan.textContent = '@Html.Raw(Localizer.Get("InvalidPasswordConfirm"))';
@@ -490,19 +511,20 @@
                 hasError = true;
             }
 
-            [firstNameInput, lastNameInput, middleNameInput].forEach(field => {
-                if (field && !validateNameInput(field)) {
-                    hasError = true;
-                }
-            });
+            // 7. Validate Terms Checkbox
+            if (!validateTerms()) {
+                hasError = true;
+            }
 
+            // --- STOP if any errors exist ---
             if (hasError) {
                 console.log("Form has errors, preventing submission");
                 e.preventDefault();
-                return;
+                return; // This prevents the button from being disabled
             }
 
-            // Clear persistence on successful submission
+            // 8. Finalizing Data for valid submission
+            // Clear persistence only on success
             sessionStorage.removeItem(storageKey);
 
             const fullNumber  = iti.getNumber();
@@ -512,6 +534,7 @@
             phoneInput.value       = localNumber;
             countryCodeInput.value = dialCode;
 
+            // Only disable the button now that we are actually submitting
             setTimeout(() => {
                 submitButton.disabled = true;
             }, 0);
