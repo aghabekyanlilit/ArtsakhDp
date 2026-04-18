@@ -163,6 +163,9 @@ public class ApplicationDbContextInitialiser
             .Include(r => r.RepublicContents)
             .ToListAsync();
 
+        if (existingRepublics.Any())
+            return;
+
         var artsakh = existingRepublics.SingleOrDefault(r => r.RepublicType == RepublicType.Artsakh);
         var armenia = existingRepublics.SingleOrDefault(r => r.RepublicType == RepublicType.Armenia);
 
@@ -212,17 +215,17 @@ public class ApplicationDbContextInitialiser
 
         await _context.SaveChangesAsync();
 
-        //if (!await _context.Provinces.AnyAsync(p => p.RepublicId == artsakh.Id))
-        //{
+        if (!await _context.Provinces.AnyAsync(p => p.RepublicId == artsakh.Id))
+        {
             var artsakhTerritories = await LoadTerritorySeedItemsAsync("ArtsakhTerritories.json");
             await SeedProvincesAndCommunitiesAsync(artsakh, artsakhTerritories);
-        //}
+        }
 
-        //if (!await _context.Provinces.AnyAsync(p => p.RepublicId == armenia.Id))
-        //{
+        if (!await _context.Provinces.AnyAsync(p => p.RepublicId == armenia.Id))
+        {
             var armeniaTerritories = await LoadTerritorySeedItemsAsync("ArmeniaTerritories.json");
             await SeedProvincesAndCommunitiesAsync(armenia, armeniaTerritories);
-        //}
+        }
     }
 
     private static void EnsureRepublicContents(Republic republic, IEnumerable<RepublicContent> expectedContents)
