@@ -1,4 +1,4 @@
-﻿using ArtsakhApp.Domain.Constants;
+using ArtsakhApp.Domain.Constants;
 using ArtsakhApp.Domain.Entities;
 using ArtsakhApp.Domain.Enums;
 using Microsoft.AspNetCore.Builder;
@@ -6,6 +6,8 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using System.IO;
+using System.Text.Json;
 
 namespace ArtsakhApp.Infrastructure.Data;
 
@@ -29,6 +31,7 @@ public class ApplicationDbContextInitialiser
     private readonly ApplicationDbContext _context;
     private readonly UserManager<User> _userManager;
     private readonly RoleManager<IdentityRole> _roleManager;
+    private static readonly JsonSerializerOptions _jsonOptions = new() { PropertyNameCaseInsensitive = true };
 
     public ApplicationDbContextInitialiser(ILogger<ApplicationDbContextInitialiser> logger, ApplicationDbContext context, UserManager<User> userManager, RoleManager<IdentityRole> roleManager)
     {
@@ -156,296 +159,190 @@ public class ApplicationDbContextInitialiser
 
     private async Task SeedTerritoriesAsync()
     {
-        if (_context.Republics.Any()) return;
+        var existingRepublics = await _context.Republics
+            .Include(r => r.RepublicContents)
+            .ToListAsync();
 
-        var artsakh = new Republic
+        var artsakh = existingRepublics.SingleOrDefault(r => r.RepublicType == RepublicType.Artsakh);
+        var armenia = existingRepublics.SingleOrDefault(r => r.RepublicType == RepublicType.Armenia);
+
+        var artsakhContents = new[]
         {
-            RepublicType = RepublicType.Artsakh,
-            RepublicContents = new List<RepublicContent>
-            {
-                new RepublicContent { Name = "Արցախի Հանրապետություն", Language = Language.Hy },
-                new RepublicContent { Name = "Republic of Artsakh", Language = Language.En },
-                new RepublicContent { Name = "Республика Арцах", Language = Language.Ru }
-            }
+            new RepublicContent { Name = "Արցախի Հանրապետություն", Language = Language.Hy },
+            new RepublicContent { Name = "Republic of Artsakh", Language = Language.En },
+            new RepublicContent { Name = "Республика Арцах", Language = Language.Ru }
         };
 
-        var armenia = new Republic
+        var armeniaContents = new[]
         {
-            RepublicType = RepublicType.Armenia,
-            RepublicContents = new List<RepublicContent>
-            {
-                new RepublicContent { Name = "Հայաստանի Հանրապետություն", Language = Language.Hy },
-                new RepublicContent { Name = "Republic of Armenia", Language = Language.En },
-                new RepublicContent { Name = "Республика Армения", Language = Language.Ru }
-            }
+            new RepublicContent { Name = "Հայաստանի Հանրապետություն", Language = Language.Hy },
+            new RepublicContent { Name = "Republic of Armenia", Language = Language.En },
+            new RepublicContent { Name = "Республика Армения", Language = Language.Ru }
         };
 
-        _context.Republics.AddRange(artsakh, armenia);
-        await _context.SaveChangesAsync();
-
-        var artsakhProvinces = new List<Province>
+        if (artsakh == null)
         {
-            new Province
+            artsakh = new Republic
             {
-                RepublicId = artsakh.Id,
-                ProvinceContents = new List<ProvinceContent>
-                {
-                    new ProvinceContent { Name = "Ստեփանակերտ քաղաք", Language = Language.Hy },
-                    new ProvinceContent { Name = "Stepanakert city", Language = Language.En },
-                    new ProvinceContent { Name = "Город Степанакерт", Language = Language.Ru }
-                }
-            },
-            new Province
-            {
-                RepublicId = artsakh.Id,
-                ProvinceContents = new List<ProvinceContent>
-                {
-                    new ProvinceContent { Name = "Ասկերանի շրջան", Language = Language.Hy },
-                    new ProvinceContent { Name = "Askeran region", Language = Language.En },
-                    new ProvinceContent { Name = "Аскеранская область", Language = Language.Ru }
-                }
-            },
-            new Province
-            {
-                RepublicId = artsakh.Id,
-                ProvinceContents = new List<ProvinceContent>
-                {
-                    new ProvinceContent { Name = "Հադրութի շրջան", Language = Language.Hy },
-                    new ProvinceContent { Name = "Hadrut region", Language = Language.En },
-                    new ProvinceContent { Name = "Гадрутская область", Language = Language.Ru }
-                }
-            },
-            new Province
-            {
-                RepublicId = artsakh.Id,
-                ProvinceContents = new List<ProvinceContent>
-                {
-                    new ProvinceContent { Name = "Մարտակերտի շրջան", Language = Language.Hy },
-                    new ProvinceContent { Name = "Martakert region", Language = Language.En },
-                    new ProvinceContent { Name = "Мартакертская область", Language = Language.Ru }
-                }
-            },
-            new Province
-            {
-                RepublicId = artsakh.Id,
-                ProvinceContents = new List<ProvinceContent>
-                {
-                    new ProvinceContent { Name = "Մարտունու շրջան", Language = Language.Hy },
-                    new ProvinceContent { Name = "Martuni region", Language = Language.En },
-                    new ProvinceContent { Name = "Мартунинская область", Language = Language.Ru }
-                }
-            },
-            new Province
-            {
-                RepublicId = artsakh.Id,
-                ProvinceContents = new List<ProvinceContent>
-                {
-                    new ProvinceContent { Name = "Շահումյանի շրջան", Language = Language.Hy },
-                    new ProvinceContent { Name = "Shahumyan region", Language = Language.En },
-                    new ProvinceContent { Name = "Шаумянская область", Language = Language.Ru }
-                }
-            },
-            new Province
-            {
-                RepublicId = artsakh.Id,
-                ProvinceContents = new List<ProvinceContent>
-                {
-                    new ProvinceContent { Name = "Շուշիի շրջան", Language = Language.Hy },
-                    new ProvinceContent { Name = "Shushi region", Language = Language.En },
-                    new ProvinceContent { Name = "Шушинская область", Language = Language.Ru }
-                }
-            },
-            new Province
-            {
-                RepublicId = artsakh.Id,
-                ProvinceContents = new List<ProvinceContent>
-                {
-                    new ProvinceContent { Name = "Քաշաթաղի շրջան", Language = Language.Hy },
-                    new ProvinceContent { Name = "Qashatagh region", Language = Language.En },
-                    new ProvinceContent { Name = "Кашатагская область", Language = Language.Ru }
-                }
-            }
-        };
+                RepublicType = RepublicType.Artsakh,
+                RepublicContents = artsakhContents.ToList()
+            };
 
-        var armeniaProvinces = new List<Province>
+            _context.Republics.Add(artsakh);
+        }
+        else
         {
-            new Province
-            {
-                RepublicId = armenia.Id,
-                ProvinceContents = new List<ProvinceContent>
-                {
-                    new ProvinceContent { Name = "Արագածոտնի մարզ", Language = Language.Hy },
-                    new ProvinceContent { Name = "Aragatsotn region", Language = Language.En },
-                    new ProvinceContent { Name = "Арагацотнская область", Language = Language.Ru }
-                }
-            },
-            new Province
-            {
-                RepublicId = armenia.Id,
-                ProvinceContents = new List<ProvinceContent>
-                {
-                    new ProvinceContent { Name = "Արարատի մարզ", Language = Language.Hy },
-                    new ProvinceContent { Name = "Ararat region", Language = Language.En },
-                    new ProvinceContent { Name = "Араратская область", Language = Language.Ru }
-                }
-            },
-            new Province
-            {
-                RepublicId = armenia.Id,
-                ProvinceContents = new List<ProvinceContent>
-                {
-                    new ProvinceContent { Name = "Արմավիրի մարզ", Language = Language.Hy },
-                    new ProvinceContent { Name = "Armavir region", Language = Language.En },
-                    new ProvinceContent { Name = "Армавирская область", Language = Language.Ru }
-                }
-            },
-            new Province
-            {
-                RepublicId = armenia.Id,
-                ProvinceContents = new List<ProvinceContent>
-                {
-                    new ProvinceContent { Name = "Գեղարքունիքի մարզ", Language = Language.Hy },
-                    new ProvinceContent { Name = "Gegharkunik region", Language = Language.En },
-                    new ProvinceContent { Name = "Гегаркуникская область", Language = Language.Ru }
-                }
-            },
-            new Province
-            {
-                RepublicId = armenia.Id,
-                ProvinceContents = new List<ProvinceContent>
-                {
-                    new ProvinceContent { Name = "Լոռու մարզ", Language = Language.Hy },
-                    new ProvinceContent { Name = "Lori region", Language = Language.En },
-                    new ProvinceContent { Name = "Лорийская область", Language = Language.Ru }
-                }
-            },
-            new Province
-            {
-                RepublicId = armenia.Id,
-                ProvinceContents = new List<ProvinceContent>
-                {
-                    new ProvinceContent { Name = "Կոտայքի մարզ", Language = Language.Hy },
-                    new ProvinceContent { Name = "Kotayk region", Language = Language.En },
-                    new ProvinceContent { Name = "Котайкская область", Language = Language.Ru }
-                }
-            },
-            new Province
-            {
-                RepublicId = armenia.Id,
-                ProvinceContents = new List<ProvinceContent>
-                {
-                    new ProvinceContent { Name = "Շիրակի մարզ", Language = Language.Hy },
-                    new ProvinceContent { Name = "Shirak region", Language = Language.En },
-                    new ProvinceContent { Name = "Ширакская область", Language = Language.Ru }
-                }
-            },
-            new Province
-            {
-                RepublicId = armenia.Id,
-                ProvinceContents = new List<ProvinceContent>
-                {
-                    new ProvinceContent { Name = "Սյունիքի մարզ", Language = Language.Hy },
-                    new ProvinceContent { Name = "Syunik region", Language = Language.En },
-                    new ProvinceContent { Name = "Сюникская область", Language = Language.Ru }
-                }
-            },
-            new Province
-            {
-                RepublicId = armenia.Id,
-                ProvinceContents = new List<ProvinceContent>
-                {
-                    new ProvinceContent { Name = "Վայոց Ձորի մարզ", Language = Language.Hy },
-                    new ProvinceContent { Name = "Vayots Dzor region", Language = Language.En },
-                    new ProvinceContent { Name = "Вайоцдзорская область", Language = Language.Ru }
-                }
-            },
-            new Province
-            {
-                RepublicId = armenia.Id,
-                ProvinceContents = new List<ProvinceContent>
-                {
-                    new ProvinceContent { Name = "Տավուշի մարզ", Language = Language.Hy },
-                    new ProvinceContent { Name = "Tavush region", Language = Language.En },
-                    new ProvinceContent { Name = "Тавушская область", Language = Language.Ru }
-                }
-            },
-            new Province
-            {
-                RepublicId = armenia.Id,
-                ProvinceContents = new List<ProvinceContent>
-                {
-                    new ProvinceContent { Name = "Երևան քաղաք", Language = Language.Hy },
-                    new ProvinceContent { Name = "Yerevan city", Language = Language.En },
-                    new ProvinceContent { Name = "Город Ереван", Language = Language.Ru }
-                }
-            }
-        };
+            EnsureRepublicContents(artsakh, artsakhContents);
+        }
 
-        _context.Provinces.AddRange(artsakhProvinces);
-        _context.Provinces.AddRange(armeniaProvinces);
+        if (armenia == null)
+        {
+            armenia = new Republic
+            {
+                RepublicType = RepublicType.Armenia,
+                RepublicContents = armeniaContents.ToList()
+            };
+
+            _context.Republics.Add(armenia);
+        }
+        else
+        {
+            EnsureRepublicContents(armenia, armeniaContents);
+        }
 
         await _context.SaveChangesAsync();
 
-        var stepanakert = artsakhProvinces[0];
-        var askeran = artsakhProvinces[1];
+        //if (!await _context.Provinces.AnyAsync(p => p.RepublicId == artsakh.Id))
+        //{
+            var artsakhTerritories = await LoadTerritorySeedItemsAsync("ArtsakhTerritories.json");
+            await SeedProvincesAndCommunitiesAsync(artsakh, artsakhTerritories);
+        //}
 
-        var artsakhCommunities = new List<Community>
+        //if (!await _context.Provinces.AnyAsync(p => p.RepublicId == armenia.Id))
+        //{
+            var armeniaTerritories = await LoadTerritorySeedItemsAsync("ArmeniaTerritories.json");
+            await SeedProvincesAndCommunitiesAsync(armenia, armeniaTerritories);
+        //}
+    }
+
+    private static void EnsureRepublicContents(Republic republic, IEnumerable<RepublicContent> expectedContents)
+    {
+        if (republic.RepublicContents == null)
         {
-            new Community
+            republic.RepublicContents = new List<RepublicContent>();
+        }
+
+        foreach (var expectedContent in expectedContents)
+        {
+            if (!republic.RepublicContents.Any(c => c.Language == expectedContent.Language))
             {
-                ProvinceId = stepanakert.Id,
-                CommunityType = CommunityType.City,
-                CommunityContents = new List<CommunityContent>
+                republic.RepublicContents.Add(new RepublicContent
                 {
-                    new CommunityContent { Name = "Ստեփանակերտ", Language = Language.Hy },
-                    new CommunityContent { Name = "Stepanakert", Language = Language.En },
-                    new CommunityContent { Name = "Степанакерт", Language = Language.Ru }
-                }
-            },
-            new Community
-            {
-                ProvinceId = askeran.Id,
-                CommunityType = CommunityType.City,
-                CommunityContents = new List<CommunityContent>
-                {
-                    new CommunityContent { Name = "Ասկերան", Language = Language.Hy },
-                    new CommunityContent { Name = "Askeran", Language = Language.En },
-                    new CommunityContent { Name = "Аскеран", Language = Language.Ru }
-                }
+                    Language = expectedContent.Language,
+                    Name = expectedContent.Name
+                });
             }
+        }
+    }
+
+    private async Task<IEnumerable<TerritorySeedItem>> LoadTerritorySeedItemsAsync(string fileName)
+    {
+        var seedFilePath = GetSeedDataPath(fileName);
+        if (!File.Exists(seedFilePath))
+        {
+            throw new FileNotFoundException($"Seed file not found: {seedFilePath}");
+        }
+
+        var json = await File.ReadAllTextAsync(seedFilePath);
+        return JsonSerializer.Deserialize<IEnumerable<TerritorySeedItem>>(json, _jsonOptions)
+               ?? Array.Empty<TerritorySeedItem>();
+    }
+
+    private string GetSeedDataPath(string fileName)
+    {
+        var candidatePaths = new[]
+        {
+            Path.Combine(AppContext.BaseDirectory, "SeedData", fileName),
+            Path.Combine(AppContext.BaseDirectory, "..", "SeedData", fileName)
         };
 
-        var yerevanProvince = armeniaProvinces.First(p => p.ProvinceContents.Any(pc => pc.Name == "Երևան քաղաք"));
-
-        var armeniaCommunities = new List<Community>
+        foreach (var path in candidatePaths)
         {
-            new Community
+            if (File.Exists(path))
             {
-                ProvinceId = yerevanProvince.Id,
-                CommunityType = CommunityType.City,
-                CommunityContents = new List<CommunityContent>
-                {
-                    new CommunityContent { Name = "Աջափնյակ", Language = Language.Hy },
-                    new CommunityContent { Name = "Ajapnyak", Language = Language.En },
-                    new CommunityContent { Name = "Аджапняк", Language = Language.Ru }
-                }
-            },
-            new Community
+                return path;
+            }
+        }
+
+        throw new FileNotFoundException($"Seed file not found: {Path.Combine(AppContext.BaseDirectory, "SeedData", fileName)}");
+    }
+
+    private async Task SeedProvincesAndCommunitiesAsync(Republic republic, IEnumerable<TerritorySeedItem> territories)
+    {
+        var provinceItems = territories.Select(territory => new ProvinceItem
+        {
+            Territory = territory,
+            Province = new Province
             {
-                ProvinceId = yerevanProvince.Id,
-                CommunityType = CommunityType.City,
-                CommunityContents = new List<CommunityContent>
+                RepublicId = republic.Id,
+                ProvinceContents = new List<ProvinceContent>
                 {
-                    new CommunityContent { Name = "Կենտրոն", Language = Language.Hy },
-                    new CommunityContent { Name = "Kentron", Language = Language.En },
-                    new CommunityContent { Name = "Кентрон", Language = Language.Ru }
+                    new ProvinceContent { Name = territory.Names.Hy?.Trim() ?? string.Empty, Language = Language.Hy },
+                    new ProvinceContent { Name = territory.Names.En?.Trim() ?? string.Empty, Language = Language.En },
+                    new ProvinceContent { Name = territory.Names.Ru?.Trim() ?? string.Empty, Language = Language.Ru }
                 }
             }
-        };
+        }).ToList();
 
-        _context.Communities.AddRange(artsakhCommunities);
-        _context.Communities.AddRange(armeniaCommunities);
+        _context.Provinces.AddRange(provinceItems.Select(pi => pi.Province));
+        await _context.SaveChangesAsync();
 
+        var communities = new List<Community>();
+        foreach (var item in provinceItems)
+        {
+            foreach (var communityItem in item.Territory.Communities)
+            {
+                communities.Add(new Community
+                {
+                    ProvinceId = item.Province.Id,
+                    CommunityType = communityItem.Type?.Equals("City", StringComparison.OrdinalIgnoreCase) == true ? CommunityType.City : CommunityType.Village,
+                    CommunityContents = new List<CommunityContent>
+                    {
+                        new CommunityContent { Name = communityItem.Names.Hy?.Trim() ?? string.Empty, Language = Language.Hy },
+                        new CommunityContent { Name = communityItem.Names.En?.Trim() ?? string.Empty, Language = Language.En },
+                        new CommunityContent { Name = communityItem.Names.Ru?.Trim() ?? string.Empty, Language = Language.Ru }
+                    }
+                });
+            }
+        }
+
+        _context.Communities.AddRange(communities);
         await _context.SaveChangesAsync();
     }
+
+    private sealed record TerritorySeedItem
+    {
+        public TerritoryNames Names { get; set; }
+        public List<TerritoryCommunitySeedItem> Communities { get; set; }
+    }
+
+    private sealed record TerritoryNames
+    {
+        public string Hy { get; set; }
+        public string En { get; set; }
+        public string Ru { get; set; }
+    }
+
+    private sealed record TerritoryCommunitySeedItem
+    {
+        public string Type { get; set; }
+        public TerritoryNames Names { get; set; }
+    }
+
+    private sealed record ProvinceItem
+    {
+        public TerritorySeedItem Territory { get; init; }
+        public Province Province { get; init; }
+    }
 }
+

@@ -1,0 +1,3090 @@
+[
+  {
+    "Names": {
+      "hy": "Ստեփանակերտ",
+      "en": "Stepanakert",
+      "ru": "Степанакерт"
+    },
+    "Communities": [
+      {
+        "Type": "City",
+        "Names": {
+          "hy": "Ստեփանակերտ քաղաք",
+          "en": "Stepanakert city",
+          "ru": "город Степанакерт"
+        }
+      }
+    ]
+  },
+  {
+    "Names": {
+      "hy": "Ասկերանի շրջան",
+      "en": "Askeran Province",
+      "ru": "Аскеранский район"
+    },
+    "Communities": [
+      {
+        "Type": "City",
+        "Names": {
+          "hy": "Ասկերան քաղաք",
+          "en": "Askeran city",
+          "ru": "город Аскеран"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Խոջալլու գյուղ",
+          "en": "Khojalu village",
+          "ru": "село Ходжаллу"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Քյաթուկ գյուղ",
+          "en": "Kyatuk village",
+          "ru": "село Кятук"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ակնաղբյուր գյուղ",
+          "en": "Aknaghbyur village",
+          "ru": "село Акнагбюур"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Այգեստան գյուղ",
+          "en": "Aygestan village",
+          "ru": "село Айгестан"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Աստղաշեն գյուղ",
+          "en": "Astghashen village",
+          "ru": "село Астгашен"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ավետարանոց գյուղ",
+          "en": "Avetaranots village",
+          "ru": "село Аветараноц"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Բադարա գյուղ",
+          "en": "Badara village",
+          "ru": "село Бадара"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Բերքաձոր գյուղ",
+          "en": "Berkadzor village",
+          "ru": "село Беркадзор"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Դահրավ գյուղ",
+          "en": "Dahrav village",
+          "ru": "село Дахрав"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Դաշուշեն գյուղ",
+          "en": "Dashushen village",
+          "ru": "село Дашушен"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Լեռնավան գյուղ",
+          "en": "Lernavan village",
+          "ru": "село Лернаван"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Քյոսալար գյուղ",
+          "en": "Kyosalar village",
+          "ru": "село Кёсалар"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ջամիլու գյուղ",
+          "en": "Jamilu village",
+          "ru": "село Джамилу"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ջանհասան գյուղ",
+          "en": "Janhassan village",
+          "ru": "село Джанхасан"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Յալոբա գյուղ",
+          "en": "Yaloba village",
+          "ru": "село Ялоба"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ջավադլար գյուղ",
+          "en": "Javadlar village",
+          "ru": "село Джавадлар"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Բաշքենդ գյուղ",
+          "en": "Bashkend village",
+          "ru": "село Башкенд"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Լուսաձոր գյուղ",
+          "en": "Lusadzor village",
+          "ru": "село Лусадзор"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Խանաբադ գյուղ",
+          "en": "Khanabad village",
+          "ru": "село Ханабад"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Խանցք գյուղ",
+          "en": "Khantsk village",
+          "ru": "село Ханцк"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Խաչեն գյուղ",
+          "en": "Khachen village",
+          "ru": "село Хачен"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Խաչմաչ գյուղ",
+          "en": "Khachmach village",
+          "ru": "село Хачмач"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Խնձրիստան գյուղ",
+          "en": "Khndzristan village",
+          "ru": "село Хндзристан"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Խրամորթ գյուղ",
+          "en": "Khramort village",
+          "ru": "село Храморт"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ծաղկաշատ գյուղ",
+          "en": "Tsaghkashat village",
+          "ru": "село Цагкашат"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Կարմիր գյուղ",
+          "en": "Karmir village",
+          "ru": "село Кармир"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Հարավ գյուղ",
+          "en": "Harav village",
+          "ru": "село Харав"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Հիլիս գյուղ",
+          "en": "Hilis village",
+          "ru": "село Хилис"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Մադաթաշեն գյուղ",
+          "en": "Madatashen village",
+          "ru": "село Мадаташен"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Մխիթարիշեն գյուղ",
+          "en": "Mkhitarishen village",
+          "ru": "село Мхитаришен"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Մոշխմհատ գյուղ",
+          "en": "Moshkhmhat village",
+          "ru": "село Мошхмхат"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Նախիջևանիկ գյուղ",
+          "en": "Nakhijevanik village",
+          "ru": "село Нахиджеваник"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Նորագյուղ գյուղ",
+          "en": "Noragyugh village",
+          "ru": "село Норагюг"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ներքին Սզնեք գյուղ",
+          "en": "Nerkin Sznak village",
+          "ru": "село Неркин Сзнак"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Շոշ գյուղ",
+          "en": "Shosh village",
+          "ru": "село Шош"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ջրաղացներ գյուղ",
+          "en": "Jraghatsner village",
+          "ru": "село Джрагацнер"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ռև գյուղ",
+          "en": "Rev village",
+          "ru": "село Рев"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Սառնաղբյուր գյուղ",
+          "en": "Sarnaghbyur village",
+          "ru": "село Сарнагбюур"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Դահրազ գյուղ",
+          "en": "Dahraz village",
+          "ru": "село Дахраз"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Սարդարաշեն գյուղ",
+          "en": "Sardarashen village",
+          "ru": "село Сардарашен"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Սարուշեն գյուղ",
+          "en": "Sarushen village",
+          "ru": "село Сарушен"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Սղնախ գյուղ",
+          "en": "Sghnakh village",
+          "ru": "село Сгнах"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Վարդաձոր գյուղ",
+          "en": "Vardadzor village",
+          "ru": "село Вардадзор"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Արանզամին գյուղ",
+          "en": "Aranzamin village",
+          "ru": "село Аранзамин"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Վերին Սզնեք գյուղ",
+          "en": "Verin Sznak village",
+          "ru": "село Верин Сзнак"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Փառուխ գյուղ",
+          "en": "Parukh village",
+          "ru": "село Парух"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Քռասնի գյուղ",
+          "en": "Krasni village",
+          "ru": "село Красни"
+        }
+      }
+    ]
+  },
+  {
+    "Names": {
+      "hy": "Հադրութի շրջան",
+      "en": "Hadrut Province",
+      "ru": "Гадрутский район"
+    },
+    "Communities": [
+      {
+        "Type": "City",
+        "Names": {
+          "hy": "Հադրութ քաղաք",
+          "en": "Hadrut city",
+          "ru": "город Гадрут"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Վանք գյուղ",
+          "en": "Vank village",
+          "ru": "село Ванк"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Տյաք գյուղ",
+          "en": "Tyak village",
+          "ru": "село Тяк"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ազոխ գյուղ",
+          "en": "Azokh village",
+          "ru": "село Азох"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ակնաղբյուր գյուղ",
+          "en": "Aknaghbyur village",
+          "ru": "село Акнагбюур"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ծաղկավանք գյուղ",
+          "en": "Tsaghkavank village",
+          "ru": "село Цагкаванк"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Հախլլու գյուղ",
+          "en": "Hakhlu village",
+          "ru": "село Хахлу"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Այգեստան գյուղ",
+          "en": "Aygestan village",
+          "ru": "село Айгестан"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Նորաշեն գյուղ",
+          "en": "Norashen village",
+          "ru": "село Норашен"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ղուշչիլար գյուղ",
+          "en": "Ghushchilar village",
+          "ru": "село Гушчилар"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Առաքել գյուղ",
+          "en": "Araqel village",
+          "ru": "село Аракел"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ձորագյուղ գյուղ",
+          "en": "Dzoragyugh village",
+          "ru": "село Дзорагюг"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Կարմրաքար գյուղ",
+          "en": "Karmraqar village",
+          "ru": "село Кармракар"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ջրաբերդ գյուղ",
+          "en": "Jraberd village",
+          "ru": "село Джраберд"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Սարալանջ գյուղ",
+          "en": "Saralanj village",
+          "ru": "село Сараландж"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Արևշատ գյուղ",
+          "en": "Arevshat village",
+          "ru": "село Аревшат"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Բանաձոր գյուղ",
+          "en": "Banadzor village",
+          "ru": "село Банадзор"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ցոր գյուղ",
+          "en": "Tsor village",
+          "ru": "село Цор"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Դրախտիկ գյուղ",
+          "en": "Drakhtik village",
+          "ru": "село Драхтик"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Սալաքյաթին գյուղ",
+          "en": "Salakyatin village",
+          "ru": "село Салакятин"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Թաղասեռ գյուղ",
+          "en": "Taghaser village",
+          "ru": "село Тагасер"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Վարդաշատ գյուղ",
+          "en": "Vardashat village",
+          "ru": "село Вардашат"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Թաղուտ գյուղ",
+          "en": "Taghut village",
+          "ru": "село Тагут"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Հակակու գյուղ",
+          "en": "Hakaku village",
+          "ru": "село Хакаку"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Խանձաձոր գյուղ",
+          "en": "Khandzadzor village",
+          "ru": "село Хандзадзор"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Հայկավան գյուղ",
+          "en": "Haykavan village",
+          "ru": "село Хайкаван"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Խծաբերդ գյուղ",
+          "en": "Khtsaberd village",
+          "ru": "село Хцаберд"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Պետրոսաշեն գյուղ",
+          "en": "Petrosashen village",
+          "ru": "село Петросашен"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Սպիտակաշեն գյուղ",
+          "en": "Spitakashen village",
+          "ru": "село Спитакашен"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Վաղավեր գյուղ",
+          "en": "Vaghaver village",
+          "ru": "село Вагавер"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Քարինգ գյուղ",
+          "en": "Karing village",
+          "ru": "село Каринг"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ծակուռի գյուղ",
+          "en": "Tsakuri village",
+          "ru": "село Цакури"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ծամձոր գյուղ",
+          "en": "Tsamdzor village",
+          "ru": "село Цамдзор"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Սարինշեն գյուղ",
+          "en": "Sarinshen village",
+          "ru": "село Сариншен"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Կարմրակուճ գյուղ",
+          "en": "Karmrakuj village",
+          "ru": "село Кармракудж"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Հին Թաղլար գյուղ",
+          "en": "Hin Taghlar village",
+          "ru": "село Хин Таглар"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Մարիամաձոր գյուղ",
+          "en": "Mariamadzor village",
+          "ru": "село Мариамадзор"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Մեծ Թաղլար գյուղ",
+          "en": "Mets Taghlar village",
+          "ru": "село Мец Таглар"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Մոխրենես գյուղ",
+          "en": "Mokhrenes village",
+          "ru": "село Мохренес"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Պլեթանց գյուղ",
+          "en": "Pletants village",
+          "ru": "село Плетанц"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Մելիքաշեն գյուղ",
+          "en": "Meliqashen village",
+          "ru": "село Меликашен"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ջրակուս գյուղ",
+          "en": "Jrakus village",
+          "ru": "село Джракус"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Տող գյուղ",
+          "en": "Togh village",
+          "ru": "село Тог"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Տումի գյուղ",
+          "en": "Tumi village",
+          "ru": "село Туми"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ուխտաձոր գյուղ",
+          "en": "Ukhtadzor village",
+          "ru": "село Ухтадзор"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Քյուրաթաղ գյուղ",
+          "en": "Kyuratagh village",
+          "ru": "село Кюратаг"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Հողեր գյուղ",
+          "en": "Hogher village",
+          "ru": "село Хогер"
+        }
+      }
+    ]
+  },
+  {
+    "Names": {
+      "hy": "Մարտակերտի շրջան",
+      "en": "Martakert Province",
+      "ru": "Мартакертский район"
+    },
+    "Communities": [
+      {
+        "Type": "City",
+        "Names": {
+          "hy": "Մարտակերտ քաղաք",
+          "en": "Martakert city",
+          "ru": "город Мартакерт"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ջրաբերդ գյուղ",
+          "en": "Jraberd village",
+          "ru": "село Джраберд"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Մարալյան Սարով գյուղ",
+          "en": "Maralyan Sarov village",
+          "ru": "село Маралян Саров"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Լևոնարխ գյուղ",
+          "en": "Levonarkh village",
+          "ru": "село Левонарх"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Հայկաջուր գյուղ",
+          "en": "Haykajur village",
+          "ru": "село Хайкаджур"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Աղաբեկալանջ գյուղ",
+          "en": "Aghabekalanj village",
+          "ru": "село Агабекаландж"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Այգեստան գյուղ",
+          "en": "Aygestan village",
+          "ru": "село Айгестан"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Առաջաձոր գյուղ",
+          "en": "Arajadzor village",
+          "ru": "село Араджадзор"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Գառնաքար գյուղ",
+          "en": "Garnakar village",
+          "ru": "село Гарнакар"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Գետավան գյուղ",
+          "en": "Getavan village",
+          "ru": "село Гетаван"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Դրմբոն գյուղ",
+          "en": "Drmbon village",
+          "ru": "село Дрмбон"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Զագլիկ գյուղ",
+          "en": "Zaglik village",
+          "ru": "село Заглик"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Զարդախաչ գյուղ",
+          "en": "Zardakhach village",
+          "ru": "село Зардахач"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Թալիշ գյուղ",
+          "en": "Talish village",
+          "ru": "село Талиш"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Թբլղու գյուղ",
+          "en": "Tblghu village",
+          "ru": "село Тблгу"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ծաղկաշեն գյուղ",
+          "en": "Tsaghkashen village",
+          "ru": "село Цагкашен"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ծմակահող գյուղ",
+          "en": "Tsmakahogh village",
+          "ru": "село Цмакахог"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Կիչան գյուղ",
+          "en": "Kichan village",
+          "ru": "село Кичан"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Կոճողոտ գյուղ",
+          "en": "Kochoghot village",
+          "ru": "село Кочогот"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Կուսապատ գյուղ",
+          "en": "Kusapat village",
+          "ru": "село Кусапат"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Հաթերք գյուղ",
+          "en": "Haterk village",
+          "ru": "село Хатерк"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Վարնկաթաղ գյուղ",
+          "en": "Varnkatagh village",
+          "ru": "село Варнкатаг"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Հարությունագոմեր գյուղ",
+          "en": "Harutyunagomer village",
+          "ru": "село Харутюнагомер"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Հովտաշեն գյուղ",
+          "en": "Hutashen village",
+          "ru": "село Хуташен"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ղազանչի գյուղ",
+          "en": "Ghazanchi village",
+          "ru": "село Газанчи"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Սրխավենդ գյուղ",
+          "en": "Srkhavend village",
+          "ru": "село Срхавенд"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Մադաղիս գյուղ",
+          "en": "Madaghis village",
+          "ru": "село Мадагис"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Տոնաշեն գյուղ",
+          "en": "Tonashen village",
+          "ru": "село Тонашен"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Մաղավուզ գյուղ",
+          "en": "Maghavuz village",
+          "ru": "село Магавуз"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Քմքաձոր գյուղ",
+          "en": "Qmqadzor village",
+          "ru": "село Кмкадзор"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Մեծ շեն գյուղ",
+          "en": "Mets Shen village",
+          "ru": "село Мец Шен"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Մեհմանա գյուղ",
+          "en": "Mehmana village",
+          "ru": "село Мехмана"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Մոխրաթաղ գյուղ",
+          "en": "Mokhratagh village",
+          "ru": "село Мохратаг"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ներքին Հոռաթաղ գյուղ",
+          "en": "Nerkin Horatagh village",
+          "ru": "село Неркин Хоратаг"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Նոր Մարաղա գյուղ",
+          "en": "Nor Maragha village",
+          "ru": "село Нор Марага"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Լենինավան գյուղ",
+          "en": "Leninavan village",
+          "ru": "село Ленинаван"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Նոր Սեյսուլան գյուղ",
+          "en": "Nor Seysulan village",
+          "ru": "село Нор Сейсулан"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Սեյսուլան գյուղ",
+          "en": "Seysulan village",
+          "ru": "село Сейсулан"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Հացավան գյուղ",
+          "en": "Hatsavan village",
+          "ru": "село Хацаван"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Շահմասուր գյուղ",
+          "en": "Shahmasur village",
+          "ru": "село Шахмасур"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Չափար գյուղ",
+          "en": "Chapar village",
+          "ru": "село Чапар"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Իմերեթ Քերավենդ գյուղ",
+          "en": "Imeret Qeravend village",
+          "ru": "село Имерет Керавенд"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Չլդրան գյուղ",
+          "en": "Chldran village",
+          "ru": "село Члдран"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Բաշգյունեփայա գյուղ",
+          "en": "Bashgyunepaya village",
+          "ru": "село Башгюнепая"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Պողոսագոմեր գյուղ",
+          "en": "Poghosagomer village",
+          "ru": "село Погосагомер"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ճանկաթաղ գյուղ",
+          "en": "Chankatagh village",
+          "ru": "село Чанкатаг"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Օրթափայա գյուղ",
+          "en": "Ortapaya village",
+          "ru": "село Ортапая"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Մանիքլու գյուղ",
+          "en": "Maniklu village",
+          "ru": "село Маниклу"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Խաթունբեյլի գյուղ",
+          "en": "Khatunbeyli village",
+          "ru": "село Хатунбейли"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Վաղուհաս գյուղ",
+          "en": "Vaghuhas village",
+          "ru": "село Вагухас"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Վանք գյուղ",
+          "en": "Vank village",
+          "ru": "село Ванк"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Վարդաձոր գյուղ",
+          "en": "Vardadzor village",
+          "ru": "село Вардадзор"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Վերին Հոռաթաղ գյուղ",
+          "en": "Verin Horatagh village",
+          "ru": "село Верин Хоратаг"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Քոլատակ գյուղ",
+          "en": "Qolatak village",
+          "ru": "село Колатак"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Նոր Կարմիրավան գյուղ",
+          "en": "Nor Karmiravan village",
+          "ru": "село Нор Кармираван"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Կարմիրավան գյուղ",
+          "en": "Karmiravan village",
+          "ru": "село Кармираван"
+        }
+      }
+    ]
+  },
+  {
+    "Names": {
+      "hy": "Մարտունու շրջան",
+      "en": "Martuni Province",
+      "ru": "Мартунинский район"
+    },
+    "Communities": [
+      {
+        "Type": "City",
+        "Names": {
+          "hy": "Մարտունի քաղաք",
+          "en": "Martuni city",
+          "ru": "город Мартуни"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Կաքավաձոր գյուղ",
+          "en": "Kakavadzor village",
+          "ru": "село Какавадзор"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Քաջավան գյուղ",
+          "en": "Qajavan village",
+          "ru": "село Каджаван"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Մուղանլու գյուղ",
+          "en": "Mughanlu village",
+          "ru": "село Муганлу"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Աշան գյուղ",
+          "en": "Ashan village",
+          "ru": "село Ашан"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ավդուռ գյուղ",
+          "en": "Avdur village",
+          "ru": "село Авдур"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Գյուլափլու գյուղ",
+          "en": "Gyulaplu village",
+          "ru": "село Гюлаплу"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Բերդաշեն գյուղ",
+          "en": "Berdashen village",
+          "ru": "село Бердашен"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Գիշի գյուղ",
+          "en": "Gishi village",
+          "ru": "село Гиши"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Եմիշճան գյուղ",
+          "en": "Emishchan village",
+          "ru": "село Емишчан"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Զարդանաշեն գյուղ",
+          "en": "Zardanashen village",
+          "ru": "село Зарданашен"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Թաղավարդ գյուղ",
+          "en": "Taghavard village",
+          "ru": "село Тагавард"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Խերխան գյուղ",
+          "en": "Kherkhan village",
+          "ru": "село Херхан"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Խնուշինակ գյուղ",
+          "en": "Khushinak village",
+          "ru": "село Хнушинак"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ծովատեղ գյուղ",
+          "en": "Tsovategh village",
+          "ru": "село Цоватег"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Կաղարծի գյուղ",
+          "en": "Kaghartsi village",
+          "ru": "село Кагарци"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Վարանդա գյուղ",
+          "en": "Varanda village",
+          "ru": "село Варанда"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Կարմիր Շուկա գյուղ",
+          "en": "Karmir Shuka village",
+          "ru": "село Кармир Шука"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Սխտորաշեն գյուղ",
+          "en": "Skhtorashen village",
+          "ru": "село Схторашен"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Կոլխոզաշեն գյուղ",
+          "en": "Kolkhozashen village",
+          "ru": "село Колхозашен"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Հաղորտի գյուղ",
+          "en": "Haghorti village",
+          "ru": "село Хагорти"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Հացի գյուղ",
+          "en": "Hatsi village",
+          "ru": "село Хаци"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Հերհեր գյուղ",
+          "en": "Herher village",
+          "ru": "село Херхер"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ղավախան գյուղ",
+          "en": "Ghavakhan village",
+          "ru": "село Гавахан"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ղուզե Ճարտար գյուղ",
+          "en": "Ghuzhe Chartar village",
+          "ru": "село Гузе Чартар"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ճարտար գյուղ",
+          "en": "Chartar village",
+          "ru": "село Чартар"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Մաճկալաշեն գյուղ",
+          "en": "Machkalashen village",
+          "ru": "село Мачкалашен"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Մյուրիշեն գյուղ",
+          "en": "Myurishen village",
+          "ru": "село Мюришен"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Մսմնա գյուղ",
+          "en": "Msmna village",
+          "ru": "село Мсмна"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Մուշկապատ գյուղ",
+          "en": "Mushkapat village",
+          "ru": "село Мушкапат"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ննգի գյուղ",
+          "en": "Nngi village",
+          "ru": "село Ннги"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Նորշեն գյուղ",
+          "en": "Norshen village",
+          "ru": "село Норшен"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Շեխեր գյուղ",
+          "en": "Shekher village",
+          "ru": "село Шехер"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ջիվանի գյուղ",
+          "en": "Jivani village",
+          "ru": "село Дживани"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Պառավաթումբ գյուղ",
+          "en": "Paravatumb village",
+          "ru": "село Параватумб"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Սարգսաշեն գյուղ",
+          "en": "Sargsashen village",
+          "ru": "село Саргсашен"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Սոս գյուղ",
+          "en": "Sos village",
+          "ru": "село Сос"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Սպիտակաշեն գյուղ",
+          "en": "Spitakashen village",
+          "ru": "село Спитакашен"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Քարահունջ գյուղ",
+          "en": "Qarahunj village",
+          "ru": "село Карахундж"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Քերթ գյուղ",
+          "en": "Qert village",
+          "ru": "село Керт"
+        }
+      }
+    ]
+  },
+  {
+    "Names": {
+      "hy": "Շահումյանի շրջան",
+      "en": "Shahumyan Province",
+      "ru": "Шаумяновский район"
+    },
+    "Communities": [
+      {
+        "Type": "City",
+        "Names": {
+          "hy": "Քարվաճառ քաղաք",
+          "en": "Karvachar city",
+          "ru": "город Карвачар"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Շահումյան ավան",
+          "en": "Shahumyan village",
+          "ru": "село Шахумян"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Վերին շեն ավան",
+          "en": "Verin Shen village",
+          "ru": "село Верин Шен"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Կարաչինար գյուղ",
+          "en": "Karachinar village",
+          "ru": "село Карачинар"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Մանասինշեն գյուղ",
+          "en": "Manasinshen village",
+          "ru": "село Манасиншен"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Գաղթուտ գյուղ",
+          "en": "Gaghtut village",
+          "ru": "село Гагтут"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Խարխափուտ գյուղ",
+          "en": "Kharkhaput village",
+          "ru": "село Хархапут"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Հայ Պարիս գյուղ",
+          "en": "Hay Paris village",
+          "ru": "село Хай Парис"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ռուս Պարիս գյուղ",
+          "en": "Rus Paris village",
+          "ru": "село Рус Парис"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Էրքեջ գյուղ",
+          "en": "Erkej village",
+          "ru": "село Эркедж"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Մանաշիդ գյուղ",
+          "en": "Manashid village",
+          "ru": "село Манашид"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Բուզլուխ գյուղ",
+          "en": "Buzlukh village",
+          "ru": "село Бузлух"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Գյուլիստան գյուղ",
+          "en": "Gyulistan village",
+          "ru": "село Гюлистан"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Թոդան գյուղ",
+          "en": "Todan village",
+          "ru": "село Тодан"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Գյուզալար գյուղ",
+          "en": "Gyuzalar village",
+          "ru": "село Гюзалар"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Զեյվա գյուղ",
+          "en": "Zeyva village",
+          "ru": "село Зейва"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Շաֆագ գյուղ",
+          "en": "Shafag village",
+          "ru": "село Шафаг"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Եղեգնուտ գյուղ",
+          "en": "Eghegnut village",
+          "ru": "село Егегнут"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Զուար գյուղ",
+          "en": "Zuar village",
+          "ru": "село Зуар"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Զարկունի գյուղ",
+          "en": "Zarkuni village",
+          "ru": "село Заркуни"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Հավախաղաց գյուղ",
+          "en": "Havakhaghats village",
+          "ru": "село Хавахагац"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ծար գյուղ",
+          "en": "Tsar village",
+          "ru": "село Цар"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Հավսաթաղ գյուղ",
+          "en": "Havsatagh village",
+          "ru": "село Хавсатаг"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ճումեն գյուղ",
+          "en": "Chumen village",
+          "ru": "село Чумен"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Նոր Բրաջուր գյուղ",
+          "en": "Nor Brajur village",
+          "ru": "село Нор Браджур"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Նոր Վերինշեն գյուղ",
+          "en": "Nor Verinshen village",
+          "ru": "село Нор Вериншен"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Չարեքտար գյուղ",
+          "en": "Charektar village",
+          "ru": "село Чаректар"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ապահեն գյուղ",
+          "en": "Apahen village",
+          "ru": "село Апахен"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ասրիկ գյուղ",
+          "en": "Asrik village",
+          "ru": "село Асрик"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Եղջերունիկ գյուղ",
+          "en": "Eghjerunik village",
+          "ru": "село Егджеруник"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Եղցատեղ գյուղ",
+          "en": "Eghtsategh village",
+          "ru": "село Егцатег"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Եղցի գյուղ",
+          "en": "Eghtsi village",
+          "ru": "село Егци"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Զառալյուր գյուղ",
+          "en": "Zaralyur village",
+          "ru": "село Заралюр"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Զովք գյուղ",
+          "en": "Zovk village",
+          "ru": "село Зовк"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Իշխանիկ գյուղ",
+          "en": "Ishkhanik village",
+          "ru": "село Ишханик"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Խոզենեկ գյուղ",
+          "en": "Khozenek village",
+          "ru": "село Хозенек"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Խոփեր գյուղ",
+          "en": "Khoper village",
+          "ru": "село Хопер"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ծավալք գյուղ",
+          "en": "Tsavalk village",
+          "ru": "село Цавалк"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Կորեկնեկ գյուղ",
+          "en": "Koreknek village",
+          "ru": "село Корекнек"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Հովվաշեն գյուղ",
+          "en": "Hovvashen village",
+          "ru": "село Ховвашен"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Մշենի գյուղ",
+          "en": "Msheni village",
+          "ru": "село Мшени"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Նոր Բանանց գյուղ",
+          "en": "Nor Banants village",
+          "ru": "село Нор Бананц"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Նոր Գետաշեն գյուղ",
+          "en": "Nor Getashen village",
+          "ru": "село Нор Геташен"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Շիկաքար գյուղ",
+          "en": "Shikaqar village",
+          "ru": "село Шикакар"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Չափնի գյուղ",
+          "en": "Chapni village",
+          "ru": "село Чапни"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ջերմաջուր գյուղ",
+          "en": "Jermajur village",
+          "ru": "село Джермаджур"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ակնաբերդ գյուղ",
+          "en": "Aknaberd village",
+          "ru": "село Акнаберд"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Դադիվանք գյուղ",
+          "en": "Dadivank village",
+          "ru": "село Дадиванк"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Թութխուն գյուղ",
+          "en": "Tutkhun village",
+          "ru": "село Тутхун"
+        }
+      }
+    ]
+  },
+  {
+    "Names": {
+      "hy": "Շուշիի շրջան",
+      "en": "Shushi Province",
+      "ru": "Шушинский район"
+    },
+    "Communities": [
+      {
+        "Type": "City",
+        "Names": {
+          "hy": "Շուշի քաղաք",
+          "en": "Shushi city",
+          "ru": "город Шуши"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ղայբալու գյուղ",
+          "en": "Ghaybalu village",
+          "ru": "село Гайбалу"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Միրզալար գյուղ",
+          "en": "Mirzalar village",
+          "ru": "село Мирзалар"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Խալիֆալի գյուղ",
+          "en": "Khalifali village",
+          "ru": "село Халифали"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Զառսլու գյուղ",
+          "en": "Zarslu village",
+          "ru": "село Зарслу"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Եղծահող գյուղ",
+          "en": "Eghtsahogh village",
+          "ru": "село Егцахог"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Կանաչ Թալա գյուղ",
+          "en": "Kanach Tala village",
+          "ru": "село Канач Тала"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Տասը վերստ գյուղ",
+          "en": "Tasy Verst village",
+          "ru": "село Тасы Верст"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Աղբուլաղ գյուղ",
+          "en": "Aghbulagh village",
+          "ru": "село Агбулаг"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ասկյարքենդ գյուղ",
+          "en": "Askyarkend village",
+          "ru": "село Аскяркенд"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Խրմանլար գյուղ",
+          "en": "Khrmanlar village",
+          "ru": "село Хрманлар"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Լիսագոր գյուղ",
+          "en": "Lisagor village",
+          "ru": "село Лисагор"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Իմանկուլուլար գյուղ",
+          "en": "Imankulular village",
+          "ru": "село Иманкулулар"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Շռլան գյուղ",
+          "en": "Shrlan village",
+          "ru": "село Шрлан"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ալախկուլուլար գյուղ",
+          "en": "Alakhkulular village",
+          "ru": "село Алахкулулар"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Զամանփայասը գյուղ",
+          "en": "Zamanpayasy village",
+          "ru": "село Заманпаясы"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Խանլըկփայա գյուղ",
+          "en": "Khanlykpaya village",
+          "ru": "село Ханлыкпая"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ջամիլլի գյուղ",
+          "en": "Jamilli village",
+          "ru": "село Джамилли"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Իմանլար գյուղ",
+          "en": "Imanlar village",
+          "ru": "село Иманлар"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Մամիշլար գյուղ",
+          "en": "Mamishlar village",
+          "ru": "село Мамишлар"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Չայքենդ գյուղ",
+          "en": "Chaykend village",
+          "ru": "село Чайкенд"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Տուրաբըխան գյուղ",
+          "en": "Turabkhan village",
+          "ru": "село Турабхан"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Հին շեն գյուղ",
+          "en": "Hin Shen village",
+          "ru": "село Хин Шен"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Մեծ շեն գյուղ",
+          "en": "Mets Shen village",
+          "ru": "село Мец Шен"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Քարին տակ գյուղ",
+          "en": "Karin Tak village",
+          "ru": "село Карин Так"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Քիրսավան գյուղ",
+          "en": "Kirsavan village",
+          "ru": "село Кирсаван"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Դեյխան գյուղ",
+          "en": "Deykhan village",
+          "ru": "село Дейхан"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Խումարթա գյուղ",
+          "en": "Khumarta village",
+          "ru": "село Хумарта"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ջամբրախաչ գյուղ",
+          "en": "Jambrakhach village",
+          "ru": "село Джамбрахач"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Իրչան գյուղ",
+          "en": "Irchan village",
+          "ru": "село Ирчан"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ղշլաղ գյուղ",
+          "en": "Ghshlagh village",
+          "ru": "село Гшлаг"
+        }
+      }
+    ]
+  },
+  {
+    "Names": {
+      "hy": "Քաշաթաղի շրջան",
+      "en": "Kashatagh Province",
+      "ru": "Кашатагский район"
+    },
+    "Communities": [
+      {
+        "Type": "City",
+        "Names": {
+          "hy": "Բերձոր քաղաք",
+          "en": "Berdzor city",
+          "ru": "город Бердзор"
+        }
+      },
+      {
+        "Type": "City",
+        "Names": {
+          "hy": "Միջնավան քաղաք",
+          "en": "Mijnavan city",
+          "ru": "город Миджнаван"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Բարդութաղ գյուղ",
+          "en": "Bardutagh village",
+          "ru": "село Бардутаг"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ծոբաձոր գյուղ",
+          "en": "Tsobadzor village",
+          "ru": "село Цобадзор"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Որդուակ գյուղ",
+          "en": "Ordovak village",
+          "ru": "село Ордовак"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ալաշկերտ գյուղ",
+          "en": "Alashkert village",
+          "ru": "село Алашкерт"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Մուշ գյուղ",
+          "en": "Mush village",
+          "ru": "село Муш"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Վան գյուղ",
+          "en": "Van village",
+          "ru": "село Ван"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Աղանուս գյուղ",
+          "en": "Aghanus village",
+          "ru": "село Аганус"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ապարան գյուղ",
+          "en": "Aparan village",
+          "ru": "село Апаран"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Աղավնո գյուղ",
+          "en": "Aghavno village",
+          "ru": "село Агавно"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Այգեհովիտ գյուղ",
+          "en": "Aygehovit village",
+          "ru": "село Айгеховит"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Այգեստան գյուղ",
+          "en": "Aygestan village",
+          "ru": "село Айгестан"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Գետամեջ գյուղ",
+          "en": "Getamej village",
+          "ru": "село Гетамедж"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Թովմասար գյուղ",
+          "en": "Tovmasar village",
+          "ru": "село Товмасар"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Մորաջուր գյուղ",
+          "en": "Morajur village",
+          "ru": "село Мораджур"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Արտաշեն գյուղ",
+          "en": "Artashen village",
+          "ru": "село Арташен"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Հախնազար գյուղ",
+          "en": "Hakhnazar village",
+          "ru": "село Хахназар"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Արվական գյուղ",
+          "en": "Arvakan village",
+          "ru": "село Арвакан"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Բյուլուլվանք գյուղ",
+          "en": "Byululvank village",
+          "ru": "село Бюлюлванк"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Գանձա գյուղ",
+          "en": "Gandza village",
+          "ru": "село Гандза"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Գետափ գյուղ",
+          "en": "Getap village",
+          "ru": "село Гетап"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Գողթանիկ գյուղ",
+          "en": "Goghtanik village",
+          "ru": "село Гогтаник"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Բագարան գյուղ",
+          "en": "Bagaran village",
+          "ru": "село Багаран"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Դրախտիկ գյուղ",
+          "en": "Drakhtik village",
+          "ru": "село Драхтик"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Անի գյուղ",
+          "en": "Ani village",
+          "ru": "село Ани"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Եզնագոմեր գյուղ",
+          "en": "Eznagomer village",
+          "ru": "село Езнагомер"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Սպիտակաջուր գյուղ",
+          "en": "Spitakajur village",
+          "ru": "село Спитакаджур"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ուխտաձոր գյուղ",
+          "en": "Ukhtadzor village",
+          "ru": "село Ухтадзор"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Շրվական գյուղ",
+          "en": "Shrvakan village",
+          "ru": "село Шрвакан"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Երիցվանք գյուղ",
+          "en": "Eritsvank village",
+          "ru": "село Ерицванк"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ամիրյան գյուղ",
+          "en": "Amiryan village",
+          "ru": "село Амирйан"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Երվանդակերտ գյուղ",
+          "en": "Ervandakert village",
+          "ru": "село Ервандакерт"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ծաղկաբերդ գյուղ",
+          "en": "Tsaghkaberd village",
+          "ru": "село Цагкаберд"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Հակարի գյուղ",
+          "en": "Hakari village",
+          "ru": "село Хакари"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Մեղվաձոր գյուղ",
+          "en": "Meghvadzor village",
+          "ru": "село Мегвадзор"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ծիծեռնավանք գյուղ",
+          "en": "Tsitsernavank village",
+          "ru": "село Цицернаванк"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Կովսական գյուղ",
+          "en": "Kovsakan village",
+          "ru": "село Ковсакан"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Կերեն գյուղ",
+          "en": "Keren village",
+          "ru": "село Керен"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Վանատուն գյուղ",
+          "en": "Vanatun village",
+          "ru": "село Ванатун"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Կումայրի գյուղ",
+          "en": "Kumayri village",
+          "ru": "село Кумайри"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Հակ գյուղ",
+          "en": "Hak village",
+          "ru": "село Хак"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Հայկազյան գյուղ",
+          "en": "Haykazyan village",
+          "ru": "село Хайказян"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Հալե գյուղ",
+          "en": "Hale village",
+          "ru": "село Хале"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Հայթաղ գյուղ",
+          "en": "Haytagh village",
+          "ru": "село Хайтаг"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Աղբրաձոր գյուղ",
+          "en": "Aghbradzor village",
+          "ru": "село Агбрадзор"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Գահանիստ գյուղ",
+          "en": "Gahanist village",
+          "ru": "село Гаханист"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Հարար գյուղ",
+          "en": "Harar village",
+          "ru": "село Харар"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Աղավնատուն գյուղ",
+          "en": "Aghavnatun village",
+          "ru": "село Агавнатун"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Խաչգետիկ գյուղ",
+          "en": "Khachgetik village",
+          "ru": "село Хачгетик"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Հերիկ գյուղ",
+          "en": "Herik village",
+          "ru": "село Херик"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Բերդիկ գյուղ",
+          "en": "Berdik village",
+          "ru": "село Бердик"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Հոչանց գյուղ",
+          "en": "Hochants village",
+          "ru": "село Хочанц"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ղազարապատ գյուղ",
+          "en": "Ghazarapat village",
+          "ru": "село Газарапат"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Մարաթուկ գյուղ",
+          "en": "Maratuk village",
+          "ru": "село Маратук"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Մարգիս գյուղ",
+          "en": "Margis village",
+          "ru": "село Маргис"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Մարտունաշեն գյուղ",
+          "en": "Martunashen village",
+          "ru": "село Мартунашен"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ձորափ գյուղ",
+          "en": "Dzorap village",
+          "ru": "село Дзорап"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Մելիքաշեն գյուղ",
+          "en": "Meliqashen village",
+          "ru": "село Меликашен"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Միրիկ գյուղ",
+          "en": "Mirik village",
+          "ru": "село Мирик"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Մշենի գյուղ",
+          "en": "Msheni village",
+          "ru": "село Мшени"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Մուշաթաղ գյուղ",
+          "en": "Mushatagh village",
+          "ru": "село Мушатаг"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Մովսեսաշեն գյուղ",
+          "en": "Movsesashen village",
+          "ru": "село Мовсесашен"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Առաքելոց գյուղ",
+          "en": "Araqelots village",
+          "ru": "село Аракелоц"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Զորախաչ գյուղ",
+          "en": "Zorakhach village",
+          "ru": "село Зорахач"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Քարաբակ գյուղ",
+          "en": "Qarabak village",
+          "ru": "село Карабак"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Նորաշենիկ գյուղ",
+          "en": "Norashenik village",
+          "ru": "село Норашеник"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Շիրակ գյուղ",
+          "en": "Shirak village",
+          "ru": "село Ширак"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Իցան գյուղ",
+          "en": "Itsan village",
+          "ru": "село Ицан"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Շողավանք գյուղ",
+          "en": "Shoghavank village",
+          "ru": "село Шогаванк"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Բուդաղաձոր գյուղ",
+          "en": "Budaghadzor village",
+          "ru": "село Будагадзор"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Զորացիք գյուղ",
+          "en": "Zoratsik village",
+          "ru": "село Зорацик"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Հիմնաշեն գյուղ",
+          "en": "Himnashen village",
+          "ru": "село Химнашен"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Սարատակ գյուղ",
+          "en": "Saratak village",
+          "ru": "село Саратак"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Սոնասար գյուղ",
+          "en": "Sonasar village",
+          "ru": "село Сонасар"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Սուս գյուղ",
+          "en": "Sus village",
+          "ru": "село Сус"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Գիհուտ գյուղ",
+          "en": "Gihut village",
+          "ru": "село Гихут"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ներքին Սուս գյուղ",
+          "en": "Nerqin Sus village",
+          "ru": "село Неркин Сус"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ուրմիա գյուղ",
+          "en": "Urmia village",
+          "ru": "село Урмиа"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Վազգենաշեն գյուղ",
+          "en": "Vazgenashen village",
+          "ru": "село Вазгенашен"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Անտառամեջ գյուղ",
+          "en": "Antaramej village",
+          "ru": "село Антарамедж"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Վակունիս գյուղ",
+          "en": "Vakunis village",
+          "ru": "село Вакунис"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Խաչինտափ գյուղ",
+          "en": "Khachintap village",
+          "ru": "село Хачинтап"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Վաղազին գյուղ",
+          "en": "Vaghazin village",
+          "ru": "село Вагазин"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Արջաձոր գյուղ",
+          "en": "Arjadzor village",
+          "ru": "село Арджадзор"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Արտաշատ գյուղ",
+          "en": "Artashat village",
+          "ru": "село Арташат"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Մարտիրոս գյուղ",
+          "en": "Martiros village",
+          "ru": "село Мартирос"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Վարդաբաց գյուղ",
+          "en": "Vardabats village",
+          "ru": "село Вардабац"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Արծվաշեն գյուղ",
+          "en": "Artsvashen village",
+          "ru": "село Арцвашен"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Մամարք գյուղ",
+          "en": "Mamarq village",
+          "ru": "село Мамарк"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Վարդանանց գյուղ",
+          "en": "Vardanants village",
+          "ru": "село Вардананц"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Վուրգավան գյուղ",
+          "en": "Vurgavan village",
+          "ru": "село Вургаван"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Տիգրանավան գյուղ",
+          "en": "Tigranavan village",
+          "ru": "село Тигранаван"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ուռեկան գյուղ",
+          "en": "Urekan village",
+          "ru": "село Урекан"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Ամուտեղ գյուղ",
+          "en": "Amutegh village",
+          "ru": "село Амутег"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Փակահան գյուղ",
+          "en": "Pakahan village",
+          "ru": "село Пакахан"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Քաշաթաղ գյուղ",
+          "en": "Kashatagh village",
+          "ru": "село Кашатаг"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Քաշունիք գյուղ",
+          "en": "Kashunik village",
+          "ru": "село Кашуник"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Իշխանաձոր գյուղ",
+          "en": "Ishkhanadzor village",
+          "ru": "село Ишханадзор"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Խոյ գյուղ",
+          "en": "Khoy village",
+          "ru": "село Хой"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Վերին Քաշունիք գյուղ",
+          "en": "Verin Kashunik village",
+          "ru": "село Верин Кашуник"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Քարագլուխ գյուղ",
+          "en": "Qaraglukh village",
+          "ru": "село Караглюх"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Սիս գյուղ",
+          "en": "Sis village",
+          "ru": "село Сис"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Վերիշեն գյուղ",
+          "en": "Verishen village",
+          "ru": "село Веришен"
+        }
+      },
+      {
+        "Type": "Village",
+        "Names": {
+          "hy": "Քարեգահ գյուղ",
+          "en": "Karegah village",
+          "ru": "село Карегах"
+        }
+      }
+    ]
+  }
+]
