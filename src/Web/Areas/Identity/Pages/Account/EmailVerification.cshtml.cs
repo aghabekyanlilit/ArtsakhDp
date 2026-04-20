@@ -96,7 +96,7 @@ public class EmailVerification : PageModel
             {
                 TempData.Remove("ResendTime");
                 TempData.Remove("SubscriberId");
-                TempData["SuccessMessage"] = _sharedLocalizer.Get("EmailConfirmedSuccess");
+                TempData["SuccessMessage"] = _sharedLocalizer.Get("RegistrationCompletedSuccess");
                 return RedirectToPage("./Login");
             }
 
