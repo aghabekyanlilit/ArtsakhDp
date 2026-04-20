@@ -14,4 +14,7 @@ public class PersonForNotificationResponse
     public AddressResponse? ResidentialAddressResponse { get; set; }
     public AddressResponse? BirthplaceResponse { get; set; }
     public VerificationStatus Status { get; set; }
+    public SendingState? EmailState { get; set; }
+    public SendingState? SmsState { get; set; }
+    public SendingState? InAppState { get; set; }
 }

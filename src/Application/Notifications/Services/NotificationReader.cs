@@ -115,6 +115,9 @@ public class NotificationReader(
                 un.User.Person.SocialCard,
                 un.User.Person.Birthdate,
                 un.User.Person.VerificationStatus,
+                un.EmailState,
+                un.SmsState,
+                un.InAppState,
                 PersonTranslations = un.User.Person.PersonTranslations.ToList(),
                 RegistrationAddress = new
                 {
@@ -226,6 +229,9 @@ public class NotificationReader(
                     StreetAndNumber = user.Birthplace.StreetAndNumber
                 },
                 Status = user.VerificationStatus,
+                EmailState = user.EmailState,
+                SmsState = user.SmsState,
+                InAppState = user.InAppState,
             };
         }).ToList();
 

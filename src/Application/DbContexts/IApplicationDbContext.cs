@@ -50,6 +50,7 @@ public interface IApplicationDbContext
     DbSet<NewsAdditionalImage> NewsAdditionalImages { get; }
     DbSet<NewsPdf> NewsPdfs { get; }
     DbSet<T> Set<T>() where T : class;
+    Microsoft.EntityFrameworkCore.ChangeTracking.ChangeTracker ChangeTracker { get; }
     Task<int> SaveChangesAsync(CancellationToken cancellationToken);
     Task BeginTransactionAsync();
     Task CommitTransactionAsync();

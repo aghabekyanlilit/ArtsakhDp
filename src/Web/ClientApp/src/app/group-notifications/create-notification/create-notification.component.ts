@@ -374,7 +374,7 @@ export class CreateNotificationComponent implements OnInit, OnDestroy {
 
           this.groupNotificationsService
             .createNotification(command)
-            .pipe(delay(1000), takeUntilDestroyed(this.destroyRef))
+            .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe({
               next: () => {
                 this.router

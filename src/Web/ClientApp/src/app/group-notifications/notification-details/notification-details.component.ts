@@ -11,6 +11,7 @@ import {
   PaginatedListOfNotificationResponse,
   PaginatedListOfPersonForNotificationResponse,
   PersonForNotificationResponse,
+  SendingState,
   VerificationStatus,
 } from '../../web-api-client';
 import { DatePipe, NgForOf, NgIf } from '@angular/common';
@@ -86,6 +87,7 @@ export class NotificationDetailsComponent implements OnInit {
   });
 
   progressStatusEnum = VerificationStatus;
+  sendingStateEnum = SendingState;
   displayedColumns = [
     'fullname',
     'ssn',
@@ -94,6 +96,7 @@ export class NotificationDetailsComponent implements OnInit {
     'phone',
     'email',
     'isPreverified',
+    'deliveryStatus',
   ];
   dataSource = new MatTableDataSource<PersonForNotificationResponse>([]);
   length = 100; // total number of items

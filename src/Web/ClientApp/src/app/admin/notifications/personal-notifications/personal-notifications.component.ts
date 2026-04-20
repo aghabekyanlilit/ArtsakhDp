@@ -4,6 +4,7 @@ import {
   NotificationSendingType,
   PaginatedListOfPersonalNotificationResponse,
   PersonalNotificationResponse,
+  SendingState,
 } from '../../../web-api-client';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
@@ -102,6 +103,7 @@ export class PersonalNotificationsComponent implements OnInit {
     'title',
     'body',
     'sendingTypes',
+    'deliveryStatus',
     'email',
     'phoneNumber',
     'createdAt',
@@ -289,4 +291,5 @@ export class PersonalNotificationsComponent implements OnInit {
 
   protected readonly ItemsPerPages = AppConstants.ItemsPerPages;
   protected readonly sendingType = NotificationSendingType;
+  protected readonly sendingStateEnum = SendingState;
 }

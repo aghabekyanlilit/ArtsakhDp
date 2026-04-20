@@ -16,6 +16,7 @@ using ArtsakhApp.Application.Employees.EmployeePermissions;
 using ArtsakhApp.Application.Identity.AccountVerification;
 using ArtsakhApp.Application.Identity.Auth;
 using ArtsakhApp.Application.Identity.Registration;
+using ArtsakhApp.Application.Notifications.Interfaces;
 using ArtsakhApp.Application.Users;
 using ArtsakhApp.Application.TempUsers;
 using ArtsakhApp.Infrastructure.Employees;
@@ -79,7 +80,9 @@ public static class DependencyInjection
         builder.Services.AddScoped<IEmployeeService, EmployeeService>();
         builder.Services.AddScoped<IUserTokenService, UserTokenService>();
 
+        builder.Services.AddSingleton<INotificationJobQueue, NotificationJobQueue>();
         builder.Services.AddHostedService<IdentityWorker>();
         builder.Services.AddHostedService<FileCleanupBackgroundService>();
+        builder.Services.AddHostedService<NotificationSendWorker>();
     }
 }

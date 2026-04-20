@@ -133,6 +133,9 @@ public class UserNotificationService(
                 SendingTypes = un.Notification.SendingTypes.ToNotificationSendingTypeEnum(),
                 un.UserEmail,
                 un.UserPhoneNumber,
+                un.EmailState,
+                un.SmsState,
+                un.InAppState,
                 CreatedById = un.Notification.CreatedBy
             })
             .PaginatedListAsync(request.PageNumber, request.PageSize, cancellationToken);
@@ -175,7 +178,10 @@ public class UserNotificationService(
                 UserId = un.UserId,
                 SendingTypes = un.SendingTypes,
                 Email = un.UserEmail,
-                PhoneNumber = un.UserPhoneNumber
+                PhoneNumber = un.UserPhoneNumber,
+                EmailState = un.EmailState,
+                SmsState = un.SmsState,
+                InAppState = un.InAppState
             };
         }).ToList();
 

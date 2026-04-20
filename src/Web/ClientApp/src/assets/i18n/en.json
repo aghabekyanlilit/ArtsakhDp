@@ -542,7 +542,14 @@
     "birthStart": "Birth date from",
     "confirmTechnical": "Are you sure you want to create this technical notification?",
     "confirmPersonal": "Are you sure you want to send this personal notification to {{name}}?",
-    "confirmSubmit": "Are you sure you want to submit?"
+    "confirmSubmit": "Are you sure you want to submit?",
+    "deliveryStatus": "Delivery Status",
+    "states": {
+      "Pending": "In Process",
+      "Sent": "Succeeded",
+      "Failed": "Failed",
+      "Viewed": "Viewed"
+    }
   },
   "audit": {
     "id": "ID",

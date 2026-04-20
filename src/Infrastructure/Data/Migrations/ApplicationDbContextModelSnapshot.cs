@@ -534,6 +534,12 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<int>("EmailState")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("InAppState")
+                        .HasColumnType("integer");
+
                     b.Property<bool>("IsRead")
                         .HasColumnType("boolean");
 
@@ -543,7 +549,7 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<DateTimeOffset?>("ReadAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<int>("State")
+                    b.Property<int>("SmsState")
                         .HasColumnType("integer");
 
                     b.Property<string>("UserEmail")

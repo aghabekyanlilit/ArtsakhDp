@@ -18882,6 +18882,9 @@ export class PersonForNotificationResponse implements IPersonForNotificationResp
     residentialAddressResponse?: AddressResponse | undefined;
     birthplaceResponse?: AddressResponse | undefined;
     status?: VerificationStatus;
+    emailState?: SendingState | undefined;
+    smsState?: SendingState | undefined;
+    inAppState?: SendingState | undefined;
 
     constructor(data?: IPersonForNotificationResponse) {
         if (data) {
@@ -18904,6 +18907,9 @@ export class PersonForNotificationResponse implements IPersonForNotificationResp
             this.residentialAddressResponse = _data["residentialAddressResponse"] ? AddressResponse.fromJS(_data["residentialAddressResponse"]) : <any>undefined;
             this.birthplaceResponse = _data["birthplaceResponse"] ? AddressResponse.fromJS(_data["birthplaceResponse"]) : <any>undefined;
             this.status = _data["status"];
+            this.emailState = _data["emailState"];
+            this.smsState = _data["smsState"];
+            this.inAppState = _data["inAppState"];
         }
     }
 
@@ -18926,6 +18932,9 @@ export class PersonForNotificationResponse implements IPersonForNotificationResp
         data["residentialAddressResponse"] = this.residentialAddressResponse ? this.residentialAddressResponse.toJSON() : <any>undefined;
         data["birthplaceResponse"] = this.birthplaceResponse ? this.birthplaceResponse.toJSON() : <any>undefined;
         data["status"] = this.status;
+        data["emailState"] = this.emailState;
+        data["smsState"] = this.smsState;
+        data["inAppState"] = this.inAppState;
         return data;
     }
 }
@@ -18941,6 +18950,16 @@ export interface IPersonForNotificationResponse {
     residentialAddressResponse?: AddressResponse | undefined;
     birthplaceResponse?: AddressResponse | undefined;
     status?: VerificationStatus;
+    emailState?: SendingState | undefined;
+    smsState?: SendingState | undefined;
+    inAppState?: SendingState | undefined;
+}
+
+export enum SendingState {
+    Pending = 0,
+    Sent = 1,
+    Viewed = 2,
+    Failed = -1,
 }
 
 export class CreateNotificationForUserCommand implements ICreateNotificationForUserCommand {
@@ -19572,6 +19591,9 @@ export class PersonalNotificationResponse implements IPersonalNotificationRespon
     sendingTypes?: NotificationSendingType[];
     email?: string | undefined;
     phoneNumber?: string | undefined;
+    emailState?: SendingState | undefined;
+    smsState?: SendingState | undefined;
+    inAppState?: SendingState | undefined;
 
     constructor(data?: IPersonalNotificationResponse) {
         if (data) {
@@ -19607,6 +19629,9 @@ export class PersonalNotificationResponse implements IPersonalNotificationRespon
             }
             this.email = _data["email"];
             this.phoneNumber = _data["phoneNumber"];
+            this.emailState = _data["emailState"];
+            this.smsState = _data["smsState"];
+            this.inAppState = _data["inAppState"];
         }
     }
 
@@ -19642,6 +19667,9 @@ export class PersonalNotificationResponse implements IPersonalNotificationRespon
         }
         data["email"] = this.email;
         data["phoneNumber"] = this.phoneNumber;
+        data["emailState"] = this.emailState;
+        data["smsState"] = this.smsState;
+        data["inAppState"] = this.inAppState;
         return data;
     }
 }
@@ -19660,6 +19688,9 @@ export interface IPersonalNotificationResponse {
     sendingTypes?: NotificationSendingType[];
     email?: string | undefined;
     phoneNumber?: string | undefined;
+    emailState?: SendingState | undefined;
+    smsState?: SendingState | undefined;
+    inAppState?: SendingState | undefined;
 }
 
 export class UpdatePersonNameCommand implements IUpdatePersonNameCommand {

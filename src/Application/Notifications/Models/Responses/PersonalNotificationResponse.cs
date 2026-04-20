@@ -17,4 +17,7 @@ public class PersonalNotificationResponse
     public IEnumerable<NotificationSendingType> SendingTypes { get; init; }
     public string? Email { get; init; }
     public string? PhoneNumber { get; init; }
+    public SendingState? EmailState { get; init; }
+    public SendingState? SmsState { get; init; }
+    public SendingState? InAppState { get; init; }
 }

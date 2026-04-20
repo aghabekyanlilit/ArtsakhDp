@@ -15025,8 +15025,48 @@
           },
           "status": {
             "$ref": "#/components/schemas/VerificationStatus"
+          },
+          "emailState": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SendingState"
+              }
+            ]
+          },
+          "smsState": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SendingState"
+              }
+            ]
+          },
+          "inAppState": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SendingState"
+              }
+            ]
           }
         }
+      },
+      "SendingState": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "Pending",
+          "Sent",
+          "Viewed",
+          "Failed"
+        ],
+        "enum": [
+          0,
+          1,
+          2,
+          -1
+        ]
       },
       "CreateNotificationForUserCommand": {
         "type": "object",
@@ -15390,6 +15430,30 @@
           "phoneNumber": {
             "type": "string",
             "nullable": true
+          },
+          "emailState": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SendingState"
+              }
+            ]
+          },
+          "smsState": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SendingState"
+              }
+            ]
+          },
+          "inAppState": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SendingState"
+              }
+            ]
           }
         }
       },
