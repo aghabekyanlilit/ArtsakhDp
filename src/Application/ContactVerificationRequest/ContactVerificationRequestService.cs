@@ -139,6 +139,8 @@ public class ContactVerificationRequestService : IContactVerificationRequestServ
         bool sent;
         string code;
 
+        await _userManager.UpdateSecurityStampAsync(user);
+
         // Send to the opposite channel: changing email → verify via phone; changing phone → verify via email
         if (request.ChangeType == ContactType.Email)
         {

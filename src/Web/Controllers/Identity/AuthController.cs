@@ -16,6 +16,15 @@ public class AuthController(
     IAuthService authService,
     IAccountVerificationService accountVerificationService) : ApiControllerBase
 {
+    [HttpPost("validate-password")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> ValidatePassword([FromBody] ValidatePasswordCommand request, CancellationToken cancellationToken)
+    {
+        await authService.ValidateCurrentPasswordAsync(request, cancellationToken);
+        return Ok();
+    }
+
     [HttpPost("change-password")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]

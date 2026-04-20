@@ -3456,6 +3456,7 @@ export class FileMetadataEntriesClient implements IFileMetadataEntriesClient {
 }
 
 export interface IAuthClient {
+    auth_ValidatePassword(request: ValidatePasswordCommand): Observable<void>;
     auth_ChangePassword(request: ChangePasswordCommand): Observable<void>;
     auth_ResetPassword(request: ResetPasswordCommand): Observable<void>;
     auth_SendOneTimeCode(): Observable<SmsResponse>;
@@ -3473,6 +3474,61 @@ export class AuthClient implements IAuthClient {
     constructor(@Inject(HttpClient) http: HttpClient, @Optional() @Inject(API_BASE_URL) baseUrl?: string) {
         this.http = http;
         this.baseUrl = baseUrl ?? "";
+    }
+
+    auth_ValidatePassword(request: ValidatePasswordCommand): Observable<void> {
+        let url_ = this.baseUrl + "/api/Auth/validate-password";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(request);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processAuth_ValidatePassword(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processAuth_ValidatePassword(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processAuth_ValidatePassword(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 200) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result400 = ErrorResponse.fromJS(resultData400);
+            return throwException("A server side error occurred.", status, _responseText, _headers, result400);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
     }
 
     auth_ChangePassword(request: ChangePasswordCommand): Observable<void> {
@@ -15111,6 +15167,46 @@ export interface IPaginatedListOfCoOwnerResponse {
     totalCount?: number;
     hasPreviousPage?: boolean;
     hasNextPage?: boolean;
+}
+
+export class ValidatePasswordCommand implements IValidatePasswordCommand {
+    username?: string;
+    currentPassword?: string;
+
+    constructor(data?: IValidatePasswordCommand) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.username = _data["username"];
+            this.currentPassword = _data["currentPassword"];
+        }
+    }
+
+    static fromJS(data: any): ValidatePasswordCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new ValidatePasswordCommand();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["username"] = this.username;
+        data["currentPassword"] = this.currentPassword;
+        return data;
+    }
+}
+
+export interface IValidatePasswordCommand {
+    username?: string;
+    currentPassword?: string;
 }
 
 export class ChangePasswordCommand implements IChangePasswordCommand {

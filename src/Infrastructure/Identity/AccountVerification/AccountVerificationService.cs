@@ -114,6 +114,8 @@ public class AccountVerificationService : IAccountVerificationService
             throw new RestApiResponseException(ErrorMessage.ExceededMessageAttempts);
         }
 
+        await _userManager.UpdateSecurityStampAsync(user);
+
         var token = await _userManager.GenerateTwoFactorTokenAsync(user, TokenOptions.DefaultPhoneProvider);
 
         var smsMessage = SmsMessageTemplate.Get(user.PreferredLanguage, token);

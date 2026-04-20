@@ -251,6 +251,8 @@ public class LoginWith2fa : PageModel
             return null;
         }
 
+        await _userManager.UpdateSecurityStampAsync(user);
+
         var code = await _userManager.GenerateTwoFactorTokenAsync(user, TokenOptions.DefaultEmailProvider);
         var (subject, plainText, htmlText) = TwoFactorEmailTemplate.Get(user.PreferredLanguage, code);
 

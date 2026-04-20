@@ -778,7 +778,8 @@
     "PHONE_ALREADY_IN_USE": "This phone number is already in use. Try another one.",
     "UNKNOWN_ERROR": "We couldn’t send the code. Please try again later.",
     "VerificationResendLimit": "You’ve reached the daily limit for code requests. Please try again tomorrow.",
-    "CodeCheckMaxCountExceeded": "You have exceeded the maximum number of verification attempts. Please request a new code."
+    "CodeCheckMaxCountExceeded": "You have exceeded the maximum number of verification attempts. Please request a new code.",
+    "PasswordChangeFailed": "The current password you entered is incorrect."
   },
   "familyMember": {
     "notEditableReasons": {

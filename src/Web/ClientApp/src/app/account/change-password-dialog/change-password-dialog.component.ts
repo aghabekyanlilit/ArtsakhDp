@@ -16,11 +16,11 @@ import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { VerifyCodeComponent } from '../verify-code/verify-code.component';
-import { concatMap, EMPTY, filter, finalize, iif, Subject, switchMap, takeUntil } from 'rxjs';
+import { concatMap, EMPTY, filter, finalize, Subject, switchMap, takeUntil } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
 import { SnackbarService } from '../../core/services/snackbar.service';
 import { PasswordMatchValidatorService } from '../../core/services/password-match-validator.service';
-import { AuthClient, ChangePasswordCommand } from '../../web-api-client';
+import { AuthClient, ChangePasswordCommand, ValidatePasswordCommand } from '../../web-api-client';
 import { OidcSecurityService } from 'angular-auth-oidc-client';
 
 @Component({
@@ -121,10 +121,12 @@ export class ChangePasswordDialogComponent implements OnInit {
         )
         .subscribe();
     } else {
+      const validateCmd = new ValidatePasswordCommand({ username: cmd.userName, currentPassword: cmd.currentPassword });
       this.#auth
-        .auth_SendOneTimeCode()
+        .auth_ValidatePassword(validateCmd)
         .pipe(
           takeUntil(this._onDestroy),
+          switchMap(() => this.#auth.auth_SendOneTimeCode()),
           switchMap((res) => {
             const dialogRef = this.#dialog.open(VerifyCodeComponent, {
               disableClose: true,
@@ -147,12 +149,17 @@ export class ChangePasswordDialogComponent implements OnInit {
                     this.#snackbar.error(message);
                     return EMPTY;
                   }),
-                  finalize(() => {
-                    this.loading.set(false);
-                  }),
                 ),
               ),
             );
+          }),
+          catchError((res) => {
+            const code = res?.error?.code || res?.error?.message || 'PasswordChangeFailed';
+            this.#snackbar.error(this.#translate.instant('serverErrors.' + code));
+            return EMPTY;
+          }),
+          finalize(() => {
+            this.loading.set(false);
           }),
         )
         .subscribe();

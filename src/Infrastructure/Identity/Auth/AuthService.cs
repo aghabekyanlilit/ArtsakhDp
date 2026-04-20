@@ -15,6 +15,16 @@ public class AuthService(
     IActionHistoryService actionHistoryService,
     IUserTokenService userTokenService) : IAuthService
 {
+    public async Task ValidateCurrentPasswordAsync(ValidatePasswordCommand request, CancellationToken cancellationToken)
+    {
+        var user = await userManager.FindByNameAsync(request.Username)
+            ?? throw new NotFoundException(nameof(User), request.Username);
+
+        var isValid = await userManager.CheckPasswordAsync(user, request.CurrentPassword);
+        if (!isValid)
+            throw new RestApiResponseException(ErrorMessage.PasswordChangeFailed);
+    }
+
     public async Task ChangePasswordAsync(ChangePasswordCommand request, CancellationToken cancellationToken)
     {
         var user = await userManager.FindByNameAsync(request.Username)
@@ -27,8 +37,8 @@ public class AuthService(
             throw new RestApiResponseException(ErrorMessage.PasswordChangeFailed);
         }
 
-        //await userTokenService.RevokeUserTokensAsync(user.Id, cancellationToken);
-        await userManager.UpdateAsync(user);
+        await userTokenService.RevokeUserTokensAsync(user.Id, cancellationToken);
+        await userManager.UpdateSecurityStampAsync(user);
 
         await actionHistoryService.CreateAsync(
             entityId: Guid.Parse(user.Id),
@@ -66,6 +76,7 @@ public class AuthService(
 
         await userManager.ResetAccessFailedCountAsync(user);
         await userManager.SetLockoutEndDateAsync(user, null);
+        await userTokenService.RevokeUserTokensAsync(user.Id, cancellationToken);
         await userManager.UpdateSecurityStampAsync(user);
 
         await actionHistoryService.CreateAsync(
