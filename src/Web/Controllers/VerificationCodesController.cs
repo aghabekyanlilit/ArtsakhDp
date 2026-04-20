@@ -42,9 +42,10 @@ public class VerificationCodesController(
     [ProducesResponseType(typeof(Result<SmsResponse>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> RequestIdentityVerification(
+        [FromBody] RequestIdentityVerificationCommand request,
         CancellationToken cancellationToken)
     {
-        var response = await contactVerificationRequestService.RequestIdentityVerificationAsync(cancellationToken);
+        var response = await contactVerificationRequestService.RequestIdentityVerificationAsync(request, cancellationToken);
         return Ok(response);
     }
 

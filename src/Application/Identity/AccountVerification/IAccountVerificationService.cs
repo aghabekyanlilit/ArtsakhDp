@@ -11,5 +11,5 @@ public interface IAccountVerificationService
     Task<Result<SmsResponse>> SendVerificationCodeAsync(string userId, string subscriberId, VerificationCodeType type, CancellationToken cancellationToken);
     Task<Result> CheckVerificationCodeAsync(CheckVerificationCodeCommand request, CancellationToken cancellationToken);
     Task<SmsResponse> SendOneTimeCodeAsync(CancellationToken cancellationToken = default);
-    Task VerifyOneTimeCodeAsync(VerifyCodeCommand request, CancellationToken cancellationToken = default);
+    Task<Result<bool>> VerifyOneTimeCodeAsync(VerifyCodeCommand request, CancellationToken cancellationToken = default);
 }

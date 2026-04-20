@@ -12,6 +12,7 @@ public interface IContactVerificationRequestService
         RequestEmailChangeVerificationCommand request, 
         CancellationToken cancellationToken);
     Task<Result<SmsResponse>> RequestIdentityVerificationAsync(
+        RequestIdentityVerificationCommand request,
         CancellationToken cancellationToken);
     Task<Result<bool>> VerifyIdentityAsync(
         VerifyIdentityCommand request,

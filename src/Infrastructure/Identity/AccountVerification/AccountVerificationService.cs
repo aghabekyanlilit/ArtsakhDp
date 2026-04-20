@@ -125,6 +125,7 @@ public class AccountVerificationService : IAccountVerificationService
         }
 
         user.TwoFactorAttemptsCount++;
+        user.TwoFactorVerifyFailedAttempts = 0;
         await _userManager.UpdateAsync(user);
 
         var resendTime = _dateTime.Now.AddMinutes(2);
@@ -137,21 +138,31 @@ public class AccountVerificationService : IAccountVerificationService
         };
     }
 
-    public async Task VerifyOneTimeCodeAsync(VerifyCodeCommand request, CancellationToken cancellationToken = default)
+    public async Task<Result<bool>> VerifyOneTimeCodeAsync(VerifyCodeCommand request, CancellationToken cancellationToken = default)
     {
         var userId = _currentUserService.Id;
         if (string.IsNullOrWhiteSpace(userId))
-            throw new RestApiResponseException("User is not authenticated.");
+            throw new NotFoundException(nameof(User));
 
-        var user = await _userManager.Users.FirstOrDefaultAsync(u => u.Id == userId, cancellationToken) ??
-                   throw new RestApiResponseException("User not found.");
+        var user = await _userManager.Users.FirstOrDefaultAsync(u => u.Id == userId, cancellationToken)
+            ?? throw new NotFoundException(nameof(User));
+
+        if (user.TwoFactorVerifyFailedAttempts >= _verificationCodeSetting.IdentityVerifyMaxAttempts)
+            return AppErrors.VerificationErrors.CodeCheckMaxCountExceeded;
 
         var isValid = await _userManager.VerifyTwoFactorTokenAsync(user, TokenOptions.DefaultPhoneProvider, request.Code);
         if (!isValid)
-            throw new RestApiResponseException("Invalid or expired code.");
+        {
+            user.TwoFactorVerifyFailedAttempts++;
+            await _userManager.UpdateAsync(user);
+            return AppErrors.VerificationErrors.InvalidCode;
+        }
 
         user.TwoFactorAttemptsCount = 0;
+        user.TwoFactorVerifyFailedAttempts = 0;
         await _userManager.UpdateAsync(user);
+
+        return Result<bool>.Success(true);
     }
 
     private static bool IsContactAlreadyConfirmed(User tempUser, VerificationCodeType codeType) => codeType switch

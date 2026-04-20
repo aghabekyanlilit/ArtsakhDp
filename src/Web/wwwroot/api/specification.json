@@ -2966,8 +2966,15 @@
           "x-position": 1
         },
         "responses": {
-          "204": {
-            "description": ""
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultOfBoolean"
+                }
+              }
+            }
           },
           "400": {
             "description": "",
@@ -11058,6 +11065,18 @@
           "VerificationCodes"
         ],
         "operationId": "VerificationCodes_RequestIdentityVerification",
+        "requestBody": {
+          "x-name": "request",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestIdentityVerificationCommand"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
         "responses": {
           "200": {
             "description": "",
@@ -12923,6 +12942,22 @@
             "type": "string"
           }
         }
+      },
+      "ResultOfBoolean": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Result"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "value": {
+                "type": "boolean"
+              }
+            }
+          }
+        ]
       },
       "VerifyCodeCommand": {
         "type": "object",
@@ -16651,20 +16686,25 @@
           }
         }
       },
-      "ResultOfBoolean": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/Result"
-          },
-          {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "value": {
-                "type": "boolean"
-              }
-            }
+      "RequestIdentityVerificationCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "changeType": {
+            "$ref": "#/components/schemas/ContactType"
           }
+        }
+      },
+      "ContactType": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "Email",
+          "Phone"
+        ],
+        "enum": [
+          0,
+          1
         ]
       },
       "VerifyIdentityCommand": {
@@ -16673,6 +16713,9 @@
         "properties": {
           "code": {
             "type": "string"
+          },
+          "changeType": {
+            "$ref": "#/components/schemas/ContactType"
           }
         }
       },
@@ -16697,18 +16740,6 @@
             "$ref": "#/components/schemas/VerificationCodeType"
           }
         }
-      },
-      "ContactType": {
-        "type": "integer",
-        "description": "",
-        "x-enumNames": [
-          "Email",
-          "Phone"
-        ],
-        "enum": [
-          0,
-          1
-        ]
       },
       "VerificationCodeType": {
         "type": "integer",

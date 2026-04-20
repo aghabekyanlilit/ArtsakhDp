@@ -131,7 +131,9 @@
     "verifyIdentityDescription": "For security reasons, we need to verify your identity before you can change your contact information. A verification code has been sent to your current registered email address.",
     "verificationCodePlaceholder": "Enter code",
     "changeEmailVerificationTitle": "Email change (Identity Verification)",
+    "changeEmailVerificationDescription": "To change your email address, we need to verify your identity. A verification code will be sent to your registered phone number.",
     "changePhoneVerificationTitle": "Phone number change (Identity Verification)",
+    "changePhoneVerificationDescription": "To change your phone number, we need to verify your identity. A verification code will be sent to your registered email address.",
     "validCodePrefix": "Valid code:"
   },
   "person": {
@@ -775,7 +777,8 @@
     "InvalidCode": "The code you entered is incorrect. Please try again.",
     "PHONE_ALREADY_IN_USE": "This phone number is already in use. Try another one.",
     "UNKNOWN_ERROR": "We couldn’t send the code. Please try again later.",
-    "VerificationResendLimit": "You’ve reached the daily limit for code requests. Please try again tomorrow."
+    "VerificationResendLimit": "You’ve reached the daily limit for code requests. Please try again tomorrow.",
+    "CodeCheckMaxCountExceeded": "You have exceeded the maximum number of verification attempts. Please request a new code."
   },
   "familyMember": {
     "notEditableReasons": {

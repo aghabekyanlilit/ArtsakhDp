@@ -115,6 +115,13 @@ public class LoginWith2fa : PageModel
             return Page(); // ❗ no redirect
         }
 
+        if (user.TwoFactorVerifyFailedAttempts >= _verificationCodeSetting.IdentityVerifyMaxAttempts)
+        {
+            ModelState.AddModelError("Default", _sharedLocalizer.Get("CodeCheckMaxCnt"));
+            SetLockoutCountdown(user);
+            return Page();
+        }
+
         bool isValid;
 
         if (!string.IsNullOrEmpty(Code))
@@ -137,6 +144,7 @@ public class LoginWith2fa : PageModel
 
             // reset counters
             user.TwoFactorAttemptsCount = 0;
+            user.TwoFactorVerifyFailedAttempts = 0;
             user.MessageAttemptsLockoutEnd = null;
             await _userManager.UpdateAsync(user);
 
@@ -144,6 +152,9 @@ public class LoginWith2fa : PageModel
                 ? Redirect(_configuration["Urls:CustomerUrl"]!)
                 : LocalRedirect(ReturnUrl);
         }
+
+        user.TwoFactorVerifyFailedAttempts++;
+        await _userManager.UpdateAsync(user);
 
         ModelState.AddModelError("Default", _sharedLocalizer.Get("InvalidAuthCode"));
 
@@ -254,6 +265,7 @@ public class LoginWith2fa : PageModel
         {
             TempData["CodeSent"] = true;
             user.TwoFactorAttemptsCount++;
+            user.TwoFactorVerifyFailedAttempts = 0;
             user.CodeLockoutEndTime = now.AddMinutes(TwoFactorCodeSendLimitMinutes);
             await _userManager.UpdateAsync(user);
             _logger.LogInformation("2FA code sent. Count: {Count}", user.TwoFactorAttemptsCount);

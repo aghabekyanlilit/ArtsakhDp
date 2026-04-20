@@ -3459,7 +3459,7 @@ export interface IAuthClient {
     auth_ChangePassword(request: ChangePasswordCommand): Observable<void>;
     auth_ResetPassword(request: ResetPasswordCommand): Observable<void>;
     auth_SendOneTimeCode(): Observable<SmsResponse>;
-    auth_VerifyOneTimeCode(request: VerifyCodeCommand): Observable<void>;
+    auth_VerifyOneTimeCode(request: VerifyCodeCommand): Observable<ResultOfBoolean>;
 }
 
 @Injectable({
@@ -3640,7 +3640,7 @@ export class AuthClient implements IAuthClient {
         return _observableOf(null as any);
     }
 
-    auth_VerifyOneTimeCode(request: VerifyCodeCommand): Observable<void> {
+    auth_VerifyOneTimeCode(request: VerifyCodeCommand): Observable<ResultOfBoolean> {
         let url_ = this.baseUrl + "/api/Auth/verify-code";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -3652,6 +3652,7 @@ export class AuthClient implements IAuthClient {
             responseType: "blob",
             headers: new HttpHeaders({
                 "Content-Type": "application/json",
+                "Accept": "application/json"
             })
         };
 
@@ -3662,23 +3663,26 @@ export class AuthClient implements IAuthClient {
                 try {
                     return this.processAuth_VerifyOneTimeCode(response_ as any);
                 } catch (e) {
-                    return _observableThrow(e) as any as Observable<void>;
+                    return _observableThrow(e) as any as Observable<ResultOfBoolean>;
                 }
             } else
-                return _observableThrow(response_) as any as Observable<void>;
+                return _observableThrow(response_) as any as Observable<ResultOfBoolean>;
         }));
     }
 
-    protected processAuth_VerifyOneTimeCode(response: HttpResponseBase): Observable<void> {
+    protected processAuth_VerifyOneTimeCode(response: HttpResponseBase): Observable<ResultOfBoolean> {
         const status = response.status;
         const responseBlob =
             response instanceof HttpResponse ? response.body :
             (response as any).error instanceof Blob ? (response as any).error : undefined;
 
         let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
-        if (status === 204) {
+        if (status === 200) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
-            return _observableOf(null as any);
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = ResultOfBoolean.fromJS(resultData200);
+            return _observableOf(result200);
             }));
         } else if (status === 400) {
             return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
@@ -11560,7 +11564,7 @@ export class StatisticsClient implements IStatisticsClient {
 export interface IVerificationCodesClient {
     verificationCodes_RequestPhoneChangeVerification(request: RequestPhoneChangeVerificationCommand): Observable<ResultOfSmsResponse>;
     verificationCodes_RequestEmailChangeVerification(request: RequestEmailChangeVerificationCommand): Observable<ResultOfSmsResponse>;
-    verificationCodes_RequestIdentityVerification(): Observable<ResultOfSmsResponse>;
+    verificationCodes_RequestIdentityVerification(request: RequestIdentityVerificationCommand): Observable<ResultOfSmsResponse>;
     verificationCodes_VerifyIdentity(request: VerifyIdentityCommand): Observable<ResultOfBoolean>;
     verificationCodes_CheckVerificationCode(request: CheckVerificationCodeCommand): Observable<ResultOfBoolean>;
 }
@@ -11696,14 +11700,18 @@ export class VerificationCodesClient implements IVerificationCodesClient {
         return _observableOf(null as any);
     }
 
-    verificationCodes_RequestIdentityVerification(): Observable<ResultOfSmsResponse> {
+    verificationCodes_RequestIdentityVerification(request: RequestIdentityVerificationCommand): Observable<ResultOfSmsResponse> {
         let url_ = this.baseUrl + "/api/VerificationCodes/request-identity-verification-code";
         url_ = url_.replace(/[?&]$/, "");
 
+        const content_ = JSON.stringify(request);
+
         let options_ : any = {
+            body: content_,
             observe: "response",
             responseType: "blob",
             headers: new HttpHeaders({
+                "Content-Type": "application/json",
                 "Accept": "application/json"
             })
         };
@@ -15239,6 +15247,39 @@ export interface ISmsResponse {
     code?: string;
     resendTime?: Date;
     message?: string;
+}
+
+export class ResultOfBoolean extends Result implements IResultOfBoolean {
+    value?: boolean;
+
+    constructor(data?: IResultOfBoolean) {
+        super(data);
+    }
+
+    override init(_data?: any) {
+        super.init(_data);
+        if (_data) {
+            this.value = _data["value"];
+        }
+    }
+
+    static override fromJS(data: any): ResultOfBoolean {
+        data = typeof data === 'object' ? data : {};
+        let result = new ResultOfBoolean();
+        result.init(data);
+        return result;
+    }
+
+    override toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["value"] = this.value;
+        super.toJSON(data);
+        return data;
+    }
+}
+
+export interface IResultOfBoolean extends IResult {
+    value?: boolean;
 }
 
 export class VerifyCodeCommand implements IVerifyCodeCommand {
@@ -21910,41 +21951,50 @@ export interface IRequestEmailChangeVerificationCommand {
     newEmail?: string;
 }
 
-export class ResultOfBoolean extends Result implements IResultOfBoolean {
-    value?: boolean;
+export class RequestIdentityVerificationCommand implements IRequestIdentityVerificationCommand {
+    changeType?: ContactType;
 
-    constructor(data?: IResultOfBoolean) {
-        super(data);
-    }
-
-    override init(_data?: any) {
-        super.init(_data);
-        if (_data) {
-            this.value = _data["value"];
+    constructor(data?: IRequestIdentityVerificationCommand) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (<any>this)[property] = (<any>data)[property];
+            }
         }
     }
 
-    static override fromJS(data: any): ResultOfBoolean {
+    init(_data?: any) {
+        if (_data) {
+            this.changeType = _data["changeType"];
+        }
+    }
+
+    static fromJS(data: any): RequestIdentityVerificationCommand {
         data = typeof data === 'object' ? data : {};
-        let result = new ResultOfBoolean();
+        let result = new RequestIdentityVerificationCommand();
         result.init(data);
         return result;
     }
 
-    override toJSON(data?: any) {
+    toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
-        data["value"] = this.value;
-        super.toJSON(data);
+        data["changeType"] = this.changeType;
         return data;
     }
 }
 
-export interface IResultOfBoolean extends IResult {
-    value?: boolean;
+export interface IRequestIdentityVerificationCommand {
+    changeType?: ContactType;
+}
+
+export enum ContactType {
+    Email = 0,
+    Phone = 1,
 }
 
 export class VerifyIdentityCommand implements IVerifyIdentityCommand {
     code?: string;
+    changeType?: ContactType;
 
     constructor(data?: IVerifyIdentityCommand) {
         if (data) {
@@ -21958,6 +22008,7 @@ export class VerifyIdentityCommand implements IVerifyIdentityCommand {
     init(_data?: any) {
         if (_data) {
             this.code = _data["code"];
+            this.changeType = _data["changeType"];
         }
     }
 
@@ -21971,12 +22022,14 @@ export class VerifyIdentityCommand implements IVerifyIdentityCommand {
     toJSON(data?: any) {
         data = typeof data === 'object' ? data : {};
         data["code"] = this.code;
+        data["changeType"] = this.changeType;
         return data;
     }
 }
 
 export interface IVerifyIdentityCommand {
     code?: string;
+    changeType?: ContactType;
 }
 
 export class CheckVerificationCodeCommand implements ICheckVerificationCodeCommand {
@@ -22029,11 +22082,6 @@ export interface ICheckVerificationCodeCommand {
     code?: string;
     contactType?: ContactType;
     codeType?: VerificationCodeType;
-}
-
-export enum ContactType {
-    Email = 0,
-    Phone = 1,
 }
 
 export enum VerificationCodeType {

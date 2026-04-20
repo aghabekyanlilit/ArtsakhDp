@@ -16,5 +16,6 @@ public class VerificationCodeSetting
     public int MaxDailyPhoneChanges { get; set; }
     public int MaxDailyEmailChanges { get; set; }
     public int TwoFactorAttemptsMaxCnt { get; set; }
+    public int IdentityVerifyMaxAttempts { get; set; }
 }
 

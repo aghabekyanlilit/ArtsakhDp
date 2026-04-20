@@ -13,6 +13,7 @@ using ArtsakhApp.Application._Common.Constants;
 using ArtsakhApp.Application.CurrentUsers;
 using ArtsakhApp.Application.EmailSender;
 using ArtsakhApp.Application.EmailTemplates;
+using ArtsakhApp.Application.SmsSender;
 using Microsoft.AspNetCore.Identity;
 
 namespace ArtsakhApp.Application.ContactVerificationRequest;
@@ -25,6 +26,7 @@ public class ContactVerificationRequestService : IContactVerificationRequestServ
     private readonly VerificationCodeSetting _verificationCodeSetting;
     private readonly UserManager<User> _userManager;
     private readonly IEmailSenderService _emailSenderService;
+    private readonly ISmsSenderService _smsSenderService;
 
     public ContactVerificationRequestService(
         IApplicationDbContext context,
@@ -33,7 +35,8 @@ public class ContactVerificationRequestService : IContactVerificationRequestServ
         ICurrentUserService currentUserService,
         IApplicationSettings settings,
         UserManager<User> userManager,
-        IEmailSenderService emailSenderService)
+        IEmailSenderService emailSenderService,
+        ISmsSenderService smsSenderService)
     {
         _context = context;
         _verificationCodeService = verificationCodeService;
@@ -42,6 +45,7 @@ public class ContactVerificationRequestService : IContactVerificationRequestServ
         _verificationCodeSetting = settings.VerificationCodeSetting;
         _userManager = userManager;
         _emailSenderService = emailSenderService;
+        _smsSenderService = smsSenderService;
     }
 
     public async Task<Result<SmsResponse>> RequestPhoneChangeVerificationAsync(
@@ -118,6 +122,7 @@ public class ContactVerificationRequestService : IContactVerificationRequestServ
     }
 
     public async Task<Result<SmsResponse>> RequestIdentityVerificationAsync(
+        RequestIdentityVerificationCommand request,
         CancellationToken cancellationToken)
     {
         var userId = _currentUserService.Id;
@@ -128,25 +133,38 @@ public class ContactVerificationRequestService : IContactVerificationRequestServ
             .SingleOrDefaultAsync(u => u.Id == userId, cancellationToken) ??
             throw new NotFoundException(nameof(User), userId);
 
-        if (string.IsNullOrWhiteSpace(user.Email))
-            return AppErrors.VerificationErrors.CannotSendCode;
-
         if (user.TwoFactorAttemptsCount >= _verificationCodeSetting.TwoFactorAttemptsMaxCnt)
-        {
             throw new RestApiResponseException(ErrorMessage.ExceededMessageAttempts);
-        }
 
-        var code = await _userManager.GenerateTwoFactorTokenAsync(user, TokenOptions.DefaultEmailProvider);
+        bool sent;
+        string code;
 
-        var (subject, plainText, htmlText) = VerificationEmailTemplate.Get(user.PreferredLanguage, code);
-
-        var emailSent = await _emailSenderService.SendEmailAsync(user.Email, subject, plainText, htmlText, cancellationToken);
-        if (!emailSent)
+        // Send to the opposite channel: changing email → verify via phone; changing phone → verify via email
+        if (request.ChangeType == ContactType.Email)
         {
-            return AppErrors.VerificationErrors.CannotSendCode;
+            if (string.IsNullOrWhiteSpace(user.PhoneNumber))
+                return AppErrors.VerificationErrors.CannotSendCode;
+
+            code = await _userManager.GenerateTwoFactorTokenAsync(user, TokenOptions.DefaultPhoneProvider);
+            var message = SmsMessageTemplate.Get(user.PreferredLanguage, code);
+            var smsResult = await _smsSenderService.SendMessage($"{user.CountryCode}{user.PhoneNumber}", message);
+            sent = smsResult.Success;
         }
+        else
+        {
+            if (string.IsNullOrWhiteSpace(user.Email))
+                return AppErrors.VerificationErrors.CannotSendCode;
+
+            code = await _userManager.GenerateTwoFactorTokenAsync(user, TokenOptions.DefaultEmailProvider);
+            var (subject, plainText, htmlText) = VerificationEmailTemplate.Get(user.PreferredLanguage, code);
+            sent = await _emailSenderService.SendEmailAsync(user.Email, subject, plainText, htmlText, cancellationToken);
+        }
+
+        if (!sent)
+            return AppErrors.VerificationErrors.CannotSendCode;
 
         user.TwoFactorAttemptsCount++;
+        user.IdentityVerifyFailedAttempts = 0;
         await _userManager.UpdateAsync(user);
 
         return Result<SmsResponse>.Success(new SmsResponse
@@ -169,13 +187,25 @@ public class ContactVerificationRequestService : IContactVerificationRequestServ
             .SingleOrDefaultAsync(u => u.Id == userId, cancellationToken) ??
             throw new NotFoundException(nameof(User), userId);
 
-        var isValid = await _userManager.VerifyTwoFactorTokenAsync(user, TokenOptions.DefaultEmailProvider, request.Code);
+        if (user.IdentityVerifyFailedAttempts >= _verificationCodeSetting.IdentityVerifyMaxAttempts)
+        {
+            return AppErrors.VerificationErrors.CodeCheckMaxCountExceeded;
+        }
+
+        var provider = request.ChangeType == ContactType.Email
+            ? TokenOptions.DefaultPhoneProvider
+            : TokenOptions.DefaultEmailProvider;
+
+        var isValid = await _userManager.VerifyTwoFactorTokenAsync(user, provider, request.Code);
         if (!isValid)
         {
+            user.IdentityVerifyFailedAttempts++;
+            await _userManager.UpdateAsync(user);
             return AppErrors.VerificationErrors.InvalidCode;
         }
 
         user.TwoFactorAttemptsCount = 0;
+        user.IdentityVerifyFailedAttempts = 0;
         await _userManager.UpdateAsync(user);
 
         return Result<bool>.Success(true);

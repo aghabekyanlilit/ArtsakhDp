@@ -1,6 +1,6 @@
 <span mat-dialog-title>{{ title | translate }}</span>
 <mat-dialog-content class="flex-column gap-20">
-  <p>{{ 'account.verifyIdentityDescription' | translate }}</p>
+  <p>{{ description | translate }}</p>
   <div class="flex-column gap-16" *ngIf="isCodeSent">
     <form [formGroup]="formGroup" (ngSubmit)="onSubmit()">
       <mat-form-field appearance="outline" class="w-100 m-0">

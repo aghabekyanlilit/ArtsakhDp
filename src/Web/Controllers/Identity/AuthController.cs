@@ -7,6 +7,7 @@ using ArtsakhApp.Application.Identity.Auth.Models.Commands;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using OpenIddict.Validation.AspNetCore;
+using ArtsakhApp.Application._Common.Models;
 
 namespace ArtsakhApp.Web.Controllers;
 
@@ -43,11 +44,11 @@ public class AuthController(
     }
 
     [HttpPost("verify-code")]
-    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(Result<bool>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> VerifyOneTimeCode([FromBody] VerifyCodeCommand request, CancellationToken cancellationToken)
     {
-        await accountVerificationService.VerifyOneTimeCodeAsync(request, cancellationToken);
-        return NoContent();
+        var result = await accountVerificationService.VerifyOneTimeCodeAsync(request, cancellationToken);
+        return Ok(result);
     }
 }

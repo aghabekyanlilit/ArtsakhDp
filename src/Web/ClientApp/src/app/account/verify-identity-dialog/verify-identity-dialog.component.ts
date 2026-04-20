@@ -14,7 +14,7 @@ import {NgIf} from "@angular/common";
 import {TranslatePipe, TranslateService} from "@ngx-translate/core";
 import {EMPTY, Subject, takeUntil} from "rxjs";
 import {catchError, tap} from "rxjs/operators";
-import { VerificationCodesClient } from '../../web-api-client';
+import { ContactType, RequestIdentityVerificationCommand, VerificationCodesClient, VerifyIdentityCommand } from '../../web-api-client';
 import { SnackbarService } from '../../core/services/snackbar.service';
 import { WhiteSpaceValidatorService } from '../../core/services/white-space-validator.service';
 import { ServerErrorHandlerService } from '../../core/services/server-error-handler.service';
@@ -55,6 +55,10 @@ export class VerifyIdentityDialogComponent implements OnInit {
   timer: number = 0;
   timerInterval: any;
 
+  get changeType(): ContactType {
+    return this.data?.type === 'email' ? ContactType.Email : ContactType.Phone;
+  }
+
   get title(): string {
     if (this.data?.type === 'email') {
       return 'account.changeEmailVerificationTitle';
@@ -62,6 +66,15 @@ export class VerifyIdentityDialogComponent implements OnInit {
       return 'account.changePhoneVerificationTitle';
     }
     return 'account.verifyIdentity';
+  }
+
+  get description(): string {
+    if (this.data?.type === 'email') {
+      return 'account.changeEmailVerificationDescription';
+    } else if (this.data?.type === 'phone') {
+      return 'account.changePhoneVerificationDescription';
+    }
+    return 'account.verifyIdentityDescription';
   }
 
   ngOnInit(): void {
@@ -94,7 +107,7 @@ export class VerifyIdentityDialogComponent implements OnInit {
 
   sendCode(): void {
     this.isLoading = true;
-    this.#verificationCodesClient.verificationCodes_RequestIdentityVerification().pipe(
+    this.#verificationCodesClient.verificationCodes_RequestIdentityVerification(new RequestIdentityVerificationCommand({ changeType: this.changeType })).pipe(
       takeUntil(this._onDestroy),
       tap((res: any) => {
         this.isLoading = false;
@@ -145,9 +158,9 @@ export class VerifyIdentityDialogComponent implements OnInit {
     }
 
     this.isLoading = true;
-    const command = { code: this.formGroup.value.code } as any;
+    const command = new VerifyIdentityCommand({ code: this.formGroup.value.code, changeType: this.changeType });
 
-    (this.#verificationCodesClient as any).verificationCodes_VerifyIdentity(command).pipe(
+    this.#verificationCodesClient.verificationCodes_VerifyIdentity(command).pipe(
       takeUntil(this._onDestroy),
       tap((res: any) => {
         this.isLoading = false;

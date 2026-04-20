@@ -1712,6 +1712,9 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
                     b.Property<bool?>("HasAcceptedTerms")
                         .HasColumnType("boolean");
 
+                    b.Property<int>("IdentityVerifyFailedAttempts")
+                        .HasColumnType("integer");
+
                     b.Property<bool>("IsSignalROnline")
                         .HasColumnType("boolean");
 
@@ -1773,6 +1776,9 @@ namespace ArtsakhApp.Infrastructure.Data.Migrations
 
                     b.Property<bool>("TwoFactorEnabled")
                         .HasColumnType("boolean");
+
+                    b.Property<int>("TwoFactorVerifyFailedAttempts")
+                        .HasColumnType("integer");
 
                     b.Property<string>("UserName")
                         .HasMaxLength(256)

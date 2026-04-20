@@ -13,6 +13,8 @@ public class User : IdentityUser
     public int SmsVerificationAttempts { set; get; }
     public DateTime? MessageAttemptsLockoutEnd { get; set; }
     public int TwoFactorAttemptsCount { get; set; }
+    public int TwoFactorVerifyFailedAttempts { get; set; }
+    public int IdentityVerifyFailedAttempts { get; set; }
     public int FailedCodeAttemptsLockCount { get; set; }
 
     public int DailyPhoneChangeAttempts { get; set; }

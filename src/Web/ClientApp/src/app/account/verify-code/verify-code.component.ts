@@ -23,6 +23,7 @@ import { EMPTY, finalize, Subject, takeUntil } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
 import { AuthClient, SmsResponse, VerifyCodeCommand } from '../../web-api-client';
 import { WhiteSpaceValidatorService } from '../../core/services/white-space-validator.service';
+import { SnackbarService } from '../../core/services/snackbar.service';
 
 @Component({
   selector: 'app-verify-code',
@@ -53,6 +54,7 @@ export class VerifyCodeComponent implements OnInit, OnDestroy {
   #auth = inject(AuthClient);
   #whiteSpace = inject(WhiteSpaceValidatorService);
   #translate = inject(TranslateService);
+  #snackbar = inject(SnackbarService);
   private _onDestroy = new Subject<void>();
   code: string = '';
   isLoading: boolean = false;
@@ -139,10 +141,16 @@ export class VerifyCodeComponent implements OnInit, OnDestroy {
       .auth_VerifyOneTimeCode(command)
       .pipe(
         takeUntil(this._onDestroy),
-        tap((x) => {
+        tap((res) => {
+          if (res?.succeeded === false) {
+            this.#snackbar.error(this.#translate.instant('serverErrors.' + res.error?.code));
+            return;
+          }
           this.dialogRef.close(true);
         }),
-        catchError((x) => {
+        catchError((err) => {
+          const code = err?.error?.code || 'UNKNOWN_ERROR';
+          this.#snackbar.error(this.#translate.instant('serverErrors.' + code));
           return EMPTY;
         }),
         finalize(() => {
