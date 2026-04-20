@@ -400,25 +400,25 @@
   <data name="DeactivatedEmployeePasswordReset" xml:space="preserve">
     <value>Այս օգտատիրոջ գաղտնաբառի վերականգնումը հնարավոր չէ, քանի որ նա ապաակտիվացված է:</value>
   </data>
+  <data name="CannotBeWhitespace" xml:space="preserve">
+    <value>Դաշտը չի կարող պարունակել միայն բացատներ</value>
+  </data>
+  <data name="Code" xml:space="preserve">
+    <value>Կոդ</value>
+  </data>
   <data name="PasswordMediumStrength" xml:space="preserve">
     <value>Գաղտնաբառի հուսալիությունը միջին է</value>
   </data>
   <data name="PasswordStrongStrength" xml:space="preserve">
     <value>Գաղտնաբառի հուսալիությունը բարձր է</value>
   </data>
-  <data name="EmailConfirmedSuccess" xml:space="preserve">
-    <value>Էլ. հասցեն հաջողությամբ հաստատվել է:</value>
+  <data name="RegistrationCompletedSuccess" xml:space="preserve">
+    <value>Ձեր գրանցումը հաջողությամբ ավարտվել է։ Այժմ կարող եք մուտք գործել համակարգ։</value>
   </data>
   <data name="PhoneConfirmedSuccess" xml:space="preserve">
     <value>Հեռախոսահամարը հաջողությամբ հաստատվել է:</value>
   </data>
   <data name="InvalidNameForSelectedLanguage" xml:space="preserve">
     <value>Անունը պետք է պարունակի միայն հայերեն տառեր:</value>
-  </data>
-  <data name="CannotBeWhitespace" xml:space="preserve">
-    <value>Դաշտը չի կարող պարունակել միայն բացատներ</value>
-  </data>
-  <data name="Code" xml:space="preserve">
-    <value>Կոդ</value>
   </data>
 </root>

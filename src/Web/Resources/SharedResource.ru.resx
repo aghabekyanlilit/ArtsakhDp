@@ -402,22 +402,22 @@
   <data name="CannotBeWhitespace" xml:space="preserve">
     <value>Поле не может содержать только пробелы</value>
   </data>
+  <data name="Code" xml:space="preserve">
+    <value>Код</value>
+  </data>
   <data name="PasswordMediumStrength" xml:space="preserve">
     <value>Средняя надёжность пароля</value>
   </data>
   <data name="PasswordStrongStrength" xml:space="preserve">
     <value>Высокая надёжность пароля</value>
   </data>
-  <data name="EmailConfirmedSuccess" xml:space="preserve">
-    <value>Электронная почта успешно подтверждена.</value>
+  <data name="RegistrationCompletedSuccess" xml:space="preserve">
+    <value>Ваша регистрация успешно завершена. Теперь вы можете войти в систему.</value>
   </data>
   <data name="PhoneConfirmedSuccess" xml:space="preserve">
     <value>Номер телефона успешно подтвержден.</value>
   </data>
   <data name="InvalidNameForSelectedLanguage" xml:space="preserve">
     <value>Имя должно содержать только русские буквы.</value>
-  </data>
-  <data name="Code" xml:space="preserve">
-    <value>Код</value>
   </data>
 </root>

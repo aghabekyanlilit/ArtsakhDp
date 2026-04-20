@@ -404,22 +404,22 @@
   <data name="CannotBeWhitespace" xml:space="preserve">
     <value>Field cannot contain only spaces</value>
   </data>
+  <data name="Code" xml:space="preserve">
+    <value>Code</value>
+  </data>
   <data name="PasswordMediumStrength" xml:space="preserve">
     <value>Medium password strength</value>
   </data>
   <data name="PasswordStrongStrength" xml:space="preserve">
     <value>High password strength</value>
   </data>
-  <data name="EmailConfirmedSuccess" xml:space="preserve">
-    <value>Email address confirmed successfully.</value>
+  <data name="RegistrationCompletedSuccess" xml:space="preserve">
+    <value>Your registration has been successfully completed. You can now log in to the system.</value>
   </data>
   <data name="PhoneConfirmedSuccess" xml:space="preserve">
     <value>Phone number confirmed successfully.</value>
   </data>
   <data name="InvalidNameForSelectedLanguage" xml:space="preserve">
     <value>The name must contain only English letters.</value>
-  </data>
-  <data name="Code" xml:space="preserve">
-    <value>Code</value>
   </data>
 </root>
